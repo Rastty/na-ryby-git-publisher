@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — osobní výběr přívlačových navijáků (branch / release pending)
+
+- Tři zdrojované základní modely (Legalis, Sahara, Nasci) doplněny o 3 rychlé modelové scénáře a vlastní volitelné limity návinu v cm/otočku a hmotnosti v g. Karty zůstávají viditelné, přesné důvody shody i neshody, reset a stale/invalid, čitelné mobilní ovládání, bez JS původní statické srovnání. Kapacity různých průměrů se neporovnávají, XG není čtvrtý skrytý kandidát. Reuse existujícího JS 1.2.0 pro všechny tři průvodce; žádné nové odkazy, ceny, tracking, externí volání nebo WP writes. Exact proof všech tří a sdíleného JS, browser/ekonomika UNKNOWN. Merge až po #440 public proof a CI.
+- #439 LIVE: [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46293358042) SUCCESS, [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46294108429) SUCCESS. #440 MERGED 90aadb5b500b1f6c223f1825c9f87d3ba3ccdb09 po 4 CI SUCCESS; produkční proof dosud nepotvrzen. Další obchodní priorita: rybářské pruty a zkrácení cesty k relevantní nabídce.
+
 ## TURBO 29. 11. 2026 — přívlačové navijáky: oprava nákupního záměru (branch / release pending)
 
 - Veřejný článek /nejlepsi-privlacove-navijaky-jak-vybrat/ obsahoval 4 feederové affiliate odkazy bez konkrétních přívlačových modelů. Přidány 3 responzivní modelové karty Daiwa 23 Legalis LT 1000D / Shimano Sahara 2500 FJ / Shimano Nasci FD 4000, katalogové hmotnosti, náviny, převody, kapacity včetně různých průměrů a brzda bez slibu nosnosti. Praktický výběr podle nástrahy, hmotnosti a návinu; konkrétní varianta XG vs standard. Přesné zdroje výrobců. Feederová sekce výslovně označena jako jiná technika, odkaz do správného feeder průvodce; 4 původní merchant hrefs beze změny. Dvě další první strany (dashboard se skutečnou nabídkou Sahary a poradce sestavy). Žádné nové merchant URL, ceny, tracking, JS ani WP writes. Stávající reel modul a scoped proof, browser/ekonomika UNKNOWN. Merge až po #439 public proof a CI.
