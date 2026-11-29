@@ -24,6 +24,9 @@ HPORTAL = ('https://go.dognet.com/?chid=5QoXiSqx&url='
            'https%3A%2F%2Fhportal.cz%2Fcs%2Fhorni-plana%2Fpenzion-u-kohoutu%2F')
 HAUZI = ('https://tracking.affiliateport.eu/click?o=1990&a=1736&sub_id5='
          'https%3A%2F%2Fwww.hauzi.cz%2Fkomfortny-penzion-so-saunou-na-lipne')
+JBX = ('https://tracking.affiliateport.eu/click?o=1990&a=1736&sub_id5='
+       'https%3A%2F%2Fwww.hauzi.cz%2Fjbx-resort-albatros')
+PLANNER = SITE + '/ubytovani-2/'
 STAYS = SITE + '/rybarske-pobyty-v-prirode-nejlepe-hodnocene-ubytovani-pro-rybare/'
 SHA = '3778effd5b7c012dfeedbc3cc2f1e13f07769efd805fabaf6996535c292bb801'
 
@@ -90,22 +93,25 @@ def verify_public(html, *, deployed, css_public=b'', css_reviewed=b''):
         return {'status': ('JIHOCESKY_LIPNO_13088_PARTIAL_STYLES_ONLY'
                            if view.styles else 'JIHOCESKY_LIPNO_13088_PREFLIGHT_READY'),
                 'postId': 13088, 'existingOffers': False,
-                'plannedMerchantLinks': 2, 'plannedInternalLinks': 1,
+                'plannedMerchantLinks': 3, 'plannedInternalLinks': 2,
                 'merchantRequests': 0, 'wordpressWrites': 0, 'syntheticClicks': 0}
-    assert view.blocks == 1 and view.offers == ['kohoutu', 'vyhlidka'], 'OFFER_COUNT_OR_ORDER_DRIFT'
+    legacy = not deployed and view.offers == ['kohoutu', 'vyhlidka']
+    assert view.blocks == 1 and (legacy or view.offers == ['kohoutu', 'vyhlidka', 'jbx']), 'OFFER_COUNT_OR_ORDER_DRIFT'
     assert html.index('data-nry-jihocesky-stays="v1"') < html.index('su-table su-table-alternate'), 'BLOCK_NOT_BEFORE_HISTORICAL_TABLE'
-    assert view.links == [
-        (HPORTAL, '_blank', 'sponsored nofollow noopener'),
-        (HAUZI, '_blank', 'sponsored nofollow noopener'),
-        (STAYS, None, None),
-    ], 'UNREVIEWED_LINK_OR_REL'
+    expected = [(HPORTAL, '_blank', 'sponsored nofollow noopener'),
+                (HAUZI, '_blank', 'sponsored nofollow noopener')]
+    if not legacy:
+        expected += [(JBX, '_blank', 'sponsored nofollow noopener'), (PLANNER, None, None)]
+        assert 'JBX Resort Albatros' in html and 'Co porovnat před rezervací' in html, 'DECISION_CONTENT_MISSING'
+    expected.append((STAYS, None, None))
+    assert view.links == expected, 'UNREVIEWED_LINK_OR_REL'
     assert view.styles == [STYLE + '?ver=1.0.0'], 'STYLESHEET_ENQUEUE_DRIFT'
     assert css_public == css_reviewed and len(css_public) >= 700, 'CSS_BYTES_DRIFT'
     for phrase in ('Na ryby k Lipnu a kde přespat?', 'Pension U Kohoutů', 'Pension Vyhlídka',
                    'Tabulka níže je starší rozcestník'):
         assert phrase in html, 'TRUST_DISCLOSURE_DRIFT'
-    return {'status': 'JIHOCESKY_LIPNO_13088_PUBLIC_VERIFIED', 'postId': 13088,
-            'visibleReviewedOffers': 2, 'reviewedInternalLinks': 1, 'historicalTablePreserved': True,
+    return {'status': ('JIHOCESKY_LIPNO_13088_LEGACY_PREFLIGHT_READY' if legacy else 'JIHOCESKY_LIPNO_13088_PUBLIC_VERIFIED'), 'postId': 13088,
+            'visibleReviewedOffers': len(view.offers), 'reviewedInternalLinks': 1 if legacy else 2, 'historicalTablePreserved': True,
             'cssByteIdentical': True, 'merchantRequests': 0, 'wordpressWrites': 0,
             'syntheticClicks': 0, 'realClicks': None, 'completedReservations': None,
             'paidCommissions': None}

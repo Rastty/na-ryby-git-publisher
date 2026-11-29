@@ -1,6 +1,6 @@
 <?php
 /**
- * Two independently verified accommodation choices on the old South Bohemia
+ * Three independently verified accommodation choices on the old South Bohemia
  * fishing/stays index. Only adds a visible section before its historical table.
  * Does not modify stored posts, cookies, redirects, prices or click tracking.
  */
@@ -26,6 +26,8 @@ final class NRY_Jihocesky_Lipno_Stays_13088_V1 {
     const MARKER = 'data-nry-jihocesky-stays="v1"';
     const HPORTAL = 'https://go.dognet.com/?chid=5QoXiSqx&url=https%3A%2F%2Fhportal.cz%2Fcs%2Fhorni-plana%2Fpenzion-u-kohoutu%2F';
     const HAUZI = 'https://tracking.affiliateport.eu/click?o=1990&a=1736&sub_id5=https%3A%2F%2Fwww.hauzi.cz%2Fkomfortny-penzion-so-saunou-na-lipne';
+    const JBX = 'https://tracking.affiliateport.eu/click?o=1990&a=1736&sub_id5=https%3A%2F%2Fwww.hauzi.cz%2Fjbx-resort-albatros';
+    const PLANNER = 'https://na-ryby.eu/ubytovani-2/';
     const STAYS = 'https://na-ryby.eu/rybarske-pobyty-v-prirode-nejlepe-hodnocene-ubytovani-pro-rybare/';
 
     public static function boot() {
@@ -69,13 +71,14 @@ final class NRY_Jihocesky_Lipno_Stays_13088_V1 {
     }
 
     public static function block() {
-        return '<section class="nry-jc-stays" '.self::MARKER.' aria-label="Dvě možnosti ubytování u Lipna">'
+        return '<section class="nry-jc-stays" '.self::MARKER.' aria-label="Tři možnosti ubytování u Lipna">'
             .'<p class="nry-jc-stays__eyebrow">Jižní Čechy · konkrétní ubytování</p>'
             .'<h2>Na ryby k Lipnu a kde přespat?</h2>'
             .'<p class="nry-jc-stays__lead">Při plánování rybářského víkendu řešte dvě věci zvlášť: '
-            .'ubytování a oprávnění lovit na konkrétním revíru. Níže jsou dvě konkrétní možnosti '
+            .'ubytování a oprávnění lovit na konkrétním revíru. Níže jsou tři konkrétní možnosti '
             .'v okolí Lipna, nikoli pobytové balíčky s povolenkou.</p>'
-            .'<div class="nry-jc-stays__grid">'
+             .'<p><strong>Rychlá volba:</strong> Horní Planá pro výpravu se zázemím v obci; Přední Výtoň pro výběr mezi pokoji, chatami a apartmány. Nejdříve vyberte místo lovu, potom ubytování.</p>'
+            .'<div class="nry-jc-stays__grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">'
             .'<article class="nry-jc-stays__offer" data-nry-jc-offer="kohoutu">'
             .'<p class="nry-jc-stays__place">Horní Planá · Lipno</p>'
             .'<h3>Pension U Kohoutů</h3>'
@@ -91,10 +94,22 @@ final class NRY_Jihocesky_Lipno_Stays_13088_V1 {
             .'nabízí pokoje i chaty. Přístup k vybrané vodě a podmínky lovu si ověřte samostatně.</p>'
             .'<a class="nry-jc-stays__cta" href="'.htmlspecialchars(self::HAUZI, ENT_QUOTES, 'UTF-8').'"'
             .' target="_blank" rel="sponsored nofollow noopener">Prověřit Pension Vyhlídka</a>'
+             .'</article>'
+            .'<article class="nry-jc-stays__offer" data-nry-jc-offer="jbx">'
+            .'<p class="nry-jc-stays__place">Přední Výtoň · apartmány a wellness</p>'
+            .'<h3>JBX Resort Albatros</h3>'
+            .'<p>Hauzi uvádí pokoje, apartmány, saunu, vířivku a dětské hřiště. Vhodné k porovnání pro rodiny i dvojice; ověřte cenu wellness. Katalog neumožňuje pobyt se psem.</p>'
+            .'<a class="nry-jc-stays__cta" href="'.htmlspecialchars(self::JBX, ENT_QUOTES, 'UTF-8').'"'
+            .' target="_blank" rel="sponsored nofollow noopener">Prověřit JBX Resort Albatros</a>'
             .'</article></div>'
+            .'<h3>Co porovnat před rezervací</h3><ul>'
+            .'<li><strong>Lov:</strong> konkrétní povolené místo, cesta od objektu a pravidla revíru.</li>'
+            .'<li><strong>Zázemí:</strong> místo na pruty, sušení oblečení, parkování a časy příjezdu.</li>'
+            .'<li><strong>Cena:</strong> celkem za všechny osoby, včetně povinných poplatků, jídla a dopravy. Wellness nemusí být v ceně.</li></ul>'
+            .'<p>Neznáte svůj limit? <a href="'.self::PLANNER.'">Spočítejte rozpočet rybářského pobytu</a> ještě před porovnáním termínů.</p>'
             .'<p class="nry-jc-stays__more">Hledáte jiné místo? '
             .'<a href="'.self::STAYS.'">Projděte další rybářské pobyty</a>.</p>'
-            .'<p class="nry-jc-stays__notice"><small>Partnerské odkazy · nabídky prověřeny 19. 11. 2026. '
+            .'<p class="nry-jc-stays__notice"><small>Partnerské odkazy · katalogové popisy prověřeny 29. 11. 2026. '
             .'Cena, volné termíny a vybavení se mění. Na svazových vodách ověřte rybářský lístek '
             .'a příslušnou povolenku; na soukromých vodách pravidla provozovatele. '
             .'Tabulka níže je starší rozcestník na články, nikoli ověřený katalog aktuálních rezervací.</small></p>'
@@ -114,6 +129,8 @@ final class NRY_Jihocesky_Lipno_Stays_13088_V1 {
             || strpos($html, self::MARKER) !== false
             || strpos($html, self::HPORTAL) !== false
             || strpos($html, self::HAUZI) !== false
+            || strpos($html, self::JBX) !== false
+            || strpos($html, self::PLANNER) !== false
             || strpos($html, self::STAYS) !== false) return $html;
         foreach (array(
             '<div class="su-table su-table-alternate">',
@@ -130,6 +147,8 @@ final class NRY_Jihocesky_Lipno_Stays_13088_V1 {
         if (substr_count($block, self::MARKER) !== 1
             || substr_count($block, htmlspecialchars(self::HPORTAL, ENT_QUOTES, 'UTF-8')) !== 1
             || substr_count($block, htmlspecialchars(self::HAUZI, ENT_QUOTES, 'UTF-8')) !== 1
+            || substr_count($block, htmlspecialchars(self::JBX, ENT_QUOTES, 'UTF-8')) !== 1
+            || substr_count($block, self::PLANNER) !== 1
             || substr_count($block, self::STAYS) !== 1) return $html;
         // Preserve every old entry, anchor, and shortcode expansion byte-for-byte.
         return $block."\n".$html;

@@ -55,10 +55,12 @@ $old = $prefix.str_repeat(' ', 7100)
 $new = $cl::render($old);
 check($new !== $old && substr($new, -strlen($old)) === $old, 'ORIGINAL_HTML_NOT_PRESERVED');
 check(substr_count($new, $cl::MARKER) === 1, 'BLOCK_NOT_EXACT_ONCE');
-check(substr_count($new, 'data-nry-jc-offer=') === 2, 'OFFER_COUNT');
-check(substr_count($new, 'rel="sponsored nofollow noopener"') === 2, 'AFFILIATE_DISCLOSURE');
+check(substr_count($new, 'data-nry-jc-offer=') === 3, 'OFFER_COUNT');
+check(substr_count($new, 'rel="sponsored nofollow noopener"') === 3, 'AFFILIATE_DISCLOSURE');
 check(substr_count($new, htmlspecialchars($cl::HPORTAL, ENT_QUOTES, 'UTF-8')) === 1, 'HPORTAL_LINK');
 check(substr_count($new, htmlspecialchars($cl::HAUZI, ENT_QUOTES, 'UTF-8')) === 1, 'HAUZI_LINK');
+check(substr_count($new, htmlspecialchars($cl::JBX, ENT_QUOTES, 'UTF-8')) === 1, 'JBX_LINK');
+check(substr_count($new, $cl::PLANNER) === 1, 'PLANNER_LINK');
 check(substr_count($new, $cl::STAYS) === 1, 'INTERNAL_HANDOFF');
 check($cl::render($new) === $new, 'DUPLICATE_INSERTION');
 check($cl::render('short source') === 'short source', 'SHORT_SOURCE_MUTATED');

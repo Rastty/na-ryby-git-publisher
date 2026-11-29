@@ -1,6 +1,11 @@
 # Na-Ryby.eu — PROJECT_STATE
 
-**Aktualizováno: 2026-11-28.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+**Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+
+## TURBO 29. 11. 2026 — Jižní Čechy: srovnání tří pobytů (branch / release pending)
+
+- WP #13088: rozšíření stávajícího source-pinned regionálního rozcestníku o třetí konkrétní schválenou nabídku JBX Resort Albatros, přehled podle potřeb, checklist před rezervací a interní cestu do již veřejně ověřené kalkulačky #415. Zachovány původní 2 affiliate CTA, historická tabulka, CSS a identita. Zdroje: Hauzi JBX, Pension Vyhlídka a Hportal Pension U Kohoutů veřejně dostupné 29.11.; žádné garantované ceny, termíny, povolenky, nové merchant destinace ani WP DB writes. Merge pouze po exact-SHA deploy/public proof #416.
+- #415 LIVE: FTPS [46154514139](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46154514139), nezávislé public [46155372038](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46155372038) a [46155371917](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46155371917) SUCCESS. #416 MERGED `2e98259fbead2c8bca475b30db616418e4ea71c2`, [FTPS 46242403488](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46242403488) verify/inspect SUCCESS, deploy při poslední kontrole IN_PROGRESS. Skutečné kliky/provize a mobilní UX UNKNOWN.
 
 ## TURBO 28. 11. 2026 — Vranov: přímá rezervace a měřitelné nabídky (PR, release pending)
 
