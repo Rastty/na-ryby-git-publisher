@@ -28,6 +28,7 @@
     rows.forEach(row => {
       const result = row.querySelector('[data-nry-bedchair-result]');
       result.hidden = true;
+      result.style.display = 'none';
       result.textContent = '';
     });
     summary.textContent = message;
@@ -56,8 +57,10 @@
       counts[outcome]++;
       result.textContent = labels[outcome];
       result.hidden = false;
+      result.style.display = 'block';
     });
     summary.textContent = 'Shoda: '+counts.match+' • mimo limit: '+counts.outside+' • ověřit: '+counts.verify+'. Všechny modely zůstávají zobrazené.';
   });
   tool.hidden = false;
+  tool.style.removeProperty('display');
 }());
