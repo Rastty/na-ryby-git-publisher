@@ -48,7 +48,7 @@ final class NRY_Line_Bible_Fast_Choice_115678_V1 {
             || !function_exists('plugins_url')) return;
         wp_enqueue_style('nry-line-fast-choice-v1',
             plugins_url('assets/nry-line-fast-choice-v1.css', __FILE__), array(), '1.1.0');
-        if(function_exists('wp_enqueue_script')) wp_enqueue_script('nry-line-spool-calculator-v1',plugins_url('assets/nry-line-spool-calculator-v1.js',__FILE__),array(),'1.0.0',true);
+        if(function_exists('wp_enqueue_script')) wp_enqueue_script('nry-line-spool-calculator-v1',plugins_url('assets/nry-line-spool-calculator-v1.js',__FILE__),array(),'1.1.0',true);
     }
 
     private static function hrefs($html) {
@@ -104,9 +104,14 @@ final class NRY_Line_Bible_Fast_Choice_115678_V1 {
             .'<label>Průměr z údaje výrobce (mm)<input name="rated_diameter" inputmode="decimal" type="text" required maxlength="8" placeholder="0,30" autocomplete="off"></label></div></fieldset>'
             .'<fieldset><legend>2. Nový návin</legend><div class="nry-line-spool__fields">'
             .'<label>Průměr nového vlasce/šňůry (mm)<input name="main_diameter" inputmode="decimal" type="text" required maxlength="8" placeholder="0,25" autocomplete="off"></label></div></fieldset>'
-            .'<fieldset><legend>3. Podmotávka (volitelně)</legend><div class="nry-line-spool__fields">'
+            .'<fieldset><legend>3. Délka hlavního návinu a podmotávka (volitelně)</legend><div class="nry-line-spool__fields">'
             .'<label>Délka hlavního návinu (m)<input name="main_length" inputmode="decimal" type="text" maxlength="8" placeholder="150" autocomplete="off"></label>'
-            .'<label>Průměr podmotávky (mm)<input name="backing_diameter" inputmode="decimal" type="text" maxlength="8" placeholder="0,30" autocomplete="off"></label></div><p>Pro výpočet podmotávky vyplňte obě volitelná pole.</p></fieldset>'
+            .'<label>Průměr podmotávky (mm)<input name="backing_diameter" inputmode="decimal" type="text" maxlength="8" placeholder="0,30" autocomplete="off"></label></div><p>Pokud chcete jen určit délku hlavního návinu, stačí první pole. Pro výpočet podmotávky vyplňte obě.</p></fieldset>'
+            .'<details data-nry-line-purchase="v1"><summary>Chci zjistit také počet balení k nákupu</summary>'
+            .'<fieldset><legend>4. Nákup hlavního návinu</legend><div class="nry-line-spool__fields">'
+            .'<label>Délka jednoho balení (m)<input name="pack_length" inputmode="decimal" type="text" maxlength="8" placeholder="např. 300" autocomplete="off"></label>'
+            .'<label>Počet stejných cívek navijáku<input name="reel_count" inputmode="numeric" type="text" maxlength="2" value="1" autocomplete="off"></label></div>'
+            .'<p>Výpočet počítá s jedním souvislým kusem na každou cívku; nespojuje zbytky. Cena ani skladovost se neověřují.</p></fieldset></details>'
             .'<div class="nry-line-spool__actions"><button type="submit">Spočítat návin</button><button type="button" data-nry-line-example>Vyplnit příklad</button><button type="reset">Vymazat</button></div>'
             .'<div data-nry-line-result role="status" aria-live="polite" aria-atomic="true" class="nry-line-spool__result">Zadejte údaje a spusťte výpočet.</div></form>'
             .'<p><strong>Příklad:</strong> cívka 200 m / 0,30 mm pojme teoreticky 288 m vlasce 0,25 mm. Pro 150 m tohoto vlasce zbývá přibližně 96 m podmotávky o průměru 0,30 mm.</p>'
@@ -128,7 +133,7 @@ final class NRY_Line_Bible_Fast_Choice_115678_V1 {
             .'<p class="nry-line-fast-choice__warning"><strong>Pozor na překážky:</strong> samotný nápis „pletenka“ nezaručuje odolnost proti kamenům a škeblím. Kontrolujte poslední metry, uzly a místní podmínky.</p>'
             .self::spool_calculator()
             .'<nav aria-label="Další kroky výběru"><a href="#nry-line-materials">Porovnat materiály</a>'
-            .' <a href="#nry-line-products">Zobrazit příklady produktů</a>'
+            .' <a href="#nry-line-products">Porovnat náviny a příklady produktů</a>'
             .' <a href="'.self::WINDING.'">Jak správně navinout šňůru</a></nav>'
             .'<p class="nry-line-fast-choice__disclosure">Níže uvedené produkty jsou příklady, nikoli doložené pořadí z nezávislého testu. Před nákupem ověřte průměr, návin, cenu a skladovost.</p>'
             .'</section>';

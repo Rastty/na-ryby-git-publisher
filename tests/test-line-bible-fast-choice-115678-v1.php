@@ -42,7 +42,7 @@ $src.=str_repeat('<p>Původní rozsáhlý poradenský text o návazcích a uzlec
 $fixed=$class::render($src);
 check($fixed!==$src,'selected page transformed');
 check(substr_count($fixed,$class::MARKER)===1,'one quick chooser');
-check(substr_count($fixed,'data-nry-line-spool="v1"')===1 && substr_count($fixed,'data-nry-line-spool-form hidden')===1 && substr_count($fixed,'<input name=')===5,'one progressively enhanced five-field calculator');
+check(substr_count($fixed,'data-nry-line-spool="v1"')===1 && substr_count($fixed,'data-nry-line-spool-form hidden')===1 && substr_count($fixed,'<input name=')===7 && substr_count($fixed,'data-nry-line-purchase="v1"')===1,'one calculator with optional purchase planner');
 check(substr_count($fixed,'OVĚŘIT VARIANTU A DOSTUPNOST')===3,'three cautious product CTAs');
 check(substr_count($fixed,'Cenu ověřte v obchodě')===3,'three unsupported static prices removed');
 check(substr_count($fixed,$affiliate)===4,'all four affiliate targets preserved');
@@ -63,7 +63,7 @@ $GLOBALS['mode']['main']=false;
 $GLOBALS['mode']['loop']=false;
 $class::enqueue();
 check(($GLOBALS['style']['version']??null)==='1.1.0','enqueue before WordPress main loop');
-check(($GLOBALS['script']['version']??null)==='1.0.0','scoped calculator script');
+check(($GLOBALS['script']['version']??null)==='1.1.0','scoped calculator script');
 $GLOBALS['mode']['main']=true;
 $GLOBALS['mode']['loop']=true;
 foreach (array('id'=>999,'page'=>false,'singular'=>false,'main'=>false,'loop'=>false,

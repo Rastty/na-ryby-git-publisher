@@ -37,7 +37,7 @@ class Probe(HTMLParser):
             self.scripts.append(a['src'])
         if a.get('data-nry-line-spool')=='v1': self.calculators+=1
         if tag=='form' and 'data-nry-line-spool-form' in a and 'hidden' in a: self.forms+=1
-        if tag=='input' and a.get('name') in ('capacity','rated_diameter','main_diameter','main_length','backing_diameter'): self.fields.append(a['name'])
+        if tag=='input' and a.get('name') in ('capacity','rated_diameter','main_diameter','main_length','backing_diameter','pack_length','reel_count'): self.fields.append(a['name'])
         if a.get('data-nry-line-fast-choice')=='v1':
             self.markers+=1
         if 'id' in a:
@@ -96,9 +96,9 @@ def verify(html,original,strict=False):
         raise RuntimeError('BLOCKED: ARTICLE_STORED_WRITE_DETECTED')
     if strict:
         prefix='https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/'
-        js=prefix+'nry-line-spool-calculator-v1.js?ver=1.0.0'
+        js=prefix+'nry-line-spool-calculator-v1.js?ver=1.1.0'
         css=prefix+'nry-line-fast-choice-v1.css?ver=1.1.0'
-        if p.calculators!=1 or p.forms!=1 or p.fields!=['capacity','rated_diameter','main_diameter','main_length','backing_diameter'] or p.scripts!=[js] or css not in p.styles or '288 m' not in html:
+        if p.calculators!=1 or p.forms!=1 or p.fields!=['capacity','rated_diameter','main_diameter','main_length','backing_diameter','pack_length','reel_count'] or p.scripts!=[js] or css not in p.styles or '288 m' not in html or html.count('data-nry-line-purchase="v1"')!=1:
             raise RuntimeError('NOT_DEPLOYED: SPOOL_CALCULATOR_MISSING')
         for name,url in [('nry-line-spool-calculator-v1.js',js),('nry-line-fast-choice-v1.css',css)]:
             if fetch(url,60000).encode('utf-8')!=(Path(__file__).resolve().parents[1]/'assets'/name).read_bytes():
