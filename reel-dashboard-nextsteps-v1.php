@@ -168,3 +168,66 @@ final class NRY_Reel_Dashboard_Nextsteps_V1 {
     }
 }
 NRY_Reel_Dashboard_Nextsteps_V1::boot();
+
+/** Related reel-guide content, separately gated to the exact public article. */
+final class NRY_Carp_Reel_Comparison_V1 {
+    const URL='https://na-ryby.eu/nejlepsi-kaprove-navijaky/';
+    const SLUG='nejlepsi-kaprove-navijaky';
+    const MARKER='data-nry-carp-reel-comparison="v1"';
+    const ANCHOR='Co od kaprového navijáku vlastně čekat';
+    private static function plain($s) {
+        return trim(preg_replace('~\s+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));
+    }
+    public static function panel() {
+        return <<<'HTML'
+<section data-nry-carp-reel-comparison="v1" aria-labelledby="nry-carp-reel-spec-title" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
+<h2 id="nry-carp-reel-spec-title" style="margin-top:0">Shimano Ultegra XR, Okuma 8K a Mivardi Titanus DX: technické srovnání</h2>
+<p><strong>Rychlé rozhodnutí:</strong> Shimano má z této trojice nejnižší katalogovou hmotnost, Okuma stejnou deklarovanou kapacitu pro vlasec 0,35 mm a Mivardi nabízí samostatně dokoupitelné hlubší cívky. Nejde o praktický test odhozů ani aktuální cenový žebříček.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+<div data-nry-carp-reel-card="shimano" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Shimano Ultegra 14000 XR XTD</h3><p><strong>535 g</strong> · 550 m / 0,35 mm</p><p>Převod 4,3:1; návin 103 cm na otočku podle výrobce. Kandidát při častém nahazování, pokud vyšší cena odpovídá využití. Zkontrolujte přesnou variantu XTD a obsah balení.</p></div>
+<div data-nry-carp-reel-card="okuma" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Okuma 8K</h3><p><strong>743 g</strong> · 550 m / 0,35 mm</p><p>Převod 4,7:1; návin 108 cm na otočku. Vhodný kandidát tam, kde potřebujete velkou kapacitu a vyšší hmotnost vám na prutu nevadí. Nezaměňujte s variantou Surf 8K.</p></div>
+<div data-nry-carp-reel-card="mivardi" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Mivardi Titanus DX</h3><p><strong>637 g</strong> · 250 m / 0,35 mm</p><p>Převod 4,6:1; cívka 12000 v balení. Pokud potřebujete větší návin, započítejte samostatně prodávanou kompatibilní cívku 14000 nebo 16000. Návin na otočku v uvedené specifikaci není doložen.</p></div>
+</div>
+<h3>Kapacita a hmotnost: srovnání při stejném průměru vlasce</h3>
+<div role="region" aria-label="Technické parametry navijáků" tabindex="0" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:520px"><caption style="text-align:left">Katalogové údaje základních variant</caption><thead><tr><th scope="col">Parametr</th><th scope="col">Shimano</th><th scope="col">Okuma</th><th scope="col">Mivardi</th></tr></thead><tbody><tr><th scope="row">Hmotnost</th><td>535 g</td><td>743 g</td><td>637 g</td></tr><tr><th scope="row">Kapacita 0,35 mm</th><td>550 m</td><td>550 m</td><td>250 m</td></tr><tr><th scope="row">Převod</th><td>4,3:1</td><td>4,7:1</td><td>4,6:1</td></tr><tr><th scope="row">Návin na otočku</th><td>103 cm</td><td>108 cm</td><td>Neuveden</td></tr></tbody></table></div>
+<p>Rozdíl mezi Shimano a Okumou činí 208 g na jeden naviják, tedy 416 g při dvojici. To je rozdíl při přenášení; při nahazování posuzujte každou sestavu samostatně. Samotná hmotnost, převod ani počet ložisek neurčují délku hodu a životnost.</p>
+<h3>Potřebuji 250, 400 nebo více metrů vlasce?</h3>
+<p>Pokud je vaším vlastním nákupním požadavkem 400 m vlasce 0,35 mm na cívku, Shimano a Okuma tuto hodnotu podle katalogu překračují. Základní Mivardi nikoliv; samostatná cívka 14000 má deklarovaných 705 m a 16000 má 1 010 m při stejném průměru. Při požadavku 200 m se do základních údajů vejdou všechny tři. Jde o porovnání kapacity, nikoli doporučení vzdálenosti lovu. Skutečné množství ovlivňuje průměr a uložení vlasce. Respektujte podmínky revíru, potřebnou rezervu i omezení sestavy.</p>
+<p>Pro předběžnou představu o počtu otočení klikou při plné cívce: 100 m / 1,03 m ≈ 97 otočení u Shimano, 100 m / 1,08 m ≈ 93 u Okumy. Při odvinuté cívce se efektivní návin mění; nejde o změřenou rychlost navíjení.</p>
+<h3>Jak porovnat konečnou cenu dvou navijáků</h3>
+<p>Sečtěte dvě jednotky, potřebné cívky, potřebný vlasec a dopravu. Ilustrační příklad: dva navijáky po 2 000 Kč, dvě cívky po 400 Kč, dva náviny po 300 Kč a doprava 100 Kč znamenají celkem 5 500 Kč. Dva navijáky po 2 400 Kč bez potřeby dokupovat cívky, se stejným vlascem a dopravou, vyjdou také na 5 500 Kč. Částky nejsou ceny konkrétních modelů.</p>
+<p><strong>Před objednáním:</strong> zkontrolujte přesný kód varianty, balení, kapacitu při vlastním průměru, dostupnost náhradní cívky, kompatibilitu sedla prutu a podmínky servisu. Použijte původní nabídky v článku až po této kontrole.</p>
+<p style="font-size:.9em">Zdroje parametrů, ověřeno 29. 11. 2026: <a href="https://fish.shimano.com/en-GB/product/reels/bigpit_carp/a075f00003tn0gzqaq_t.html">Shimano XR XTD</a>, <a href="https://www.okumafishing.com/en/product/8k-Spinning-Reel.html">Okuma 8K</a>, <a href="https://www.mivardi.cz/titanus-dx">Mivardi Titanus DX</a>. Katalogové údaje výrobců, nikoli vlastní měření.</p>
+</section>
+HTML;
+    }
+    public static function transform($html) {
+        if (!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false) return $html;
+        foreach (array('Shimano Ultegra 14000 XR XTD','Okuma 8K','Mivardi Titanus DX','Tři rychlá doporučení') as $needle)
+            if (strpos(self::plain($html),$needle)===false) return $html;
+        // Exact insertion: unique heading and all three existing merchant cards.
+        preg_match_all('~<h2\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h2\s*>~iu',$html,$matches,PREG_OFFSET_CAPTURE);
+        $hits=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::ANCHOR;}));
+        if (count($hits)!==1) return $html;
+        preg_match_all('~<a\b[^>]*\bhref\s*=\s*(["\x27])https://www\.jdoqocy\.com/[^"\x27]+\1~i',$html,$merchant);
+        if (count($merchant[0])!==4) return $html;
+        return substr_replace($html,self::panel()."\n",$hits[0][1],0);
+    }
+    public static function render($html) {
+        if (!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()
+            ||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'
+            ||rtrim(home_url('/'),'/')!=='https://na-ryby.eu') return $html;
+        $id=(int)get_queried_object_id();$p=get_post($id);
+        if (!$p||$id<=0||!is_single($id)||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'
+            ||$p->post_name!==self::SLUG||get_permalink($id)!==self::URL
+            ||substr($p->post_date,0,10)!=='2026-03-12'
+            ||self::plain($p->post_title)!=='Jak vybrat nejlepší kaprový naviják: Kompletní průvodce'
+            ||strpos(self::plain($p->post_content),self::ANCHOR)===false) return $html;
+        return self::transform($html);
+    }
+    public static function boot() {
+        if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))
+            add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);
+    }
+}
+NRY_Carp_Reel_Comparison_V1::boot();

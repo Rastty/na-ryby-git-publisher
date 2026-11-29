@@ -116,3 +116,18 @@ unset($GLOBALS['mode']['yoast']);
 ok(NRY_Reel_Dashboard_Nextsteps_V1::seo_title(array('unexpected'))===array('unexpected'),
  'Non-string SEO field is not overwritten');
 echo "PASS: SEO filters have no database writes and do not alter canonical, href or product offers\\n";
+
+$src='<h2>Tři rychlá doporučení</h2><h3>Shimano Ultegra 14000 XR XTD</h3><h3>Okuma 8K</h3><h3>Mivardi Titanus DX</h3>'
+    .'<a href="https://www.jdoqocy.com/click-a">A</a><a href="https://www.jdoqocy.com/click-b">B</a>'
+    .'<a href="https://www.jdoqocy.com/click-c">C</a><a href="https://www.jdoqocy.com/click-d">D</a>'
+    .'<h2>Co od kaprového navijáku vlastně čekat</h2>'.str_repeat('<p>Původní obsah průvodce.</p>',200);
+$enriched=NRY_Carp_Reel_Comparison_V1::transform($src);
+ok($enriched!==$src,'carp reel unique comparison inserted');
+ok(substr_count($enriched,NRY_Carp_Reel_Comparison_V1::MARKER)===1,'one comparison panel');
+ok(substr_count($enriched,'data-nry-carp-reel-card=')===3,'three manufacturer-backed cards');
+ok(str_replace(NRY_Carp_Reel_Comparison_V1::panel()."\n",'',$enriched)===$src,'original HTML and all merchant hrefs byte-identical');
+ok(NRY_Carp_Reel_Comparison_V1::transform($enriched)===$enriched,'comparison idempotent');
+$drift=str_replace('www.jdoqocy.com/click-d','example.org/d',$src);
+ok(NRY_Carp_Reel_Comparison_V1::transform($drift)===$drift,'merchant host/count drift blocked');
+$drift=str_replace('Co od kaprového navijáku vlastně čekat','Jiná redakční sekce',$src);
+ok(NRY_Carp_Reel_Comparison_V1::transform($drift)===$drift,'heading drift blocked');
