@@ -71,7 +71,7 @@ jobs:
           set -euo pipefail
           test "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${PREDECESSOR_RUN}" --jq '.head_sha')" = "$PREDECESSOR_SHA"
           test "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${PREDECESSOR_RUN}/jobs?per_page=100" --jq '.jobs[] | select(.name=="deploy") | .conclusion')" = success
-          python3 scripts/verify-gift-buyer-paths-public.py --public
+          python3 scripts/verify-gift-buyer-paths-public.py --public --fresh-readback
       - name: Anonymous WordPress identity and public readiness/readback
         env:
           RELEASE_PHASE: ${{ github.event_name == 'workflow_run' && 'verify' || github.event_name == 'workflow_dispatch' && inputs.phase || 'preflight' }}

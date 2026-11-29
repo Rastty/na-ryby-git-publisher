@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import html
 import json
+import os
 import re
 from collections import Counter
 from html.parser import HTMLParser
@@ -100,8 +101,9 @@ def article_anchor_fragment(content, anchor):
     raise RuntimeError('SOURCE_ARTICLE_ANCHOR_ELEMENT_NOT_FOUND')
 
 
-def check(public):
+def check(public, fresh_readback=False):
     results={}
+    fresh_only=[]
     for id,(slug,modified,anchor) in PAGES.items():
         url=ORIGIN+'/'+slug+'/'
         rest=ORIGIN+f'/wp-json/wp/v2/posts/{id}?_fields=id,slug,status,modified_gmt,link,content'
@@ -115,6 +117,19 @@ def check(public):
         source=parse(content.encode())
         live_bytes=fetch(url,1700000)
         live=parse(live_bytes)
+        expected=[(key,ORIGIN+path) for key,path in ROUTES.items()]
+        if public and (live.panel_count!=1 or live.panel_links!=expected or live.styles!=[ORIGIN+ASSETS['css'][0]+'?ver=1.1.0'] or live.scripts!=[ORIGIN+ASSETS['js'][0]+'?ver=1.1.0']):
+            def diagnostic(doc, label):
+                print(json.dumps({'post':id,'readback':label,'panel_count':doc.panel_count,'observed_roles':[key if key in ROUTES else 'unknown' for key,_ in doc.panel_links], 'exact_routes':doc.panel_links==expected,'style_version':[urlsplit(x).query for x in doc.styles],'script_version':[urlsplit(x).query for x in doc.scripts]},ensure_ascii=False),flush=True)
+            diagnostic(live,'canonical')
+            if fresh_readback:
+                nonce=os.environ.get('GITHUB_RUN_ID','')+'-'+os.environ.get('GITHUB_RUN_ATTEMPT','')
+                if not re.fullmatch(r'[0-9]+-[0-9]+',nonce):
+                    raise RuntimeError('FRESH_READBACK_REQUIRES_CI_NONCE')
+                live_bytes=fetch(url+'?nry_gift_release_proof='+nonce,1700000)
+                live=parse(live_bytes)
+                diagnostic(live,'fresh')
+                fresh_only.append(id)
         if live.canonical!=[url]:
             raise RuntimeError('GIFT_CANONICAL_DRIFT_'+str(id))
         if not (Counter(source.links) <= Counter(live.links)):
@@ -149,7 +164,8 @@ def check(public):
         if doc.canonical != [url]:
             raise RuntimeError('GIFT_DESTINATION_CANONICAL_DRIFT_'+route)
         route_ok.append(route)
-    return {'state':'GIFT_BUYER_ROUTES_PUBLIC_VERIFIED' if public else 'GIFT_BUYER_SOURCE_READY',
+    return {'state':('GIFT_BUYER_ROUTES_FRESH_PUBLIC_VERIFIED_CANONICAL_STALE' if fresh_only else 'GIFT_BUYER_ROUTES_PUBLIC_VERIFIED') if public else 'GIFT_BUYER_SOURCE_READY',
+            'canonical_pages_confirmed':len(PAGES)-len(fresh_only) if public else None,'fresh_only_post_ids':fresh_only,
             'posts':results,'routes_http200_canonical':len(route_ok),'wordpress_writes':0,
             'merchant_requests':0,'synthetic_clicks':0,'real_ga4_clicks_observed':None,
             'commission_proven':False}
@@ -158,4 +174,6 @@ def check(public):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--public',action='store_true')
-    print(json.dumps(check(parser.parse_args().public),ensure_ascii=False,sort_keys=True))
+    parser.add_argument('--fresh-readback',action='store_true',help='If exact canonical response differs, also verify a unique anonymous public GET; report canonical drift separately.')
+    args=parser.parse_args()
+    print(json.dumps(check(args.public,args.fresh_readback),ensure_ascii=False,sort_keys=True))
