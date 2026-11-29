@@ -20,19 +20,23 @@ ROUTES={
  'vysoce-hodnocena-rybarska-lehatka-podrobna-recenze-a-porovnani-popularnich-modelu':(
    ('bedchair_comparison','/nejlepsi-rybarska-lehatka-na-trhu-recenze-a-porovnani/'),
    ('bedchair_trip','/nejlepsi-rybarska-lehatka-pro-delsi-vypravy-top-vyber-a-srovnani/'),
+   ('bedchair_fit','/rybarska-lehatka-kompletni-pruvodce-vyberem-pro-rybare/'),
    ('bedchair_5000','/nejlepsi-rybarska-lehatka-do-5000-kc/')),
  'nejlepsi-rybarske-pruty-s-navijakem-podle-zkusenych-rybaru':(
    ('starter_set','/prvni-rybarska-sestava-do-3000-kc-co-ma-smysl-a-co-ne/'),
    ('rod_choice','/jak-vybrat-kaprovy-prut-kompletni-pruvodce-od-zacatecnika-po-profika/'),
-   ('reel_choice','/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/')),
+   ('reel_choice','/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/'),
+   ('setup_advisor','/poradce-vybavy/')),
  'nejlepsi-rybarske-hlasice-a-signalizatory':(
    ('alarm_choice','/nejlepsi-signalizatory-zaberu-jak-vybrat-spravny-hlasic-nebo-sadu/'),
    ('alarm_3000','/kompletni-sada-31-s-priposlechem-do-3-000-kc-co-opravdu-koupit/'),
-   ('alarm_troubleshoot','/proc-mi-signalizator-pipa-bez-zaberu-5-nejcastejsich-pricin-a-jak-je-vyresit/')),
+   ('alarm_troubleshoot','/proc-mi-signalizator-pipa-bez-zaberu-5-nejcastejsich-pricin-a-jak-je-vyresit/'),
+   ('alarm_range','/jak-vybrat-signalizator-pro-lov-na-velkych-prehradach-a-rekach/')),
  'recenze-nejlevnejsich-rybarskych-prutu-pro-zacatecniky-i-pokrocile':(
    ('beginner_fishing','/rybareni-pro-zacatecniky-jak-zacit-co-koupit-a-prvni-kroky/'),
    ('starter_set','/prvni-rybarska-sestava-do-3000-kc-co-ma-smysl-a-co-ne/'),
-   ('carp_3000','/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/')),
+   ('carp_3000','/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/'),
+   ('setup_advisor','/poradce-vybavy/')),
  'detske-rybarske-pruty-s-nejlepsi-cenu-a-kvalitou':(
    ('junior_rod','/kaprove-pruty-pro-deti-a-mladez-jak-vybrat-spravne/'),
    ('beginner_fishing','/rybareni-pro-zacatecniky-jak-zacit-co-koupit-a-prvni-kroky/'),
@@ -41,7 +45,7 @@ ROUTES={
 MARKER='data-nry-legacy-2023="v1"'
 ASSET='/wp-content/plugins/na-ryby-git-publisher/assets/'
 CSS=ORIGIN+ASSET+'nry-gear-archive-entry-v1.css?ver=1.0.0'
-JS=ORIGIN+ASSET+'nry-legacy-2023-buyer-click-v1.js?ver=1.0.0'
+JS=ORIGIN+ASSET+'nry-legacy-2023-buyer-click-v1.js?ver=1.1.0'
 
 class Parsed(HTMLParser):
     def __init__(self):
@@ -91,7 +95,9 @@ def validate(body,slug):
         raise AssertionError('EXPECTED_ASSETS_MISSING')
     if 'Modely, ceny a bonusy ve starším článku' not in body:
         raise AssertionError('HISTORICAL_OFFER_WARNING_MISSING')
-    return {'slug':slug,'guides':3,'oneVisibleCard':True}
+    if body.count('data-nry-legacy-setup-check="v1"')!=1:
+        raise AssertionError('SETUP_CHECKLIST_MISSING')
+    return {'slug':slug,'guides':len(expected),'oneVisibleCard':True}
 
 def get(url,cap):
     req=Request(url,method='GET',headers={
@@ -116,7 +122,7 @@ def live():
             raise AssertionError('SERVING_OUTDATED_ASSET')
         digest[name]=hashlib.sha256(served).hexdigest()
     return {'status':'NRY_LEGACY_2023_SIX_BUYER_CARDS_PUBLIC_VERIFIED',
-        'posts':6,'firstPartyGuides':18,'pages':pages,'servedAssetSha256':digest,
+        'posts':6,'firstPartyGuides':sum(x['guides'] for x in pages),'pages':pages,'servedAssetSha256':digest,
         'storedWordpressWrites':0,'merchantGETs':0,'syntheticClicks':0,
         'realClicks':'UNKNOWN','approvedOrPaidCommissions':'UNKNOWN'}
 
@@ -133,7 +139,7 @@ if __name__=='__main__':
     try:print(json.dumps(live(),ensure_ascii=False,sort_keys=True))
     except Exception as e:
         allowed={'EXACT_PANEL_REQUIRED','THREE_FIRST_PARTY_GUIDES_REQUIRED',
-                 'EXPECTED_ASSETS_MISSING','HISTORICAL_OFFER_WARNING_MISSING',
+                 'EXPECTED_ASSETS_MISSING','HISTORICAL_OFFER_WARNING_MISSING','SETUP_CHECKLIST_MISSING',
                  'EXACT_200_NONREDIRECT_REQUIRED','PUBLIC_BODY_OVER_LIMIT',
                  'SERVING_OUTDATED_ASSET'}
         reason=str(e) if isinstance(e,AssertionError) and str(e) in allowed else 'READONLY_PROOF_UNAVAILABLE'
