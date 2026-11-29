@@ -36,6 +36,18 @@ final class NRY_Gift_Buyer_Paths_V1 {
                 'description'=>'U bivaku musí sedět velikost, konstrukce a transport. Je to větší dárek, který raději předem proberte.',
                 'action'=>'Prohlédnout průvodce bivaky',
                 'path'=>'/nejlepsi-rybarske-bivaky-do-10-000-kc/'),
+            'carp' => array('label'=>'Chytá kapry',
+                'description'=>'Prut vybírejte podle délky, testovací křivky a způsobu lovu. Zeptejte se na jeho stávající sestavu a preferovanou délku.',
+                'action'=>'Porovnat kaprové pruty',
+                'path'=>'/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/'),
+            'bedchair' => array('label'=>'Chce pohodlnější nocování',
+                'description'=>'U lehátka porovnejte rozměry, deklarovanou nosnost, hmotnost a místo v bivaku; nekupujte pouze podle šířky matrace.',
+                'action'=>'Vybrat rybářské lehátko',
+                'path'=>'/rybarska-lehatka-kompletni-pruvodce-vyberem-pro-rybare/'),
+            'sonar' => array('label'=>'Chce lépe poznat dno',
+                'description'=>'Echolot kupujte podle způsobu lovu, typu sondy, GPS a napájení. Ověřte kompatibilitu s jeho člunem nebo způsobem lovu ze břehu.',
+                'action'=>'Porovnat echoloty',
+                'path'=>'/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'),
         );
     }
 
@@ -76,7 +88,14 @@ final class NRY_Gift_Buyer_Paths_V1 {
             .'<h2>Jaký dárek rybáři opravdu využije?</h2>'
             .'<p>Nejdřív zjistěte, jak chytá. U dražší nebo rozměrově citlivé výbavy si raději potvrďte přesné parametry. '
             .'Níže vedou odkazy na naše průvodce, nikoli na ověřeně skladové konkrétní produkty.</p>'
+             .'<div class="nry-gift-buyer__budget" aria-label="Výběr dárku podle rozpočtu">'
+            .'<h3>Kolik chcete za dárek utratit?</h3>'
+            .'<dl><dt>Do 1 000 Kč</dt><dd>Začněte praktickým doplňkem, například čelovkou, pokud ji ještě nemá.</dd>'
+            .'<dt>1 000–3 000 Kč</dt><dd>Vybírejte prut podle konkrétní techniky lovu; raději ověřte jeho parametry.</dd>'
+            .'<dt>Nad 3 000 Kč</dt><dd>U lehátka, bivaku a elektroniky porovnejte rozměry, kompatibilitu a kompletní výbavu. Dražší dárek vybírejte společně.</dd></dl>'
+            .'<p>Jde o orientační nákupní rozpočty, nikoli ověřené ceny jednotlivých výrobků.</p></div>'
             .'<ul class="nry-gift-buyer__grid">'.$cards.'</ul>'
+            .'<h3>Než dárek objednáte</h3><p>Zjistěte způsob lovu a co už rybář vlastní. U dárku na Vánoce zkontrolujte skutečný termín doručení, možnost výměny po svátcích a zda cena zahrnuje potřebné příslušenství. Pokud si nejste jistí, domluvte společný výběr.</p>'
             .'<p class="nry-gift-buyer__caveat">Články níže mohou obsahovat starší příklady. Aktuální cenu, dostupnost '
             .'a vhodnou variantu vždy ověřte před zaplacením; bez znalosti výbavy může být lepší poukaz nebo domluvený výběr.</p>'
             .'</nav>';
@@ -106,10 +125,10 @@ final class NRY_Gift_Buyer_Paths_V1 {
     public static function enqueue() {
         if (!self::selected(false) || !function_exists('plugins_url')) return;
         if (function_exists('wp_enqueue_style')) {
-            wp_enqueue_style('nry-gift-buyer-v1',plugins_url('assets/nry-gift-buyer-v1.css',__FILE__),array(),'1.0.0');
+            wp_enqueue_style('nry-gift-buyer-v1',plugins_url('assets/nry-gift-buyer-v1.css',__FILE__),array(),'1.1.0');
         }
         if (function_exists('wp_enqueue_script')) {
-            wp_enqueue_script('nry-gift-buyer-v1',plugins_url('assets/nry-gift-buyer-v1.js',__FILE__),array(),'1.0.0',true);
+            wp_enqueue_script('nry-gift-buyer-v1',plugins_url('assets/nry-gift-buyer-v1.js',__FILE__),array(),'1.1.0',true);
         }
     }
 

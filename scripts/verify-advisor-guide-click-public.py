@@ -12,16 +12,23 @@ from pathlib import Path
 ROOT = 'https://na-ryby.eu'
 PAGE = ROOT + '/poradce-vybavy/'
 ASSET = ROOT + '/wp-content/plugins/na-ryby-git-publisher/assets/nry-advisor-guide-click-v1.js'
+SCENARIO_ASSET = ROOT + '/wp-content/plugins/na-ryby-git-publisher/assets/nry-advisor-scenarios-v1.js?ver=1.1.0'
+SCENARIO_STYLE = ROOT + '/wp-content/plugins/na-ryby-git-publisher/assets/nry-advisor-scenarios-v1.css?ver=1.1.0'
 
 class ScriptTags(HTMLParser):
     def __init__(self):
         super().__init__()
         self.sources = []
+        self.styles = []
     def handle_starttag(self,tag,attrs):
         if tag=='script':
             data=dict(attrs)
             if data.get('src'):
                 self.sources.append(data['src'])
+        elif tag=='link':
+            data=dict(attrs)
+            if 'stylesheet' in (data.get('rel') or '').split() and data.get('href'):
+                self.styles.append(data['href'])
 
 def verify_html(html):
     if not isinstance(html,str) or len(html)<1000 or len(html)>1_600_000:
@@ -41,6 +48,11 @@ def verify_html(html):
     if 'data-nry-results' not in html or 'nry-setup' not in html:
         raise AssertionError('ADVISOR_ENGINE_MARKERS_MISSING')
     return 'ONE_EXACT_INTERNAL_GUIDE_SCRIPT_OBSERVED'
+
+def verify_scenario_html(html):
+    p=ScriptTags(); p.feed(html)
+    assert [s for s in p.sources if 'nry-advisor-scenarios-v1.js' in s]==[SCENARIO_ASSET], 'EXACT_SCENARIO_JS_REQUIRED'
+    assert [s for s in p.styles if 'nry-advisor-scenarios-v1.css' in s]==[SCENARIO_STYLE], 'EXACT_SCENARIO_CSS_REQUIRED'
 
 def verify_js(js):
     if not isinstance(js,str) or not 800<len(js)<9000:
@@ -91,13 +103,20 @@ if __name__=='__main__':
             pass
         else:
             raise AssertionError('FALSE_ASSET_ACCEPTED')
+        verify_scenario_html(page+'<script src="'+SCENARIO_ASSET+'"></script><link rel="stylesheet" href="'+SCENARIO_STYLE+'">')
         print('PASS: advisor exact script and page markers verified offline')
     else:
-        assert verify_html(get_text(PAGE,1_600_000))=='ONE_EXACT_INTERNAL_GUIDE_SCRIPT_OBSERVED'
+        page=get_text(PAGE,1_600_000)
+        assert verify_html(page)=='ONE_EXACT_INTERNAL_GUIDE_SCRIPT_OBSERVED'
+        verify_scenario_html(page)
         public_asset = get_text(ASSET+'?ver=1.3.0',9000)
         assert verify_js(public_asset)=='GUIDE_JS_STATIC_CONTRACT_VERIFIED'
         source_path = Path(__file__).resolve().parents[1]/'assets/nry-advisor-guide-click-v1.js'
         if sha256(public_asset.encode('utf-8')).digest() != sha256(source_path.read_bytes()).digest():
             raise AssertionError('PUBLIC_GUIDE_JS_NOT_EXACT_RELEASE_BYTES')
         print('PUBLIC_VERIFIED_ADVISOR_GUIDE_HANDOFF_SCRIPT')
+        for url,name in [(SCENARIO_ASSET,'nry-advisor-scenarios-v1.js'),(SCENARIO_STYLE,'nry-advisor-scenarios-v1.css')]:
+            reviewed=source_path.parent/name
+            assert sha256(get_text(url,15000).encode('utf-8')).digest()==sha256(reviewed.read_bytes()).digest(), 'PUBLIC_SCENARIO_ASSET_NOT_EXACT_RELEASE_BYTES'
+        print('PUBLIC_VERIFIED_ADVISOR_SIX_SCENARIO_ASSETS')
         print('No GA4 event delivery, actual visitor clicks or commissions were tested.')

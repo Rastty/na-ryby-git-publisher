@@ -11,7 +11,10 @@
     night: '/celovky-pro-rybare-porovnani-cen-a-vykonu/',
     spinning: '/nejlepsi-privlacove-pruty-do-3-000-kc/',
     feeder: '/nejlepsi-method-feeder-pruty-do-3-500-kc/',
-    camp: '/nejlepsi-rybarske-bivaky-do-10-000-kc/'
+    camp: '/nejlepsi-rybarske-bivaky-do-10-000-kc/',
+    carp: '/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/',
+    bedchair: '/rybarska-lehatka-kompletni-pruvodce-vyberem-pro-rybare/',
+    sonar: '/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'
   });
   document.addEventListener('click', event => {
     if (event.isTrusted !== true || typeof window.gtag !== 'function') return;
