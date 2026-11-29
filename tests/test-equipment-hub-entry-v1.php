@@ -25,8 +25,8 @@ check_nry(count($cl::choices())===10,'ten cards');
 check_nry(substr_count($block,'data-nry-equipment-choice=')===10,'ten CTA');
 check_nry(count($cl::groups())===4 && substr_count($block,'data-nry-equipment-group=')===4,'four groups');
 check_nry(substr_count($block,'data-nry-equipment-filter="v1" hidden')===1 && substr_count($block,'<option value=')===5,'progressive filter');
-check_nry(substr_count($block,'data-nry-equipment-advisor="v1" href="https://na-ryby.eu/poradce-vybavy/"')===1,'direct advisor');
-check_nry(substr_count($block,'data-nry-equipment-advisor="v1" href="https://na-ryby.eu/jak-vybrat-zavazeci-lodku/"')===1 && substr_count($block,'data-nry-equipment-advisor="v1"')===2,'second direct selector');
+check_nry(substr_count($block,'data-nry-equipment-advisor="v1" data-nry-advisor-role="setup_advisor" href="https://na-ryby.eu/poradce-vybavy/"')===1,'direct advisor');
+check_nry(substr_count($block,'data-nry-equipment-advisor="v1" data-nry-advisor-role="baitboat_selector" href="https://na-ryby.eu/jak-vybrat-zavazeci-lodku/"')===1 && substr_count($block,'data-nry-equipment-advisor="v1"')===2,'second direct selector');
 check_nry(substr_count($block,$cl::MARKER)===1,'unique block');
 foreach($cl::choices() as $c){
  check_nry(count($c)===4 && str_starts_with($c[3],'https://na-ryby.eu/'),'same site');
