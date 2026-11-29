@@ -21,7 +21,7 @@ function wp_enqueue_script($h,$src,$deps,$v,$footer){$GLOBALS['assets']['js']=co
 function ensure($value,$label){if(!$value)throw new RuntimeException($label);echo "PASS $label\n";}
 require __DIR__.'/../gift-buyer-paths-v1.php';
 $c='NRY_Gift_Buyer_Paths_V1';
-ensure($GLOBALS['filter']['name']==='the_content' && $GLOBALS['filter']['priority']===80,'page render hook');
+ensure($GLOBALS['filter']['name']==='the_content' && $GLOBALS['filter']['priority']===PHP_INT_MAX,'page render hook');
 ensure(count($c::routes())===7,'seven distinct purchase decision paths');
 function fixture($anchor){return '<h2>'.$anchor.'</h2>'
     .'<p><a href="https://www.rybarskepotreby.cz/old-item.html">Původní obchod</a></p>'

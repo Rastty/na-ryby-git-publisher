@@ -27,7 +27,13 @@ SOURCE_PREFIX_SHA256 = '02228a68098a012f31a5df6c96f82ea9231b2d8fd9fd1ea392929a08
 HPORTAL_LIPNO = 'https://go.dognet.com/?chid=5QoXiSqx&url=https%3A%2F%2Fhportal.cz%2Fcs%2Fhorni-plana%2Fpenzion-u-kohoutu%2F'
 HPORTAL_SLAPY = 'https://go.dognet.com/?chid=5QoXiSqx&url=https%3A%2F%2Fhportal.cz%2Fcs%2Frabyne%2Fpenzion-janata%2F'
 STAYS = ORIGIN + '/rybarske-pobyty-v-prirode-nejlepe-hodnocene-ubytovani-pro-rybare/'
-OFFERS = {'lipno-kohoutu': HPORTAL_LIPNO, 'slapy-janata': HPORTAL_SLAPY}
+JBX = 'https://tracking.affiliateport.eu/click?o=1990&a=1736&sub_id5=https%3A%2F%2Fwww.hauzi.cz%2Fjbx-resort-albatros'
+PLANNER = ORIGIN + '/ubytovani-2/'
+LEGACY_OFFERS = {'lipno-kohoutu': HPORTAL_LIPNO, 'slapy-janata': HPORTAL_SLAPY}
+CYKLO = 'https://tracking.affiliateport.eu/click?o=1990&a=1736&sub_id5=https%3A%2F%2Fwww.hauzi.cz%2Fcyklochata'
+HAUZI_JS = '/wp-content/plugins/na-ryby-git-publisher/assets/nry-stay-hub-booking-click-v1.js'
+HAUZI_VERSION = 'ver=1.1.0'
+OFFERS = dict(LEGACY_OFFERS, **{'lipno-jbx': JBX, 'vranov-cyklo': CYKLO})
 
 
 class Page(HTMLParser):
@@ -36,6 +42,8 @@ class Page(HTMLParser):
         self.canonical = []
         self.styles = []
         self.script_versions = []
+        self.hauzi_versions = []
+        self.hauzi_roles = []
         self.block_count = 0
         self.inside = False
         self.article = None
@@ -57,6 +65,8 @@ class Page(HTMLParser):
             url = urlsplit(a.get('src') or '')
             if url.path == JS and url.scheme in ('', 'https') and url.netloc in ('', 'na-ryby.eu'):
                 self.script_versions.append(url.query)
+            if url.path == HAUZI_JS and url.scheme in ('', 'https') and url.netloc in ('', 'na-ryby.eu'):
+                self.hauzi_versions.append(url.query)
         if tag == 'article' and self.inside:
             self.article = a.get('data-nry-family-offer')
             self.ctas.setdefault(self.article, [])
@@ -64,6 +74,8 @@ class Page(HTMLParser):
             record = (a.get('href'), a.get('rel'), a.get('target'))
             if self.article:
                 self.ctas[self.article].append(record)
+                if 'data-nry-family-hauzi-offer' in a:
+                    self.hauzi_roles.append((self.article,a['data-nry-family-hauzi-offer']))
             else:
                 self.internal.append(record)
 
@@ -75,7 +87,7 @@ class Page(HTMLParser):
 
 
 def public_assertions(html, *, deployed, css_public=b'', css_reviewed=b'',
-                      js_public=b'', js_reviewed=b''):
+                      js_public=b'', js_reviewed=b'', hauzi_public=b'', hauzi_reviewed=b''):
     decoded = html.decode('utf-8', 'replace')
     page = Page()
     page.feed(decoded)
@@ -85,11 +97,18 @@ def public_assertions(html, *, deployed, css_public=b'', css_reviewed=b'',
     assert 'Rybolov na řece Vltavě' in decoded, 'FAMILY_ORIGINAL_VLTAVA_MISSING'
     assert 'Rybářská osada Dolní Vltavice' in decoded, 'FAMILY_ORIGINAL_LIPNO_MISSING'
     assert page.block_count == 1, 'FAMILY_BLOCK_NOT_ONCE'
-    assert set(page.ctas) == set(OFFERS), 'FAMILY_OFFER_COUNT_OR_IDS_DRIFT'
-    for offer_id, expected in OFFERS.items():
+    legacy = not deployed and set(page.ctas) == set(LEGACY_OFFERS)
+    offers = LEGACY_OFFERS if legacy else OFFERS
+    assert set(page.ctas) == set(offers), 'FAMILY_OFFER_COUNT_OR_IDS_DRIFT'
+    for offer_id, expected in offers.items():
         assert page.ctas[offer_id] == [(expected, 'sponsored nofollow noopener', '_blank')], (
             'FAMILY_PARTNER_DESTINATION_OR_REL_DRIFT')
-    assert page.internal == [(STAYS, None, None)], 'FAMILY_INTERNAL_COMPARISON_DRIFT'
+    expected_internal = [(STAYS, None, None)] if legacy else [(PLANNER, None, None), (STAYS, None, None)]
+    assert page.internal == expected_internal, 'FAMILY_INTERNAL_COMPARISON_DRIFT'
+    if not legacy:
+        assert page.hauzi_roles == [('lipno-jbx','lipno-jbx'),('vranov-cyklo','vranov-cyklo')], 'FAMILY_HAUZI_ROLE_DRIFT'
+        assert page.hauzi_versions == [HAUZI_VERSION], 'FAMILY_HAUZI_SCRIPT_MISSING'
+        assert 'Jak vybrat pobyt, aby si ho užila celá rodina' in decoded, 'FAMILY_DECISION_COPY_MISSING'
     placement = decoded.find('Zde je pár tipů, kam se vydat na ryby')
     assert placement >= 0 and decoded.find('data-nry-family-stays="v1"') < placement, (
         'FAMILY_CTA_BURIED_AFTER_INTRO')
@@ -101,14 +120,15 @@ def public_assertions(html, *, deployed, css_public=b'', css_reviewed=b'',
         assert page.script_versions in ([], [PREVIOUS_VERSION], [VERSION]), (
             'FAMILY_UNREVIEWED_SCRIPT_BASELINE')
         return {'status': 'FAMILY_STAYS_CLICK_PREFLIGHT_READY', 'postId': 59271,
-                'affiliateOffers': 2, 'wordPressWrites': 0,
+                'affiliateOffers': len(offers), 'wordPressWrites': 0,
                 'merchantRequests': 0, 'syntheticClicks': 0}
     assert len(css_public) > 500 and css_public == css_reviewed, 'FAMILY_STYLES_NOT_BYTE_IDENTICAL'
     assert page.script_versions == [VERSION], 'FAMILY_CLICK_SCRIPT_NOT_EXACTLY_ONCE'
     assert len(js_public) > 1000 and js_public == js_reviewed, 'FAMILY_CLICK_JS_NOT_BYTE_IDENTICAL'
+    assert len(hauzi_public)>1000 and hauzi_public==hauzi_reviewed, 'FAMILY_HAUZI_SCRIPT_BYTES_DRIFT'
     return {'status': 'FAMILY_STAYS_PUBLIC_VERIFIED', 'postId': 59271,
-            'affiliateOffers': 2, 'stylingByteIdentical': True, 'clickScriptByteIdentical': True,
-            'clickObservationEnabled': True, 'ga4DeliveryProven': False,
+            'affiliateOffers': len(offers), 'stylingByteIdentical': True, 'clickScriptByteIdentical': True,
+            'clickObservationEnabled': True, 'measuredOfferIds': list(OFFERS), 'hauziClickScriptByteIdentical': True, 'ga4DeliveryProven': False,
             'wordPressWrites': 0, 'merchantRequests': 0, 'syntheticClicks': 0,
             'realClicks': None, 'fulfilledReservations': None, 'paidCommissions': None}
 
@@ -124,12 +144,12 @@ def rest_preflight(data):
         'FAMILY_SOURCE_RENDERED_PREFIX_DRIFT')
     assert rendered.count('<p>Zde je pár tipů, kam se vydat na ryby se svými dětmi:</p>') == 1, (
         'FAMILY_PLACEMENT_DRIFT')
-    assert HPORTAL_LIPNO not in rendered and HPORTAL_SLAPY not in rendered, (
+    assert HPORTAL_LIPNO not in rendered and HPORTAL_SLAPY not in rendered and JBX not in rendered and CYKLO not in rendered and PLANNER not in rendered, (
         'FAMILY_ALREADY_HAS_PARTNER_URL')
 
 
 def get(url, max_bytes):
-    allowed = {ORIGIN + PATH, REST, ORIGIN + CSS + '?ver=1.0.0', ORIGIN + JS + '?' + VERSION}
+    allowed = {ORIGIN + PATH, REST, ORIGIN + CSS + '?ver=1.0.0', ORIGIN + JS + '?' + VERSION, ORIGIN + HAUZI_JS + '?' + HAUZI_VERSION}
     assert url in allowed, 'FAMILY_UNAPPROVED_GET'
     request = Request(url, headers={'User-Agent': 'NaRyby-Family-Stays-ReadOnly/1.0',
                                     'Cache-Control': 'no-cache, no-store'}, method='GET')
@@ -150,6 +170,8 @@ def main():
         css_reviewed=(ROOT / 'assets/nry-family-stays-59271-v1.css').read_bytes() if deployed else b'',
         js_public=get(ORIGIN + JS + '?' + VERSION, 50000) if deployed else b'',
         js_reviewed=(ROOT / 'assets/nry-buyer-clicks-v1.js').read_bytes() if deployed else b'',
+        hauzi_public=get(ORIGIN + HAUZI_JS + '?' + HAUZI_VERSION, 50000) if deployed else b'',
+        hauzi_reviewed=(ROOT / 'assets/nry-stay-hub-booking-click-v1.js').read_bytes() if deployed else b'',
     )
     print(json.dumps(result, ensure_ascii=False))
 

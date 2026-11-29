@@ -12,6 +12,10 @@ on:
       - 'tests/test-buyer-click-telemetry-v1.php'
       - 'tests/test-buyer-click-telemetry-v1.mjs'
       - 'scripts/verify-family-stays-59271-public.py'
+  workflow_run:
+    workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       phase:
@@ -23,9 +27,11 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   source-and-contract:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +51,28 @@ jobs:
     needs: source-and-contract
     steps:
       - uses: actions/checkout@v4
+      - name: Require actual protected deploy for exact current main
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_RUN: ${{ github.event.workflow_run.id }}
+          UPSTREAM_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$UPSTREAM_SHA" = "$GITHUB_SHA"
+          test "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${UPSTREAM_RUN}/jobs?per_page=100" --jq '.jobs[] | select(.name=="deploy") | .conclusion')" = success
+      - name: Recover independent public proof of already deployed gift release
+        if: github.event_name == 'pull_request' && github.event.pull_request.base.sha == '73a6321cca0392075808fd2ff7388cec054f857d'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREDECESSOR_SHA: '73a6321cca0392075808fd2ff7388cec054f857d'
+          PREDECESSOR_RUN: '46245623022'
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${PREDECESSOR_RUN}" --jq '.head_sha')" = "$PREDECESSOR_SHA"
+          test "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${PREDECESSOR_RUN}/jobs?per_page=100" --jq '.jobs[] | select(.name=="deploy") | .conclusion')" = success
+          python3 scripts/verify-gift-buyer-paths-public.py --public --fresh-readback --predecessor-allow-internal-autolinks
       - name: Anonymous WordPress identity and public readiness/readback
         env:
-          RELEASE_PHASE: ${{ github.event_name == 'workflow_dispatch' && inputs.phase || 'preflight' }}
+          RELEASE_PHASE: ${{ github.event_name == 'workflow_run' && 'verify' || github.event_name == 'workflow_dispatch' && inputs.phase || 'preflight' }}
         run: python3 scripts/verify-family-stays-59271-public.py --"${RELEASE_PHASE}"
