@@ -16,6 +16,8 @@ if (strpos($actual,$c::MARKER)===false || strpos($actual,'<h1')!==false
     || substr_count($actual,'data-nry-boat-load-form="v1" hidden')!==1
     || substr_count($actual,'<input name=')!==6
     || substr_count($actual,'data-nry-boat-load-result="v1"')!==1
+    || substr_count($actual,'data-nry-kayak-choices="v1"')!==1
+    || substr_count($actual,'data-nry-kayak-path=')!==4
     || substr($actual,-strlen($tail))!==$tail
     || substr_count($actual,'href="https://na-ryby.eu/echolot-na-kajak-a-belly-boat-jak-vybrat-kompaktni-sonar/"')!==1
     || $c::candidate($actual)!==$actual

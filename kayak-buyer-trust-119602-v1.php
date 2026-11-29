@@ -61,7 +61,17 @@ final class NRY_Kayak_Buyer_Trust_119602_V1 {
         .'<li><strong>Častá přívlač:</strong> ověřte, zda pohodlně dosáhnete na prut a podběrák a zda držáky nepřekážejí pádlu.</li>'
         .'<li><strong>Přeprava v malém autě:</strong> porovnejte skutečné rozměry balení, hmotnost celého kompletu a možnost sušení doma.</li>'
         .'<li><strong>Elektronika:</strong> ověřte uchycení displeje a sondy, kompatibilní napájení, hmotnost a vedení kabelů dříve, než objednáte příslušenství.</li></ul>'
-        .'<nav aria-label="Výběr elektroniky"><a class="nry-gear-archive-entry__choice" href="https://na-ryby.eu/echolot-na-kajak-a-belly-boat-jak-vybrat-kompaktni-sonar/"><strong>Echolot na kajak a belly boat</strong><span>Výběr kompaktního sonaru, napájení a montáže</span></a></nav>'
+        .'<h3>Vyberte kompletní sestavu, ne jen samotný kajak</h3>'
+        .'<div data-nry-kayak-choices="v1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:12px 0">'
+        .'<div style="background:white;border:1px solid #bdd5c7;border-radius:8px;padding:12px"><strong>Lehký kajak na krátké výpravy</strong><p>Počítejte s pádlem, vhodnou vestou, sedadlem, podběrákem a přepravou. Ověřte, co už je v balení.</p></div>'
+        .'<div style="background:white;border:1px solid #bdd5c7;border-radius:8px;padding:12px"><strong>Kajak s elektronikou</strong><p>Přidejte kompatibilní uchycení sondy a displeje, napájení a ochranu kabeláže. Započítejte také hmotnost příslušenství.</p></div>'
+        .'<div style="background:white;border:1px solid #bdd5c7;border-radius:8px;padding:12px"><strong>Kajak s motorovým pohonem</strong><p>Jen pokud to výrobce a pravidla vody dovolují: motor, držák, odpovídající baterie a nabíječka. Porovnejte s vhodným člunem, jestli potřebujete více prostoru.</p></div></div>'
+        .'<p><strong>Před objednáním:</strong> sečtěte cenu všech potřebných položek, které nejsou součástí balení, a zvažte jejich přepravu. Zkontrolujte servis, náhradní díly, záruku a možnost vyzkoušení. Nejde o aktuální nabídku ani doporučení konkrétní kombinace výrobků.</p>'
+        .'<nav aria-label="Další kroky při výběru kajaku" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))">'
+        .'<a class="nry-gear-archive-entry__choice" data-nry-kayak-path="sonar" href="https://na-ryby.eu/echolot-na-kajak-a-belly-boat-jak-vybrat-kompaktni-sonar/"><strong>Echolot na kajak a belly boat</strong><span>Výběr kompaktního sonaru, napájení a montáže</span></a>'
+        .'<a class="nry-gear-archive-entry__choice" data-nry-kayak-path="boat" href="https://na-ryby.eu/nejlepsi-nafukovaci-cluny-pro-rybare/"><strong>Kajak, nebo nafukovací člun?</strong><span>Porovnejte prostor, přepravu, výbavu a konkrétní čluny</span></a>'
+        .'<a class="nry-gear-archive-entry__choice" data-nry-kayak-path="motor" href="https://na-ryby.eu/nejlepsi-lodni-elektromotory-pro-rybare/"><strong>Elektromotor a baterie</strong><span>Výběr kompatibilní sestavy a odhad kapacity baterie</span></a>'
+        .'<a class="nry-gear-archive-entry__choice" data-nry-kayak-path="energy" href="https://na-ryby.eu/powerbanka-nebo-solarni-panel-na-ryby/"><strong>Napájení elektroniky</strong><span>Spočítejte spotřebu v Wh a rezervu na výpravu</span></a></nav>'
         .'<p class="nry-gear-archive-entry__note">Před koupí vyzkoušejte nastupování, posed a manipulaci s výbavou. Před vyplutím ověřte pravidla konkrétní vody a pokyny výrobce; používejte odpovídající záchrannou vestu. Článek obsahuje partnerské odkazy; nabídky a jejich dostupnost si ověřte u prodejce.</p></section>';
     }
     public static function candidate($html) {

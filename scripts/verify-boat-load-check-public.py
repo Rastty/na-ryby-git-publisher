@@ -29,11 +29,13 @@ class Links(HTMLParser):
         self.hrefs = []
         self.canonical = []
         self.scripts = []
+        self.kayak_paths = []
 
     def handle_starttag(self, tag, attrs):
         data = dict(attrs)
         if tag == 'a':
             self.hrefs.append(data.get('href'))
+            if data.get('data-nry-kayak-path'): self.kayak_paths.append((data['data-nry-kayak-path'],data.get('href')))
         if tag == 'link' and 'canonical' in (data.get('rel') or '').split():
             self.canonical.append(data.get('href'))
         if tag == 'script' and SCRIPT_PATH in (data.get('src') or ''):
@@ -109,10 +111,13 @@ def kayak(deployed):
         expected=SITE+SCRIPT_PATH+'?ver=1.1.0'
         if page.count('data-nry-kayak-load="v1"')!=1 or page.count('data-nry-boat-load-form="v1" hidden')!=1 or page.count('data-nry-boat-load-result="v1"')!=1 or parsed.scripts!=[expected]:
             raise RuntimeError('KAYAK_SHARED_PAYLOAD_MISSING')
+        routes=[('sonar',SITE+'/echolot-na-kajak-a-belly-boat-jak-vybrat-kompaktni-sonar/'),('boat',SITE+'/nejlepsi-nafukovaci-cluny-pro-rybare/'),('motor',SITE+'/nejlepsi-lodni-elektromotory-pro-rybare/'),('energy',SITE+'/powerbanka-nebo-solarni-panel-na-ryby/')]
+        if parsed.kayak_paths!=routes or page.count('data-nry-kayak-choices="v1"')!=1:
+            raise RuntimeError('KAYAK_PURCHASE_ROUTES_DRIFT')
         if fetch(expected,50000)!=ASSET.read_bytes():raise RuntimeError('KAYAK_ASSET_DRIFT')
         for field in ('capacity','people','motor','battery','gear','other'):
             if page.count('<input name="'+field+'"')!=1:raise RuntimeError('KAYAK_FIELD_DRIFT '+field)
-    return {'state':'KAYAK_SHARED_PAYLOAD_PUBLIC_VERIFIED' if deployed else 'KAYAK_SOURCE_PREFLIGHT_READY','post_id':119602,'tool_live':deployed,'wordpress_writes':0,'merchant_requests':0,'synthetic_clicks':0}
+    return {'state':'KAYAK_SHARED_PAYLOAD_PUBLIC_VERIFIED' if deployed else 'KAYAK_SOURCE_PREFLIGHT_READY','post_id':119602,'tool_live':deployed,'reviewed_purchase_routes':len(parsed.kayak_paths),'wordpress_writes':0,'merchant_requests':0,'synthetic_clicks':0}
 
 
 if __name__ == '__main__':
