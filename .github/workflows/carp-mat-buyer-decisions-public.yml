@@ -1,0 +1,74 @@
+name: Na-Ryby Carp Mat Three Buyer Decisions Public Proof
+on:
+  pull_request:
+    paths:
+      - 'carp-mat-buyer-trust-v1.php'
+      - 'na-ryby-git-publisher.php'
+      - 'tests/test-carp-mat-buyer-trust-v1.php'
+      - 'scripts/verify-carp-mat-buyer-public.py'
+      - '.github/workflows/carp-mat-buyer-decisions-public.yml'
+  workflow_run:
+    workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Syntax, exact identity and merchant-preservation tests
+        run: |
+          set -euo pipefail
+          php -l carp-mat-buyer-trust-v1.php
+          php -l na-ryby-git-publisher.php
+          php tests/test-carp-mat-buyer-trust-v1.php
+  public:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == 'Rastty/na-ryby-git-publisher'
+    needs: offline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Require actual guarded production deploy at exact main SHA
+        id: deployed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NRY_UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id }}
+          NRY_UPSTREAM_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [ "$NRY_UPSTREAM_HEAD_SHA" != "$GITHUB_SHA" ]; then
+            echo 'BLOCKED: upstream release is not exact current main'
+            exit 1
+          fi
+          result="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${NRY_UPSTREAM_RUN_ID}/jobs?per_page=100" --jq '.jobs[] | select(.name=="deploy") | .conclusion')"
+          if [ "$result" != 'success' ]; then
+            echo 'SKIP: guarded transport was not successful'
+            echo 'live=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo 'live=true' >> "$GITHUB_OUTPUT"
+          echo 'PASS: exact-main protected deploy succeeded'
+      - name: Scope to relevant successful production deployment
+        id: scope
+        if: steps.deployed.outputs.live == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/scope-legacy-source-proof.py 'carp-mat-buyer-trust-v1.php' '.github/workflows/carp-mat-buyer-trust-public.yml'
+      - name: Independent anonymous public proof of all three pages
+        if: steps.deployed.outputs.live == 'true' && steps.scope.outputs.run == 'true'
+        run: python3 scripts/verify-carp-mat-buyer-public.py
