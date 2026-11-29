@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — plánovač baterie pro lodní elektromotor (branch / release pending)
+
+- Existující #119594: přidán volitelný druhý režim odběru a času, součet spotřeby Ah, přesná a nahoru zaokrouhlená kapacita, volitelná vlastní kapacita, její aritmetický přebytek/deficit a odhad celkové doby chodu při konstantním prvním režimu. Původní vzorec a 13 affiliate hrefs neměněny. Přirážka k plánované spotřebě není garance zůstatku baterie; žádný dojezd ani bezpečnostní slib. Bez JS statický příklad, stale clear/reset, lokální výpočet, žádné nové URL, tracking nebo WP writes. JS 1.1.0 a scoped public proof. Mobile browser a ekonomika UNKNOWN.
+- #430 LIVE: [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46263583063), [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46264415697), 3 vizuální kalkulačky a 9 interních cest, exact JS/CSS.
+
 ## TURBO 29. 11. 2026 — vizuální kontrola rozměrů a tři cesty k výběru lehátek (branch / release pending)
 
 - Tři existující source-pinned kalkulačky bivak/lehátko: dva dynamické srovnávací pruhy s dostupnými a potřebnými cm, nezávislé měřítko os, žádný půdorys ani bezpečnostní slib; invalid skryje starý výsledek. Každá přidává přímou kartu do existujícího osobního výběru 7 lehátek, původní 6 cest zachováno (celkem 9), JS/CSS 1.1.0, žádné nové affiliate URL, telemetry ani WP writes. Public proof scope jen relevantní release. Mobile browser a ekonomika UNKNOWN.
