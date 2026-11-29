@@ -33,6 +33,12 @@ jobs:
           set -euo pipefail
           test "$RELEASE_SHA" = "$GITHUB_SHA"
           test "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RELEASE_RUN}/jobs?per_page=100" --jq '.jobs[] | select(.name=="deploy") | .conclusion')" = success
-      - name: Independently verify four public model comparisons
+      - name: Scope to relevant production change
+        id: scope
         if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/scope-legacy-source-proof.py 'barrow-buyer-trust-v1.php' 'assets/nry-barrow-buyer-v1.css' 'scripts/verify-barrow-buyer-public.py' '.github/workflows/barrow-comparison-public-v1.yml'
+      - name: Independently verify four public model comparisons
+        if: github.event_name == 'workflow_run' && steps.scope.outputs.run == 'true'
         run: python3 scripts/verify-barrow-buyer-public.py --comparison

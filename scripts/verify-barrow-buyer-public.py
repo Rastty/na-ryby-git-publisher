@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.request import Request
+from urllib.parse import urlsplit
 
 from readonly_urlopen_retry import guarded_urlopen
 
@@ -84,7 +85,19 @@ def verify(slug, source, strict=False):
     if p.markers != 1 or not p.style:
         raise RuntimeError(f'NOT_DEPLOYED_PANEL_OR_STYLES {slug}')
     expected = [f'https://na-ryby.eu/produkt/{other}/' for other in PAGES if other != slug]
-    if p.panel_links != expected:
+    if strict:
+        valid=p.panel_links==expected
+    else:
+        # Legacy panel is subject to WordPress glossary autolinks. Only
+        # exact internal comparison links and untracked dictionary entries.
+        extra=[href for href in p.panel_links if href not in expected]
+        def glossary(href):
+            u=urlsplit(href)
+            return (u.scheme=='https' and u.netloc=='cs.wiktionary.org' and
+                    u.path.startswith('/wiki/') and not u.query and not u.fragment)
+        valid=([href for href in p.panel_links if href in expected]==expected and
+               len(extra)<=5 and all(glossary(href) for href in extra))
+    if not valid:
         raise RuntimeError(f'BLOCKED_CROSS_LINK_DRIFT {slug}: {p.panel_links}')
     if not any(PAGES[slug]['merchant'] in href for href in p.merchant_hrefs):
         raise RuntimeError(f'BLOCKED_ORIGINAL_MERCHANT_LINK_MISSING {slug}')

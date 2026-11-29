@@ -184,6 +184,20 @@ final class NRY_Barrow_Buyer_Trust_V1 {
         return $set ? self::transform($html,$set) : $html;
     }
 
+    // The existing source corrections run at priority 79 and retain their
+    // exact guards. Rebuild only our own panel after ordinary autolink filters.
+    public static function finalize_panel($html) {
+        $set=self::selected();
+        if(!$set||!is_string($html)||substr_count($html,self::MARKER)!==1)return $html;
+        $pattern='~<aside class="nry-barrow-buyer" '.preg_quote(self::MARKER,'~').'[^>]*>[\\s\\S]{1,25000}?</aside>~';
+        if(preg_match_all($pattern,$html,$matches,PREG_OFFSET_CAPTURE)!==1)return $html;
+        $old=$matches[0][0][0];$at=$matches[0][0][1];
+        // Never replace a different or nested panel.
+        if(substr_count($old,'data-nry-barrow-comparison="v1"')!==1||substr_count($old,'data-nry-barrow-model=')!==4||substr_count($old,'<aside')!==1)return $html;
+        $expected=self::panel($set);
+        return substr_replace($html,$expected,$at,strlen($old));
+    }
+
     public static function enqueue() {
         if (self::selected() && function_exists('wp_enqueue_style') && function_exists('plugins_url')) {
             wp_enqueue_style('nry-barrow-buyer-v1',plugins_url('assets/nry-barrow-buyer-v1.css',__FILE__),array(),'1.1.0');
@@ -193,6 +207,7 @@ final class NRY_Barrow_Buyer_Trust_V1 {
     public static function boot() {
         if (function_exists('is_singular') && function_exists('add_filter')) {
             add_filter('the_content',array(__CLASS__,'render'),79);
+            add_filter('the_content',array(__CLASS__,'finalize_panel'),PHP_INT_MAX);
         }
         if (function_exists('is_singular') && function_exists('add_action')) {
             add_action('wp_enqueue_scripts',array(__CLASS__,'enqueue'),31);

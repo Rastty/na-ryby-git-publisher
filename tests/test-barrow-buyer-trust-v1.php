@@ -43,6 +43,9 @@ foreach($sets as $id=>$set){
     check(substr_count($next,'class="nry-barrow-buyer__compare" href="https://na-ryby.eu/produkt/')===3,
         'three contextual links to other barrows '.$id);
     check($c::render($next)===$next,'idempotent '.$id);
+    $autolink=str_replace('<dt>Nosnost</dt>','<dt><a href="https://cs.wiktionary.org/wiki/nosnost">Nosnost</a></dt>',$next);
+    check($autolink!==$next && $c::finalize_panel($autolink)===$next,'late panel correction preserves original body '.$id);
+    check($c::finalize_panel($src)===$src,'no unowned panel injection '.$id);
     $c::enqueue(); check(($GLOBALS['style']['version']??null)==='1.1.0','style enqueued '.$id);
     foreach(array('singular'=>false,'admin'=>true,'preview'=>true,'status'=>'draft',
         'type'=>'post','modified'=>'2030-01-01 00:00:00','slug'=>'edited',
