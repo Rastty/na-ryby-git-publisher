@@ -20,6 +20,7 @@ ROUTES={
  'vysoce-hodnocena-rybarska-lehatka-podrobna-recenze-a-porovnani-popularnich-modelu':(
    ('bedchair_comparison','/nejlepsi-rybarska-lehatka-na-trhu-recenze-a-porovnani/'),
    ('bedchair_trip','/nejlepsi-rybarska-lehatka-pro-delsi-vypravy-top-vyber-a-srovnani/'),
+   ('bedchair_fit','/rybarska-lehatka-kompletni-pruvodce-vyberem-pro-rybare/'),
    ('bedchair_5000','/nejlepsi-rybarska-lehatka-do-5000-kc/')),
  'nejlepsi-rybarske-pruty-s-navijakem-podle-zkusenych-rybaru':(
    ('starter_set','/prvni-rybarska-sestava-do-3000-kc-co-ma-smysl-a-co-ne/'),
@@ -29,7 +30,8 @@ ROUTES={
  'nejlepsi-rybarske-hlasice-a-signalizatory':(
    ('alarm_choice','/nejlepsi-signalizatory-zaberu-jak-vybrat-spravny-hlasic-nebo-sadu/'),
    ('alarm_3000','/kompletni-sada-31-s-priposlechem-do-3-000-kc-co-opravdu-koupit/'),
-   ('alarm_troubleshoot','/proc-mi-signalizator-pipa-bez-zaberu-5-nejcastejsich-pricin-a-jak-je-vyresit/')),
+   ('alarm_troubleshoot','/proc-mi-signalizator-pipa-bez-zaberu-5-nejcastejsich-pricin-a-jak-je-vyresit/'),
+   ('alarm_range','/jak-vybrat-signalizator-pro-lov-na-velkych-prehradach-a-rekach/')),
  'recenze-nejlevnejsich-rybarskych-prutu-pro-zacatecniky-i-pokrocile':(
    ('beginner_fishing','/rybareni-pro-zacatecniky-jak-zacit-co-koupit-a-prvni-kroky/'),
    ('starter_set','/prvni-rybarska-sestava-do-3000-kc-co-ma-smysl-a-co-ne/'),
@@ -93,7 +95,7 @@ def validate(body,slug):
         raise AssertionError('EXPECTED_ASSETS_MISSING')
     if 'Modely, ceny a bonusy ve starším článku' not in body:
         raise AssertionError('HISTORICAL_OFFER_WARNING_MISSING')
-    if len(expected)==4 and body.count('data-nry-legacy-setup-check="v1"')!=1:
+    if body.count('data-nry-legacy-setup-check="v1"')!=1:
         raise AssertionError('SETUP_CHECKLIST_MISSING')
     return {'slug':slug,'guides':len(expected),'oneVisibleCard':True}
 

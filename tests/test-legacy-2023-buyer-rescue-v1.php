@@ -38,13 +38,14 @@ foreach($cases as $slug=>$cfg){
   verify_old(count($cfg['links'])>=3 && count($cfg['links'])<=4,'bounded routes per old article');
   $block=$C::block(array('slug'=>$slug)+$cfg);
   verify_old(substr_count($block,$C::MARKER)===1,'unique panel');
+  verify_old(substr_count($block,'data-nry-legacy-setup-check="v1"')===1,'one specific purchase checklist');
   verify_old(substr_count($block,'data-nry-legacy-guide=')===count($cfg['links']),'exact guides');
   foreach($cfg['links'] as $x){
     verify_old(strpos($x[3],'https://na-ryby.eu/')===0,'internal links only');
     verify_old(substr_count($block,'href="'.$x[3].'"')===1,'exact internal URL');
   }
 }
-verify_old($total===20,'twenty guides');
+verify_old($total===22,'twenty-two guides');
 $original=str_repeat('<p>Původní affiliate odkazy a recenze.</p>',70);
 $GLOBALS['preview']=true;
 verify_old($C::render($original)===$original,'preview must be unchanged');

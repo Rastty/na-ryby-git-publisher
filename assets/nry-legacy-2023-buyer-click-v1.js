@@ -19,6 +19,7 @@
     'vysoce-hodnocena-rybarska-lehatka-podrobna-recenze-a-porovnani-popularnich-modelu':Object.freeze([
       ['bedchair_comparison','/nejlepsi-rybarska-lehatka-na-trhu-recenze-a-porovnani/'],
       ['bedchair_trip','/nejlepsi-rybarska-lehatka-pro-delsi-vypravy-top-vyber-a-srovnani/'],
+      ['bedchair_fit','/rybarska-lehatka-kompletni-pruvodce-vyberem-pro-rybare/'],
       ['bedchair_5000','/nejlepsi-rybarska-lehatka-do-5000-kc/']
     ]),
     'nejlepsi-rybarske-pruty-s-navijakem-podle-zkusenych-rybaru':Object.freeze([
@@ -30,7 +31,8 @@
     'nejlepsi-rybarske-hlasice-a-signalizatory':Object.freeze([
       ['alarm_choice','/nejlepsi-signalizatory-zaberu-jak-vybrat-spravny-hlasic-nebo-sadu/'],
       ['alarm_3000','/kompletni-sada-31-s-priposlechem-do-3-000-kc-co-opravdu-koupit/'],
-      ['alarm_troubleshoot','/proc-mi-signalizator-pipa-bez-zaberu-5-nejcastejsich-pricin-a-jak-je-vyresit/']
+      ['alarm_troubleshoot','/proc-mi-signalizator-pipa-bez-zaberu-5-nejcastejsich-pricin-a-jak-je-vyresit/'],
+      ['alarm_range','/jak-vybrat-signalizator-pro-lov-na-velkych-prehradach-a-rekach/']
     ]),
     'recenze-nejlevnejsich-rybarskych-prutu-pro-zacatecniky-i-pokrocile':Object.freeze([
       ['beginner_fishing','/rybareni-pro-zacatecniky-jak-zacit-co-koupit-a-prvni-kroky/'],

@@ -27,6 +27,7 @@ final class NRY_Legacy_2023_Buyer_Rescue_V1 {
                 'links' => array(
                     array('bedchair_comparison','Aktuálnější přehled lehátek','Vlastnosti a rozdíly konstrukcí','https://na-ryby.eu/nejlepsi-rybarska-lehatka-na-trhu-recenze-a-porovnani/'),
                     array('bedchair_trip','Lehátko na delší výpravy','Pohodlí při vícedenní kaprařině','https://na-ryby.eu/nejlepsi-rybarska-lehatka-pro-delsi-vypravy-top-vyber-a-srovnani/'),
+                    array('bedchair_fit','Ověřit rozměry lehátka a bivaku','Kalkulačka prostoru a praktická kontrola před nákupem','https://na-ryby.eu/rybarska-lehatka-kompletni-pruvodce-vyberem-pro-rybare/'),
                     array('bedchair_5000','Lehátka do 5 000 Kč','Kdy stačí základní rám a matrace','https://na-ryby.eu/nejlepsi-rybarska-lehatka-do-5000-kc/'),
                 ),
             ),
@@ -49,6 +50,7 @@ final class NRY_Legacy_2023_Buyer_Rescue_V1 {
                     array('alarm_choice','Výběr signalizátorů','Funkce hlásičů a jednotlivých sad','https://na-ryby.eu/nejlepsi-signalizatory-zaberu-jak-vybrat-spravny-hlasic-nebo-sadu/'),
                     array('alarm_3000','Sada 3+1 do 3 000 Kč','Co při nákupu příposlechu nepřehlédnout','https://na-ryby.eu/kompletni-sada-31-s-priposlechem-do-3-000-kc-co-opravdu-koupit/'),
                     array('alarm_troubleshoot','Hlásič pípá bez záběru','Nejdřív vyloučte nastavení a vítr','https://na-ryby.eu/proc-mi-signalizator-pipa-bez-zaberu-5-nejcastejsich-pricin-a-jak-je-vyresit/'),
+                    array('alarm_range','Hlásiče na velké vody','Dosah v terénu, příposlech a napájení','https://na-ryby.eu/jak-vybrat-signalizator-pro-lov-na-velkych-prehradach-a-rekach/'),
                 ),
             ),
             'recenze-nejlevnejsich-rybarskych-prutu-pro-zacatecniky-i-pokrocile' => array(
@@ -132,6 +134,28 @@ final class NRY_Legacy_2023_Buyer_Rescue_V1 {
                 .'<ol><li>Nejdřív vyberte jednu techniku a typ vody.</li><li>Rozdělte rozpočet mezi prut, naviják, návin a nezbytnou koncovou montáž. Započítejte také podběrák a povinnou výbavu podle revíru.</li>'
                 .'<li>U sady porovnejte přesný obsah balení a záruku. Pokud už naviják vlastníte, neplaťte zbytečně za druhý.</li></ol>'
                 .'<p>Rozpočet v poradci se vztahuje na prut a naviják, další výbavu počítejte zvlášť. Nejde o aktuální cenovou nabídku.</p></div>';
+        }
+        // Concrete, compact decision checks on the other four historic posts.
+        $checks=array(
+            'nejlepsi-rybarske-lehatko-jak-vybrat-nejlepsi-lehatko-pro-rybare'=>array(
+                'Čtyři údaje, které si zapište před nákupem',
+                array('Vaše výška a vnější délka lehátka včetně rámu.','Vnější šířka s rozloženými opěrkami a průchod v bivaku.','Nosnost deklarovaná výrobcem, poloha nohou a stabilita v nerovném terénu.','Složené rozměry, hmotnost a způsob přenášení od auta.')),
+            'vysoce-hodnocena-rybarska-lehatka-podrobna-recenze-a-porovnani-popularnich-modelu'=>array(
+                'Porovnejte dvě lehátka ve stejné situaci',
+                array('Na jednu noc řešte především skladnost, hmotnost a jednoduché rozložení.','Na více nocí porovnejte oporu matrace, prostor pro spacák a možnost nastavení nohou.','U obou variant ověřte konkrétní rozměry a nosnost v návodu. Počet nohou sám nosnost nezaručuje.','Spočítejte cenu včetně spacáku nebo přepravního obalu, pokud nejsou součástí.')),
+            'nejlepsi-rybarske-hlasice-a-signalizatory'=>array(
+                'Co ověřit u sady hlásičů před zaplacením',
+                array('Kolik prutů skutečně používáte a kolik hlásičů sada obsahuje.','Zda je přijímač součástí a zda je kompatibilní s přesnou verzí hlásičů.','Nastavení citlivosti, hlasitosti a tónu; možnost rozlišit jednotlivé pruty.','Typ napájení, deklarovaná odolnost proti vodě a dosah v podmínkách lovu. Údaj na volném prostranství není zárukou dosahu za překážkami.')),
+            'detske-rybarske-pruty-s-nejlepsi-cenu-a-kvalitou'=>array(
+                'První prut pro dítě: praktická zkouška v obchodě',
+                array('Dítě zvládne prut držet a ovládat bez přetěžování rukou.','Naviják je dosažitelný a dítě s pomocí dospělého zvládne ovládání brzdy a navíjení.','Výbava odpovídá jednoduchému způsobu lovu a bezpečnému místu u vody.','Před první výpravou zajistěte dohled, bezpečné zacházení s háčky a ověřte pravidla konkrétního revíru.')),
+        );
+        if(isset($checks[$cfg['slug']])){
+            $check=$checks[$cfg['slug']];
+            $out.='<div data-nry-legacy-setup-check="v1" style="padding:14px;border:1px solid #a9cdb5;border-radius:10px;background:#fff;margin:14px 0">'
+                .'<h3 style="margin:0 0 8px;font-size:18px">'.$check[0].'</h3><ul>';
+            foreach($check[1] as $item)$out.='<li>'.$item.'</li>';
+            $out.='</ul></div>';
         }
         return $out.'<p class="nry-gear-archive-entry__note">'
             .'Modely, ceny a bonusy ve starším článku mohou být neaktuální.'
