@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — osobní výběr kaprových navijáků (branch / release pending)
+
+- Existující srovnání tří modelů: 2 volitelné limity (kapacita 0,35 mm v metrech, hmotnost v gramech), 3 viditelné karty s přesným důvodem shody/neshody a samostatný stav Mivardi s dokoupitelnou cívkou, jejíž hmotnost není doložena. Bez JS zůstává původní statické srovnání; reset, invalid/stale, přístupné popisky a live status, žádné cookies, tracking, externí volání nebo nové hrefs. Žádné tvrzení o vhodné vzdálenosti lovu, skutečných cenách ani kompatibilitě. JS 1.0.0, exact scoped public proof; mobilní browser a ekonomika UNKNOWN. Merge až po #436 exact public proof a CI.
+- #435 LIVE: [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46287289886) SUCCESS, [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46288336584) SUCCESS, tři články a 12 affiliate hrefs. #436 MERGED ad83c803b9701104bab6a4d9332ad736760ce956 po 3 úspěšných CI, produkční proof dosud nepotvrzen.
+
 ## TURBO 29. 11. 2026 — kaprové navijáky: technické srovnání (branch / release pending)
 
 - Existující článek /nejlepsi-kaprove-navijaky/ (12.3.2026), ověřený veřejný obsah: tři responzivní karty a technická tabulka Shimano Ultegra 14000 XR XTD / Okuma 8K / Mivardi Titanus DX, katalogová hmotnost, kapacita při stejném průměru, převod a doložený návin, příklady 200/400 m a celkového nákupu dvojice. Zdroje výrobců v panelu; žádné nové merchant odkazy, ceny produktů, testy odhozu, JS, tracking nebo WP writes. Stávající čtyři merchant hrefs a celý HTML zdroj zachovány; source guard přes exact canonical, title, datum a unikátní heading + 4 hrefs, žádný zásah do dashboardu. Public proof po exact protected deploy. Browser, reálné prokliky a ekonomika UNKNOWN; merge až po #435 public proof a CI.
