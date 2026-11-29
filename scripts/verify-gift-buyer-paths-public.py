@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GET-only evidence for two archived gift articles and four new first-party paths.
+"""GET-only evidence for two archived gift articles and seven first-party paths.
 
 No WordPress writes, merchant requests, synthetic clicks or GA4 events.
 """
@@ -28,6 +28,9 @@ ROUTES = {
     'spinning': '/nejlepsi-privlacove-pruty-do-3-000-kc/',
     'feeder': '/nejlepsi-method-feeder-pruty-do-3-500-kc/',
     'camp': '/nejlepsi-rybarske-bivaky-do-10-000-kc/',
+    'carp': '/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/',
+    'bedchair': '/rybarska-lehatka-kompletni-pruvodce-vyberem-pro-rybare/',
+    'sonar': '/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/',
 }
 ASSETS = {
     'js': ('/wp-content/plugins/na-ryby-git-publisher/assets/nry-gift-buyer-v1.js',
@@ -78,7 +81,7 @@ def parse(raw):
 
 
 def canonical_asset(links,path):
-    expected=ORIGIN+path+'?ver=1.0.0'
+    expected=ORIGIN+path+'?ver=1.1.0'
     if links != [expected]:
         raise RuntimeError('WRONG_ASSET_VERSION_OR_DUPLICATED_'+path)
 
@@ -122,6 +125,8 @@ def check(public):
             expected=[(key,ORIGIN+path) for key,path in ROUTES.items()]
             if live.panel_links!=expected:
                 raise RuntimeError('GIFT_ROUTE_DRIFT_'+str(id))
+            if live_bytes.count(b'class="nry-gift-buyer__budget"')!=1 or 'Než dárek objednáte'.encode() not in live_bytes:
+                raise RuntimeError('GIFT_DECISION_CONTENT_MISSING_'+str(id))
             canonical_asset(live.styles,ASSETS['css'][0])
             canonical_asset(live.scripts,ASSETS['js'][0])
             marker=live_bytes.find(b'data-nry-gift-buyer="v1"')
@@ -130,13 +135,13 @@ def check(public):
                 raise RuntimeError('GIFT_PANEL_NOT_BEFORE_ARCHIVED_TEXT_'+str(id))
         elif live.panel_count>1:
             raise RuntimeError('GIFT_PANEL_ALREADY_DUPLICATED_'+str(id))
-        results[str(id)]={'source_hrefs':len(source.links),'gift_paths':4 if public else None}
+        results[str(id)]={'source_hrefs':len(source.links),'gift_paths':len(ROUTES) if public else None}
     if public:
         for path,file in ASSETS.values():
-            served=fetch(ORIGIN+path+'?ver=1.0.0',50000)
+            served=fetch(ORIGIN+path+'?ver=1.1.0',50000)
             if hashlib.sha256(served).digest()!=hashlib.sha256(file.read_bytes()).digest():
                 raise RuntimeError('GIFT_ASSET_BYTES_DRIFT_'+path)
-    # Read only the FOUR first-party destinations once. These are no prices or stock evidence.
+    # Read only the seven first-party destinations once. These are no prices or stock evidence.
     route_ok=[]
     for route in ROUTES.values():
         url=ORIGIN+route

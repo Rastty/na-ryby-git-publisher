@@ -2,6 +2,12 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — společný release poradce a vánočního výběru (branch / release pending)
+
+- [PR #419](https://github.com/Rastty/na-ryby-git-publisher/pull/419) zahrnuje i 7 přesných souborů z [PR #420](https://github.com/Rastty/na-ryby-git-publisher/pull/420) `79b8de2df9c9104c5aa174f15bc042d56e76ffab`; změny jsou disjunktní, původní SHA obou PR prošly CI včetně read-only preflight vánočních stránek. Jedno společné chráněné nasazení místo dvou úplných FTPS cyklů; žádné obejití guardů. Merge až po #418 exact-main public proof a CI společného SHA.
+- Dva existující články #46852 a #35630: čtyři původní cesty + kaprové pruty, lehátka a echoloty = 7/stránka, 14 celkem (+6). Rozpočtová pomůcka, výběr podle techniky a checklist kompatibility/doručení/výměny. CSS/JS 1.1.0, stejné consent-aware měření nry_buyer_guide_click. Žádné nové partnerské destinace, ceny, skladové sliby ani WP DB writes. Samostatný public proof po chráněném deploy ověří oba zdrojové články, 14 cest, 7 cílových URL a přesné assety.
+- #418 FTPS 46244536915: staging/swap úspěšně dokončen; doběh závěrečných read-only guardů a veřejné ověření zatím nepotvrzeny. Přímé příjmy UNKNOWN; #240 (CJ atribuce) stále blokuje neověřené affiliate přepisy.
+
 ## TURBO 29. 11. 2026 — poradce prutu a navijáku: šest scénářů (branch / release pending)
 
 - Rozšíření existujícího poradce #119865 z 3 na 6 scénářů, rozpočet, typ vody, doprava a zkušenosti viditelné před kliknutím; zkušenější rybáři dostávají samostatný rozbalovací blok, mobilní karty a zachovaný ruční formulář. Používá výhradně původní 5 selectů a existující submit handler. Upřesněno, že jde o prut + naviják, rozpočet není aktuální cena, modely jen při dostatečně čerstvém ověření. Zachovány tři původní event ID, 3 nové statické role. JS/CSS 1.1.0, žádné nové merchant URL, WP DB writes, cookies nebo syntetické produkční kliky. Reuse existujícího source/context guardu a public proof. Vizuální browser UX, reálné události a ekonomika UNKNOWN. Merge až po #418 protected release a public proof.

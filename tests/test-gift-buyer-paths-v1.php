@@ -22,7 +22,7 @@ function ensure($value,$label){if(!$value)throw new RuntimeException($label);ech
 require __DIR__.'/../gift-buyer-paths-v1.php';
 $c='NRY_Gift_Buyer_Paths_V1';
 ensure($GLOBALS['filter']['name']==='the_content' && $GLOBALS['filter']['priority']===80,'page render hook');
-ensure(count($c::routes())===4,'four distinct purchase decision paths');
+ensure(count($c::routes())===7,'seven distinct purchase decision paths');
 function fixture($anchor){return '<h2>'.$anchor.'</h2>'
     .'<p><a href="https://www.rybarskepotreby.cz/old-item.html">Původní obchod</a></p>'
     .'<p><a href="https://na-ryby.eu/old-internal/">Starý článek</a></p>'
@@ -34,14 +34,15 @@ foreach ($c::pages() as $id=>$set){
     $next=$c::render($src);
     ensure($next!==$src && substr_count($next,$c::MARKER)===1,'gift panel exact post '.$id);
     ensure(strpos($next,'data-nry-gift-path="night"')!==false &&
-        substr_count($next,'data-nry-gift-path=')===4,'four first-party buyer CTAs '.$id);
+        substr_count($next,'data-nry-gift-path=')===7,'seven first-party buyer CTAs '.$id);
+    ensure(substr_count($next,'class="nry-gift-buyer__budget"')===1 && strpos($next,'Než dárek objednáte')!==false,'budget and buying checklist '.$id);
     ensure($c::render($next)===$next,'idempotent render '.$id);
     ensure(strpos($next,$src)!==false,'all archived source bytes preserved '.$id);
     ensure(strpos($next,'href="https://www.rybarskepotreby.cz/old-item.html"')!==false,
         'historic merchant href preserved '.$id);
     $GLOBALS['assets']=array();$c::enqueue();
-    ensure(($GLOBALS['assets']['css']['v']??null)==='1.0.0' &&
-        ($GLOBALS['assets']['js']['v']??null)==='1.0.0' &&
+    ensure(($GLOBALS['assets']['css']['v']??null)==='1.1.0' &&
+        ($GLOBALS['assets']['js']['v']??null)==='1.1.0' &&
         $GLOBALS['assets']['js']['footer']===true,'CSS+JS only for exact post '.$id);
     foreach (array('id'=>20,'slug'=>'another-post','modified'=>'2030-01-01 00:00:00',
         'status'=>'draft','type'=>'page','admin'=>true,'preview'=>true,'singular'=>false,
