@@ -435,3 +435,76 @@ HTML;
     }
 }
 NRY_Spinning_Reel_Comparison_V1::boot();
+
+/** Existing two-model spinning rod comparison: exact post, no merchant changes. */
+final class NRY_Spinning_Rods_Pairing_V1 {
+    const URL='https://na-ryby.eu/nejlepsi-privlacove-pruty-do-3-000-kc/';
+    const SLUG='nejlepsi-privlacove-pruty-do-3-000-kc';
+    const MARKER='data-nry-spinning-rod-pairing="v1"';
+    const TITLE='Nejlepší přívlačové pruty do 3 000 Kč';
+    const INNER_TITLE='Nejlepší přívlačové pruty do 3 000 Kč: jemnější univerzál vs silovější univerzál';
+    const ANCHOR='Praktické příklady dvou smysluplných směrů do 3 000 Kč';
+    private static function plain($s) {
+        return trim(preg_replace('~\s+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));
+    }
+    public static function panel() {
+        return <<<'HTML'
+<section data-nry-spinning-rod-pairing="v1" aria-labelledby="nry-spin-rods-specs" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
+<h2 id="nry-spin-rods-specs" style="margin-top:0">SEMA Zuul 5–25 g vs ZFISH Skynet 5–35 g: skutečné parametry</h2>
+<p><strong>Překvapivý rozdíl:</strong> Skynet má vyšší horní vrhací zátěž, ale je podle katalogu o 21 g lehčí než delší Zuul. Vyšší gramáž tedy sama o sobě neznamená těžší prut. Oba modely už mají v článku vlastní obchodní nabídky; aktuální cenu a dostupnost ověřte před nákupem.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+<div data-nry-spinning-rod-card="zuul" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">SEMA Zuul Spinning L 240</h3><p><strong>2,40 m · 5–25 g</strong></p><p>145 g · 2 díly · transport 126 cm.</p><p>Delší kandidát na běžnou přívlač s menšími až středními nástrahami. Přesná varianta 1751240ES. Pokud máte krátký obal, změřte jeho využitelný vnitřek.</p></div>
+<div data-nry-spinning-rod-card="skynet" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">ZFISH Skynet 228</h3><p><strong>2,28 m · 5–35 g</strong></p><p>124 g · 2 díly · transport 119 cm.</p><p>Kandidát pro širší hmotnostní rozsah nástrah. Výrobce uvádí rychlou akci; kód ZF-8576. Nezaměňujte s modelem Skynet 2,10 m / 2–10 g.</p></div>
+</div>
+<h3>Kolik opravdu váží vaše nástraha?</h3>
+<p>Vrhací zátěž se posuzuje podle celé odhazované sestavy, ne jen čísla na jigové hlavičce. Zvažte gumu, háček, zátěž a další připojené části dohromady. Příklady níže jsou ilustrativní, nikoli naměřené vlastnosti konkrétních nástrah.</p>
+<div role="region" aria-label="Příklady celkové hmotnosti nástrahy" tabindex="0" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:470px"><caption style="text-align:left">Porovnání pouze podle deklarované vrhací zátěže</caption><thead><tr><th scope="col">Příklad kompletu</th><th scope="col">Zuul 5–25 g</th><th scope="col">Skynet 5–35 g</th></tr></thead><tbody><tr><th scope="row">7 + 4 + 1 = 12 g</th><td>V rozsahu</td><td>V rozsahu</td></tr><tr><th scope="row">14 + 8 + 1 = 23 g</th><td>Blízko horní hranice</td><td>V rozsahu</td></tr><tr><th scope="row">20 + 10 + 1 = 31 g</th><td>Mimo rozsah</td><td>Blízko horní hranice</td></tr><tr><th scope="row">38 g celkem</th><td>Mimo rozsah</td><td>Mimo rozsah</td></tr></tbody></table></div>
+<p>Nepovažujte horní číslo za optimální pracovní bod ani záruku bezpečného silového náhozu. Záleží také na technice odhozu, stavu spojů a odporu nástrahy při vedení. Dodržujte pokyny výrobce a nepřekračujte deklarovaný rozsah.</p>
+<h3>Vejde se prut do obalu a auta?</h3>
+<p>U pouzdra s využitelnou vnitřní délkou 125 cm je Zuul (126 cm) mimo limit, Skynet (119 cm) má nominálně 6 cm volného místa. U obou přeměřte i koncové polstrování, šířku u oček a případný nasazený naviják. Obal se nesmí zavírat tlakem na špičku.</p>
+<h3>Prut a naviják posuzujte společně</h3>
+<p>Pokud orientačně přidáte naviják Sahara 2500 FJ (240 g), dvojice váží bez vlasce a nástrahy 385 g se Zuulem nebo 364 g se Skynetem. Nejde o potvrzení kompatibility ani vyvážení. Porovnejte sestavy v ruce: místo těžiště vzhledem k úchopu, dosah kliky a sedlo navijáku. U stejné hmotnosti mohou být dva pruty pocitově velmi odlišné.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><a data-nry-spinning-rod-next="reels" href="https://na-ryby.eu/nejlepsi-privlacove-navijaky-jak-vybrat/" style="display:inline-block;padding:12px 14px;min-height:24px;color:#fff;background:#176a57;border-radius:7px;font-weight:700;text-decoration:underline">Porovnat přívlačové navijáky →</a><a data-nry-spinning-rod-next="advisor" href="https://na-ryby.eu/poradce-vybavy/" style="display:inline-block;padding:12px 14px;min-height:24px;color:#203a32;border:1px solid #8da49b;border-radius:7px;font-weight:700;text-decoration:underline">Vybrat celou sestavu →</a></div>
+<p style="font-size:.9em">Zdroje parametrů, ověřeno 29. 11. 2026: <a href="https://www.egerfish.cz/zuul-spinning-l-240">Egerfish / SEMA, 1751240ES</a>; <a href="https://www.zfish.eu/cz/zfish-prut-skynet-2-28m-5-35g-p105051/?cid=1280">ZFISH, ZF-8576</a>. Katalogová data, nikoli vlastní test.</p>
+</section>
+HTML;
+    }
+    public static function transform($html) {
+        if (!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false) return $html;
+        foreach (array('Zuul Spinning L','ZFISH Skynet','Na co ještě navázat, aby sestava fungovala') as $needle)
+            if (strpos(self::plain($html),$needle)===false) return $html;
+        preg_match_all('~<h2\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h2\s*>~iu',$html,$matches,PREG_OFFSET_CAPTURE);
+        $hits=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::ANCHOR;}));
+        if (count($hits)!==1) return $html;
+        foreach (array('www\\.tkqlhce\\.com','go\\.dognet\\.com') as $host) {
+            preg_match_all('~<a\b[^>]*\bhref\s*=\s*(["\x27])https://'.$host.'/[^"\x27]+\1~i',$html,$merchant);
+            if (count($merchant[0])!==1) return $html;
+        }
+        // Insert before existing product examples; preserve original merchant anchors.
+        $html=substr_replace($html,self::panel()."\n",$hits[0][1],0);
+        // Theme already provides the page H1; demote only the exact duplicated inner title.
+        preg_match_all('~<h1\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h1\s*>~iu',$html,$headings,PREG_OFFSET_CAPTURE);
+        $inner=array_values(array_filter($headings[0],function($m){return self::plain($m[0])===self::INNER_TITLE;}));
+        if(count($headings[0])===1&&count($inner)===1){
+            $old=$inner[0][0];$new=preg_replace(array('~^<h1\b~i','~</h1\s*>$~i'),array('<h2','</h2>'),$old);
+            $html=substr_replace($html,$new,$inner[0][1],strlen($old));
+        }
+        return $html;
+    }
+    public static function render($html) {
+        if (!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()
+            ||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'
+            ||rtrim(home_url('/'),'/')!=='https://na-ryby.eu') return $html;
+        $id=(int)get_queried_object_id();$p=get_post($id);
+        if (!$p||$id<=0||!is_single($id)||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'
+            ||$p->post_name!==self::SLUG||get_permalink($id)!==self::URL
+            ||substr($p->post_date,0,10)!=='2026-05-30'||self::plain($p->post_title)!==self::TITLE
+            ||strpos(self::plain($p->post_content),self::ANCHOR)===false) return $html;
+        return self::transform($html);
+    }
+    public static function boot() {
+        if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))
+            add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);
+    }
+}
+NRY_Spinning_Rods_Pairing_V1::boot();
