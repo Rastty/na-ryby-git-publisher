@@ -2,7 +2,9 @@
 /**
  * Two archived gift posts: bounded first-party purchasing decisions, not a
  * product recommendation, current price claim or stored editorial rewrite.
- * No existing links are altered; rollback by removing the plugin require.
+ * Render after ordinary editorial/autolink filters so the reviewed cards
+ * are not themselves reprocessed; no historical link is altered.
+ * Rollback by removing the plugin require.
  */
 if (!defined('ABSPATH')) { exit; }
 
@@ -134,7 +136,7 @@ final class NRY_Gift_Buyer_Paths_V1 {
 
     public static function boot() {
         if (function_exists('is_singular') && function_exists('add_filter'))
-            add_filter('the_content',array(__CLASS__,'render'),80);
+            add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);
         if (function_exists('is_singular') && function_exists('add_action'))
             add_action('wp_enqueue_scripts',array(__CLASS__,'enqueue'),32);
     }

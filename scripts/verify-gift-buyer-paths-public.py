@@ -101,9 +101,10 @@ def article_anchor_fragment(content, anchor):
     raise RuntimeError('SOURCE_ARTICLE_ANCHOR_ELEMENT_NOT_FOUND')
 
 
-def check(public, fresh_readback=False):
+def check(public, fresh_readback=False, predecessor=False):
     results={}
     fresh_only=[]
+    predecessor_extras={}
     for id,(slug,modified,anchor) in PAGES.items():
         url=ORIGIN+'/'+slug+'/'
         rest=ORIGIN+f'/wp-json/wp/v2/posts/{id}?_fields=id,slug,status,modified_gmt,link,content'
@@ -118,7 +119,24 @@ def check(public, fresh_readback=False):
         live_bytes=fetch(url,1700000)
         live=parse(live_bytes)
         expected=[(key,ORIGIN+path) for key,path in ROUTES.items()]
-        if public and (live.panel_count!=1 or live.panel_links!=expected or live.styles!=[ORIGIN+ASSETS['css'][0]+'?ver=1.1.0'] or live.scripts!=[ORIGIN+ASSETS['js'][0]+'?ver=1.1.0']):
+        def exact_or_predecessor(doc):
+            tagged=[(key,href) for key,href in doc.panel_links if key is not None]
+            extra=[href for key,href in doc.panel_links if key is None]
+            if tagged!=expected:
+                return False
+            if not extra:
+                return True
+            if not predecessor or len(extra)>20:
+                return False
+            # Known predecessor has extra WordPress autolinks. Accept only
+            # plain same-origin links, never partner/tracking routes.
+            for href in extra:
+                u=urlsplit(href)
+                if (u.scheme!='https' or u.netloc!='na-ryby.eu' or u.query or u.fragment
+                        or not u.path.startswith('/') or u.path.startswith(('/click-','/go/','/wp-admin/','/wp-json/','//'))):
+                    return False
+            return True
+        if public and (live.panel_count!=1 or not exact_or_predecessor(live) or live.styles!=[ORIGIN+ASSETS['css'][0]+'?ver=1.1.0'] or live.scripts!=[ORIGIN+ASSETS['js'][0]+'?ver=1.1.0']):
             def diagnostic(doc, label):
                 print(json.dumps({'post':id,'readback':label,'panel_count':doc.panel_count,'observed_roles':[key if key in ROUTES else 'unknown' for key,_ in doc.panel_links], 'exact_routes':doc.panel_links==expected,'style_version':[urlsplit(x).query for x in doc.styles],'script_version':[urlsplit(x).query for x in doc.scripts]},ensure_ascii=False),flush=True)
             diagnostic(live,'canonical')
@@ -138,8 +156,12 @@ def check(public, fresh_readback=False):
             if live.panel_count!=1:
                 raise RuntimeError('GIFT_NAV_NOT_PUBLIC_'+str(id))
             expected=[(key,ORIGIN+path) for key,path in ROUTES.items()]
-            if live.panel_links!=expected:
+            if not exact_or_predecessor(live):
                 raise RuntimeError('GIFT_ROUTE_DRIFT_'+str(id))
+            extra=[urlsplit(href).path for key,href in live.panel_links if key is None]
+            if extra:
+                predecessor_extras[str(id)]=extra
+                print(json.dumps({'post':id,'exact_tagged_routes':7,'additional_same_origin_links':extra},ensure_ascii=False),flush=True)
             if live_bytes.count(b'class="nry-gift-buyer__budget"')!=1 or 'Než dárek objednáte'.encode() not in live_bytes:
                 raise RuntimeError('GIFT_DECISION_CONTENT_MISSING_'+str(id))
             canonical_asset(live.styles,ASSETS['css'][0])
@@ -164,8 +186,8 @@ def check(public, fresh_readback=False):
         if doc.canonical != [url]:
             raise RuntimeError('GIFT_DESTINATION_CANONICAL_DRIFT_'+route)
         route_ok.append(route)
-    return {'state':('GIFT_BUYER_ROUTES_FRESH_PUBLIC_VERIFIED_CANONICAL_STALE' if fresh_only else 'GIFT_BUYER_ROUTES_PUBLIC_VERIFIED') if public else 'GIFT_BUYER_SOURCE_READY',
-            'canonical_pages_confirmed':len(PAGES)-len(fresh_only) if public else None,'fresh_only_post_ids':fresh_only,
+    return {'state':('GIFT_BUYER_ROUTES_FRESH_PUBLIC_VERIFIED_CANONICAL_STALE' if fresh_only else 'GIFT_BUYER_TAGGED_ROUTES_PUBLIC_VERIFIED_EXTRA_INTERNAL_LINKS' if predecessor_extras else 'GIFT_BUYER_ROUTES_PUBLIC_VERIFIED') if public else 'GIFT_BUYER_SOURCE_READY',
+            'canonical_pages_confirmed':len(PAGES)-len(fresh_only) if public else None,'fresh_only_post_ids':fresh_only,'predecessor_extra_internal_paths':predecessor_extras,
             'posts':results,'routes_http200_canonical':len(route_ok),'wordpress_writes':0,
             'merchant_requests':0,'synthetic_clicks':0,'real_ga4_clicks_observed':None,
             'commission_proven':False}
@@ -175,5 +197,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--public',action='store_true')
     parser.add_argument('--fresh-readback',action='store_true',help='If exact canonical response differs, also verify a unique anonymous public GET; report canonical drift separately.')
+    parser.add_argument('--predecessor-allow-internal-autolinks',action='store_true',help='Only for exact already deployed predecessor; verify all seven tagged links and allow bounded plain owned links, separately reported. Never use for final release proof.')
     args=parser.parse_args()
-    print(json.dumps(check(args.public,args.fresh_readback),ensure_ascii=False,sort_keys=True))
+    if args.predecessor_allow_internal_autolinks and not args.public: parser.error('predecessor flag requires --public')
+    print(json.dumps(check(args.public,args.fresh_readback,args.predecessor_allow_internal_autolinks),ensure_ascii=False,sort_keys=True))
