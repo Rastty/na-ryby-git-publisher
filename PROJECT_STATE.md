@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — přívlačové navijáky: oprava nákupního záměru (branch / release pending)
+
+- Veřejný článek /nejlepsi-privlacove-navijaky-jak-vybrat/ obsahoval 4 feederové affiliate odkazy bez konkrétních přívlačových modelů. Přidány 3 responzivní modelové karty Daiwa 23 Legalis LT 1000D / Shimano Sahara 2500 FJ / Shimano Nasci FD 4000, katalogové hmotnosti, náviny, převody, kapacity včetně různých průměrů a brzda bez slibu nosnosti. Praktický výběr podle nástrahy, hmotnosti a návinu; konkrétní varianta XG vs standard. Přesné zdroje výrobců. Feederová sekce výslovně označena jako jiná technika, odkaz do správného feeder průvodce; 4 původní merchant hrefs beze změny. Dvě další první strany (dashboard se skutečnou nabídkou Sahary a poradce sestavy). Žádné nové merchant URL, ceny, tracking, JS ani WP writes. Stávající reel modul a scoped proof, browser/ekonomika UNKNOWN. Merge až po #439 public proof a CI.
+- #438 LIVE: [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46292388179) SUCCESS, [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46293250784) SUCCESS, feeder i kaprový proof. #439 MERGED c6bcbb45df68d786f420b8cd9224615e0ead53d9 po 4 CI SUCCESS; produkční proof dosud nepotvrzen.
+
 ## TURBO 29. 11. 2026 — osobní výběr feederových navijáků (branch / release pending)
 
 - Rozšíření existujícího srovnání 3 feederových modelů: 3 rychlé modelové scénáře (120 m / 300 g, 150 m bez hmotnostního limitu, 120 m / 450 g), 2 volitelné vlastní limity pro 0,30 mm, jasná shoda/neshoda, u Okumy neověřená druhá cívka bez garance kapacity. Všechny karty viditelné, přístupný live status, reset a stale/invalid, bez JS původní statické srovnání. Reuse kaprového JS 1.1.0; beze změny kaprového výpočtu. Jedna přímá interní CTA do existujícího poradce sestavy, žádné nové merchant URL, ceny, tracking, externí volání ani WP writes. Exact proof obou stránek a JS, browser/ekonomika UNKNOWN. Merge až po #438 public proof a CI.

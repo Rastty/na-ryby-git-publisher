@@ -339,3 +339,74 @@ HTML;
     }
 }
 NRY_Feeder_Reel_Comparison_V1::boot();
+
+/** Correct the unrelated feeder sales block on the existing spinning guide. */
+final class NRY_Spinning_Reel_Comparison_V1 {
+    const URL='https://na-ryby.eu/nejlepsi-privlacove-navijaky-jak-vybrat/';
+    const SLUG='nejlepsi-privlacove-navijaky-jak-vybrat';
+    const MARKER='data-nry-spinning-reel-comparison="v1"';
+    const ANCHOR='Co dělá z navijáku opravdu dobrý přívlačový naviják';
+    const OLD='Doporučené feederové navijáky podle stylu lovu';
+    private static function plain($s) {
+        return trim(preg_replace('~\s+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));
+    }
+    private static function heading($html,$needle) {
+        preg_match_all('~<h2\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h2\s*>~iu',$html,$matches,PREG_OFFSET_CAPTURE);
+        $hits=array_values(array_filter($matches[0],function($m)use($needle){return self::plain($m[0])===$needle;}));
+        return count($hits)===1?$hits[0]:null;
+    }
+    public static function panel() {
+        return <<<'HTML'
+<section data-nry-spinning-reel-comparison="v1" aria-labelledby="nry-spinning-reel-heading" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
+<h2 id="nry-spinning-reel-heading" style="margin-top:0">Konkrétní přívlačové navijáky 1000, 2500 a 4000</h2>
+<p>Pro jemné nástrahy, běžnou přívlač a větší nástrahy vybíráme tři rozdílné kandidáty podle údajů výrobců. Nejde o praktický test ani cenový žebříček. Rozhodující je také konkrétní prut, odpor nástrahy a vyvážení celé sestavy.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+<div data-nry-spinning-card="legalis" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><p style="font-weight:700;color:#176a57">Jemná přívlač</p><h3>Daiwa 23 Legalis LT 1000D</h3><p><strong>175 g · 64 cm/otočku</strong></p><p>Převod 5,2:1, monofil 150 m / 0,20 mm. Kandidát pro lehké pruty a drobné nástrahy; zkontrolujte kapacitu pro vaši šňůru a potřebnou jemnost brzdy.</p><p>Kód 10435-100.</p></div>
+<div data-nry-spinning-card="sahara" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><p style="font-weight:700;color:#176a57">Univerzální přívlač</p><h3>Shimano Sahara 2500 FJ</h3><p><strong>240 g · 73 cm/otočku</strong></p><p>Převod 5,0:1, monofil 160 m / 0,25 mm. Kandidát pro běžné vláčení s přiměřeným prutem. Nezaměňujte s generací FK nebo rychlejší variantou HG.</p><p>Kód SH2500FJ.</p></div>
+<div data-nry-spinning-card="nasci" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><p style="font-weight:700;color:#176a57">Větší nástrahy</p><h3>Shimano Nasci FD 4000</h3><p><strong>280 g · 75 cm/otočku</strong></p><p>Převod 4,7:1, monofil 180 m / 0,30 mm. Kandidát pro robustnější sestavu; nejde o univerzální řešení pro extrémně těžkou přívlač nebo sumce.</p><p>Kód NAS4000FD.</p></div>
+</div>
+<h3>Co se skutečně mění mezi velikostmi?</h3>
+<div role="region" aria-label="Technické parametry přívlačových navijáků" tabindex="0" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:500px"><caption style="text-align:left">Katalogová data přesných variant</caption><thead><tr><th scope="col">Parametr</th><th scope="col">Legalis 1000D</th><th scope="col">Sahara 2500 FJ</th><th scope="col">Nasci FD 4000</th></tr></thead><tbody><tr><th scope="row">Hmotnost</th><td>175 g</td><td>240 g</td><td>280 g</td></tr><tr><th scope="row">Návin na otočku</th><td>64 cm</td><td>73 cm</td><td>75 cm</td></tr><tr><th scope="row">Převod</th><td>5,2:1</td><td>5,0:1</td><td>4,7:1</td></tr><tr><th scope="row">Kapacita monofilu</th><td>150 m / 0,20 mm</td><td>160 m / 0,25 mm</td><td>180 m / 0,30 mm</td></tr><tr><th scope="row">Maximální katalogová brzda</th><td>5 kg</td><td>9 kg</td><td>11 kg</td></tr></tbody></table></div>
+<p><strong>Pozor:</strong> kapacity jsou uvedeny pro různé průměry, proto z nich nelze bez dalšího určit největší kapacitu při stejné tloušťce. Údaj o maximální brzdě není doporučené nastavení, nosnost sestavy ani hmotnost ryby, kterou naviják zvládne. Brzdu nastavujte podle nejslabší části sestavy a pokynů výrobce.</p>
+<h3>Pomalá nebo rychlá přívlač?</h3>
+<p>Pro představu při plné cívce odpovídá 20 m vlasce přibližně 31 otočkám u Legalisu, 27 u Sahary a 27 u Nasci. Při odvinuté cívce je návin menší. Převod sám o sobě rychlost neurčuje: Nasci má v této trojici nejnižší převod, ale nejvyšší katalogový návin na otočku. Rychlejší varianta Nasci FD 4000 XG má 99 cm při 280 g, běžná 4000 má 75 cm. Zvolte variantu podle vedení nástrahy, ne podle nejvyššího čísla.</p>
+<h3>Než zaplatíte: jednoduchý filtr</h3>
+<ul><li>Pokud máte vlastní limit 200 g, splní ho z této trojice pouze Legalis. Při limitu 250 g přibude Sahara.</li><li>Pokud požadujete alespoň 75 cm na otočku, standardní Nasci tuto hranici splňuje. Nejde o doporučení rychlosti vedení nástrahy.</li><li>Ujistěte se, že sestava vyhovuje skutečné hmotnosti a odporu vašich nástrah. Zkoušejte naviják s prutem, zkontrolujte jeho sedlo, rolničku, překlapěč a servisní dostupnost.</li></ul>
+<div data-nry-spinning-advisor-path style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Přejděte od srovnání k výběru</h3><p>V rozcestníku navijáků jsou existující nabídky Shimano Sahara 2500 FJ a Sedona 2500 FJ. Pokud vybíráte i prut, začněte v poradci kompletní výbavy. Aktuální cenu a variantu ověřte až u prodejce.</p><div style="display:flex;flex-wrap:wrap;gap:8px"><a href="https://na-ryby.eu/navijaky-dashboard/" style="display:inline-block;padding:10px 14px;min-height:24px;background:#176a57;color:#fff;border-radius:7px;font-weight:700;text-decoration:underline">Nabídky přívlačových navijáků →</a><a href="https://na-ryby.eu/poradce-vybavy/" style="display:inline-block;padding:10px 14px;min-height:24px;border:1px solid #8da49b;border-radius:7px;font-weight:700;color:#203a32;text-decoration:underline">Vybrat prut i naviják →</a></div></div>
+<p style="font-size:.9em">Zdroje parametrů (ověřeno 29. 11. 2026): <a href="https://en.daiwa.de/23_legalis_lt--8838m1.html">Daiwa Legalis LT</a>, <a href="https://fish.shimano.com/en-GB/product/reels/spinning/frontdrag/a075f00003iili7qam.html">Shimano Sahara FJ</a>, <a href="https://fish.shimano.com/en-GB/product/reels/spinning/frontdrag/a075f00003slx0xqac.html">Shimano Nasci FD</a>.</p>
+</section>
+HTML;
+    }
+    public static function related_heading($heading) {
+        return str_replace(self::OLD,'Související technika: feederové navijáky (nikoli přívlač)',$heading)
+            .'<p data-nry-spinning-feeder-note="v1"><strong>Následující nabídky patří k feederu, nikoli k výše uvedeným přívlačovým modelům.</strong> Pokud chytáte s krmítkem, pokračujte přes <a href="https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/">samostatné srovnání feederových navijáků</a>. Historické odkazy níže zůstávají dostupné.</p>';
+    }
+    public static function transform($html) {
+        if (!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false) return $html;
+        foreach (array('Jak vybrat přívlačový naviják podle cílové ryby','DAM Impulse 3L 4000 FD','Mivardi Method Master','Sensas Pro Feeder 5500 FV','Prohlédnout všechny feederové navijáky') as $needle)
+            if (strpos(self::plain($html),$needle)===false) return $html;
+        $first=self::heading($html,self::ANCHOR);$related=self::heading($html,self::OLD);
+        if (!$first||!$related||$first[1]>=$related[1]||substr_count($related[0],self::OLD)!==1) return $html;
+        preg_match_all('~<a\b[^>]*\bhref\s*=\s*(["\x27])https://www\.jdoqocy\.com/[^"\x27]+\1~i',$html,$merchant);
+        if (count($merchant[0])!==4) return $html;
+        $html=substr_replace($html,self::related_heading($related[0]),$related[1],strlen($related[0]));
+        return substr_replace($html,self::panel()."\n",$first[1],0);
+    }
+    public static function render($html) {
+        if (!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()
+            ||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'
+            ||rtrim(home_url('/'),'/')!=='https://na-ryby.eu') return $html;
+        $id=(int)get_queried_object_id();$p=get_post($id);
+        if (!$p||$id<=0||!is_single($id)||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'
+            ||$p->post_name!==self::SLUG||get_permalink($id)!==self::URL
+            ||substr($p->post_date,0,10)!=='2026-03-12'
+            ||!in_array(self::plain($p->post_title),array('Nejlepší přívlačové navijáky – jak vybrat','Nejlepší přívlačové navijáky - jak vybrat'),true)
+            ||strpos(self::plain($p->post_content),self::ANCHOR)===false) return $html;
+        return self::transform($html);
+    }
+    public static function boot() {
+        if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))
+            add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);
+    }
+}
+NRY_Spinning_Reel_Comparison_V1::boot();

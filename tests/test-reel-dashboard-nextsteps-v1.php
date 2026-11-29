@@ -146,3 +146,18 @@ $drift=str_replace('www.jdoqocy.com','example.org',$feeder);
 ok(NRY_Feeder_Reel_Comparison_V1::transform($drift)===$drift,'merchant drift fails closed');
 $drift=str_replace(NRY_Feeder_Reel_Comparison_V1::ANCHOR,'Jiný nadpis',$feeder);
 ok(NRY_Feeder_Reel_Comparison_V1::transform($drift)===$drift,'heading drift fails closed');
+
+$spin='<h2>Co dělá z navijáku opravdu dobrý přívlačový naviják</h2><h2>Jak vybrat přívlačový naviják podle cílové ryby</h2>'
+    .'<h2>Doporučené feederové navijáky podle stylu lovu</h2><h3>DAM Impulse 3L 4000 FD</h3><h3>Mivardi Method Master</h3><h3>Sensas Pro Feeder 5500 FV</h3>'
+    .'<a href="https://www.jdoqocy.com/click-a">A</a><a href="https://www.jdoqocy.com/click-b">B</a><a href="https://www.jdoqocy.com/click-c">C</a><a href="https://www.jdoqocy.com/click-d">Prohlédnout všechny feederové navijáky</a>'
+    .str_repeat('<p>Původní obsah průvodce.</p>',200);
+$spin_new=NRY_Spinning_Reel_Comparison_V1::transform($spin);
+ok($spin_new!==$spin,'spinning comparison and feeder clarification inserted');
+ok(substr_count($spin_new,'data-nry-spinning-card=')===3 && substr_count($spin_new,'data-nry-spinning-feeder-note=')===1,'three actual spinning candidates and explicit feeder correction');
+ok(strpos($spin_new,'<h2>Doporučené feederové navijáky podle stylu lovu</h2>')===false,'misleading feeder heading replaced');
+$restored=str_replace(NRY_Spinning_Reel_Comparison_V1::panel()."\n",'',$spin_new);
+$old_heading='<h2>'.NRY_Spinning_Reel_Comparison_V1::OLD.'</h2>';
+ok(str_replace(NRY_Spinning_Reel_Comparison_V1::related_heading($old_heading),$old_heading,$restored)===$spin,'all original merchant links and other content preserved byte for byte');
+ok(NRY_Spinning_Reel_Comparison_V1::transform($spin_new)===$spin_new,'spinning overlay idempotent');
+$drift=str_replace('www.jdoqocy.com/click-d','example.org/d',$spin);
+ok(NRY_Spinning_Reel_Comparison_V1::transform($drift)===$drift,'merchant drift fails closed');
