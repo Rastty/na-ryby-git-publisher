@@ -2,6 +2,10 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — zimní spací sestavy: porovnání dvou nabídek (branch / release pending)
+
+- Existující #118787, již publikovaný průvodce: čtyři responzivní rozhodovací karty (doložený tepelný údaj, rozměry/uchycení, přeprava/údržba, celkové výdaje), příklad práce s neověřenými parametry a čtyři konkrétní FAQ včetně nákupu z druhé ruky. Zachována původní metodika ISO, bezpečnostní upozornění, všechny původní hrefs a 3 interní CTA; žádné nové produktové sliby, ceny, JS, affiliate URL, telemetry ani WP writes. Stávající source guard a public proof rozšířeny o nové karty a FAQ. Fresh veřejný obsah před změnou obsahoval původní průvodce. Merge až po potvrzení předchozího release #433 a CI. Browser, GA4 a ekonomika UNKNOWN.
+
 ## TURBO 29. 11. 2026 — dvě starší recenze echolotů (branch / release pending)
 
 - Existující HDS LIVE 7 a HOOK-4: dva odlišné rozhodovací scénáře na každé stránce, responzivní karty, modelová celková cena kompletu a checklist nákupu použitého zařízení. Původní zdrojový HTML, merchant hrefs, stávající měřený odkaz na nákupní průvodce a přesné guardy zachovány. Žádné nové odkazy, ceny produktů, telemetry ani WP writes. Scoped public proof po chráněném deploy, browser/ekonomika UNKNOWN.
