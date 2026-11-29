@@ -1,9 +1,5 @@
-name: NRY Equipment Root Six Guide Cards Public Proof
+name: NRY Equipment Root Ten Guide Cards Public Proof
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/equipment-hub-root-public.yml'
   workflow_run:
     workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
     types: [completed]
@@ -11,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: nry-equipment-root-public-proof
@@ -19,7 +16,6 @@ concurrency:
 jobs:
   public:
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.conclusion == 'success' &&
@@ -28,25 +24,44 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - name: Independent anonymous no-cache GET of six real root guide cards
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require actual protected deploy for exact current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_RUN: ${{ github.event.workflow_run.id }}
+          UPSTREAM_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$UPSTREAM_SHA" = "$GITHUB_SHA"
+          test "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${UPSTREAM_RUN}/jobs?per_page=100" --jq '.jobs[] | select(.name=="deploy") | .conclusion')" = success
+      - name: Independent anonymous no-cache GET of ten real root guide cards
         run: |
           python3 - <<'PY'
           import html.parser, urllib.request, os, time
+          from pathlib import Path
           base = 'https://na-ryby.eu/category/vybaveni-pro-rybare/'
           paths = [
               ('carp_rods','/jak-vybrat-kaprovy-prut-kompletni-pruvodce-od-zacatecnika-po-profika/'),
               ('reels','/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/'),
-              ('sonar','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'),
               ('alarms','/nejlepsi-signalizatory-zaberu-jak-vybrat-spravny-hlasic-nebo-sadu/'),
-              ('bivvy','/jak-vybrat-rybarsky-bivak-pruvodce-materialy-konstrukci-a-velikosti/'),
+              ('sonar','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'),
               ('baitboat','/zavazeci-lodky-pro-rybare/'),
+              ('bivvy','/jak-vybrat-rybarsky-bivak-pruvodce-materialy-konstrukci-a-velikosti/'),
+              ('bedchair','/rybarska-lehatka-kompletni-pruvodce-vyberem-pro-rybare/'),
+              ('boat','/nejlepsi-nafukovaci-cluny-pro-rybare/'),
+              ('motor','/nejlepsi-lodni-elektromotory-pro-rybare/'),
+              ('kayak','/rybarsky-kajak-pro-koho-dava-smysl-a-jak-vybrat/'),
           ]
           class Extract(html.parser.HTMLParser):
               def __init__(self):
                   super().__init__()
-                  self.sections=0; self.links=[]; self.depth=0; self.inside=False
+                  self.sections=0; self.links=[]; self.groups=[]; self.scripts=[]; self.depth=0; self.inside=False
               def handle_starttag(self,tag,attrs):
                   a=dict(attrs)
+                  if tag=='script' and 'nry-equipment-hub-click-v1.js' in (a.get('src') or ''):
+                      self.scripts.append(a.get('src'))
                   if tag=='section' and a.get('data-nry-equipment-hub')=='v1':
                       self.sections+=1
                       self.depth=1
@@ -54,6 +69,7 @@ jobs:
                       return
                   if self.inside:
                       if tag=='section': self.depth+=1
+                      if tag=='div' and 'data-nry-equipment-group' in a: self.groups.append(a['data-nry-equipment-group'])
                       if tag=='a' and 'data-nry-equipment-choice' in a:
                           self.links.append((a['data-nry-equipment-choice'], a.get('href')))
               def handle_endtag(self,tag):
@@ -71,15 +87,20 @@ jobs:
                       status=response.status
                   p=Extract();p.feed(body)
                   expected=[(k,'https://na-ryby.eu'+v) for k,v in paths]
-                  if status==200 and p.sections==1 and p.links==expected:
-                      print('EQUIPMENT_ROOT_SIX_GUIDES_PUBLIC_VERIFIED',
-                            'sections=1 guides=6 status=200 wordpress_writes=0')
+                  asset='https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-equipment-hub-click-v1.js?ver=1.1.0'
+                  if status==200 and p.sections==1 and p.links==expected and p.groups==['0','3','5','7'] and p.scripts==[asset]:
+                      with urllib.request.urlopen(urllib.request.Request(asset,headers={'User-Agent':'NRY-Independent-EquipmentRootProof/1.0','Cache-Control':'no-cache'}),timeout=22) as response:
+                          served=response.read(50001)
+                          assert response.status==200 and response.geturl()==asset
+                      assert served==Path('assets/nry-equipment-hub-click-v1.js').read_bytes()
+                      print('EQUIPMENT_ROOT_TEN_GUIDES_PUBLIC_VERIFIED',
+                            'sections=1 groups=4 guides=10 exact_js=true status=200 wordpress_writes=0')
                       break
                   print('NOT_YET_VISIBLE', 'status',status,'sections',p.sections,
                         'roles',','.join(r[0] for r in p.links))
               except Exception as exc:
                   print('READBACK_UNAVAILABLE',type(exc).__name__)
               if attempt==2:
-                  raise SystemExit('PUBLIC_NOT_VERIFIED: six root guide cards absent or mismatched')
+                  raise SystemExit('PUBLIC_NOT_VERIFIED: ten root guide cards absent or mismatched')
               time.sleep(8)
           PY

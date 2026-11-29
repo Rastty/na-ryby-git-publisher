@@ -1,5 +1,5 @@
 <?php
-/** Six pinned root-guide choices; no WordPress writes. */
+/** Ten pinned root-guide choices; no WordPress writes. */
 define('ABSPATH',__DIR__);
 $_SERVER['REQUEST_METHOD']='GET';
 $GLOBALS['root']=['slug'=>'vybaveni-pro-rybare','parent'=>0,
@@ -21,8 +21,9 @@ function wp_enqueue_script($a,$b,$c,$d,$e){$GLOBALS['assets'][]=$b;}
 function check_nry($v,$msg){if(!$v)throw new RuntimeException($msg);}
 require dirname(__DIR__).'/equipment-hub-decision-entry-v1.php';
 $cl='NRY_Equipment_Hub_Decision_V1';$block=$cl::block();
-check_nry(count($cl::choices())===6,'six cards');
-check_nry(substr_count($block,'data-nry-equipment-choice=')===6,'six CTA');
+check_nry(count($cl::choices())===10,'ten cards');
+check_nry(substr_count($block,'data-nry-equipment-choice=')===10,'ten CTA');
+check_nry(count($cl::groups())===4 && substr_count($block,'data-nry-equipment-group=')===4,'four groups');
 check_nry(substr_count($block,$cl::MARKER)===1,'unique block');
 foreach($cl::choices() as $c){
  check_nry(count($c)===4 && str_starts_with($c[3],'https://na-ryby.eu/'),'same site');
@@ -40,4 +41,4 @@ $GLOBALS['root']['parent']=99;
 check_nry($cl::move_after_h1($source)===$source,'only parent');
 $GLOBALS['root']['parent']=0;$GLOBALS['root']['admin']=true;
 check_nry($cl::move_after_h1($source)===$source,'no admin');
-echo "EQUIPMENT_HUB_SIX_REAL_GUIDES_OFFLINE_VERIFIED\n";
+echo "EQUIPMENT_HUB_TEN_REAL_GUIDES_OFFLINE_VERIFIED\n";

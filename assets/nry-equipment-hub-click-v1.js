@@ -5,10 +5,14 @@
  const ROUTES=[
   ['carp_rods','/jak-vybrat-kaprovy-prut-kompletni-pruvodce-od-zacatecnika-po-profika/'],
   ['reels','/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/'],
-  ['sonar','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'],
   ['alarms','/nejlepsi-signalizatory-zaberu-jak-vybrat-spravny-hlasic-nebo-sadu/'],
+  ['sonar','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'],
+  ['baitboat','/zavazeci-lodky-pro-rybare/'],
   ['bivvy','/jak-vybrat-rybarsky-bivak-pruvodce-materialy-konstrukci-a-velikosti/'],
-  ['baitboat','/zavazeci-lodky-pro-rybare/']
+  ['bedchair','/rybarska-lehatka-kompletni-pruvodce-vyberem-pro-rybare/'],
+  ['boat','/nejlepsi-nafukovaci-cluny-pro-rybare/'],
+  ['motor','/nejlepsi-lodni-elektromotory-pro-rybare/'],
+  ['kayak','/rybarsky-kajak-pro-koho-dava-smysl-a-jak-vybrat/']
  ];
  if(location.origin!==ORIGIN||location.pathname!==PATH||location.search||location.hash||
     window.__nryEquipmentHubClickV1===true)return;
