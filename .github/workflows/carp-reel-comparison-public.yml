@@ -199,3 +199,38 @@ jobs:
           assert u.scheme=='https' and u.netloc=='na-ryby.eu' and u.path=='/wp-content/plugins/na-ryby-git-publisher/assets/nry-carp-reel-limits-v1.js' and u.query=='ver=1.2.0'
           print('SPINNING_REEL_LIMITS_PUBLIC_VERIFIED 3 cards, 3 presets, shared exact JS and original paths; economics UNKNOWN')
           PY
+      - name: Verify spinning rod comparison and reel handoff
+        if: steps.deployed.outputs.live == 'true' && steps.scope.outputs.run == 'true'
+        run: |
+          python3 - <<'PY'
+          from urllib.request import Request
+          from html.parser import HTMLParser
+          from scripts.readonly_urlopen_retry import guarded_urlopen
+          URL='https://na-ryby.eu/nejlepsi-privlacove-pruty-do-3-000-kc/'
+          class Probe(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.canonical=[];self.panels=0;self.cards=[];self.links=[];self.h1=0;self.paths=[]
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t=='link' and 'canonical' in (a.get('rel') or '').split():self.canonical.append(a.get('href'))
+                  if t=='section' and a.get('data-nry-spinning-rod-pairing')=='v1':self.panels+=1
+                  if t=='div' and 'data-nry-spinning-rod-card' in a:self.cards.append(a['data-nry-spinning-rod-card'])
+                  if t=='h1':self.h1+=1
+                  if t=='a':
+                      self.links.append(a.get('href',''))
+                      if 'data-nry-spinning-rod-next' in a:self.paths.append((a['data-nry-spinning-rod-next'],a.get('href')))
+          with guarded_urlopen(Request(URL+'?nry_release_readback=20261129',headers={'User-Agent':'NaRybyEditorialProof/1.0','Cache-Control':'no-cache'}),timeout=25) as r:
+              assert r.status==200 and r.geturl().split('?')[0]==URL
+              raw=r.read(1500001)
+          assert len(raw)<=1500000
+          h=raw.decode('utf-8');p=Probe();p.feed(h)
+          assert p.canonical==[URL] and p.panels==1 and p.cards==['zuul','skynet'] and p.h1==1
+          assert any(x.startswith('https://www.tkqlhce.com/') for x in p.links)
+          assert any(x.startswith('https://go.dognet.com/') for x in p.links)
+          assert p.paths==[('reels','https://na-ryby.eu/nejlepsi-privlacove-navijaky-jak-vybrat/'),('advisor','https://na-ryby.eu/poradce-vybavy/')]
+          for needle in ('145 g','124 g','126 cm','119 cm','385 g','364 g','31 g','38 g'):
+              assert needle in h,needle
+          for href in ('https://www.egerfish.cz/zuul-spinning-l-240','https://www.zfish.eu/cz/zfish-prut-skynet-2-28m-5-35g-p105051/?cid=1280'):
+              assert href in p.links
+          print('SPINNING_ROD_PAIRING_PUBLIC_VERIFIED two cards, single H1, source links, original merchant paths, reel and full-set handoffs; economics UNKNOWN')
+          PY
