@@ -167,6 +167,42 @@ final class NRY_Carp_Mat_Buyer_Trust_V1 {
         return substr_replace($html,$replacement,$a,strlen($original));
     }
 
+    private static function purchase_details($set) {
+        if ($set['is_main']) {
+            $heading='Jak velkou podložku pod kapra potřebuji?';
+            $intro='Srovnávejte skutečnou vnitřní ložnou plochu, nikoli pouze vnější rozměr. Například vnější délka 110 cm a vnitřní délka 90 cm nejsou totéž. Čísla jsou ilustrační, ne doporučená minimální velikost.';
+            $cards=array(
+                array('Rozměr ryby','Zohledněte největší ryby očekávané na revíru, prostor pro celé tělo i ocas a volné místo při manipulaci. Pokud ryba přesahuje chráněnou plochu, zvolte větší model.'),
+                array('Terén a bočnice','Na tvrdém či kamenitém břehu je důležité dostatečné polstrování a rovné stabilní místo. Bočnice pomáhají omezit sklouznutí, nenahrazují dohled.'),
+                array('Přepravní rozměr','Před objednáním ověřte rozměry složeného výrobku a hmotnost. Větší podložka se musí vejít i do auta, vozíku nebo batohu.')
+            );
+            $end='Je podložka povinná? Ověřte aktuální bližší podmínky konkrétního revíru; univerzální rozměr ani povinnost nelze odvodit z názvu produktu.';
+        } elseif (!empty($set['replace_faq'])) {
+            $heading='Plochá podložka, kolébka, nebo nafukovací model?';
+            $intro='Neexistuje doložený vítěz tohoto historického srovnání. Typ vybírejte podle místa lovu, skutečných rozměrů a toho, jak jej budete přepravovat a čistit.';
+            $cards=array(
+                array('Krátké pěší výpravy','Skládací polstrovaný model se obvykle snadněji nese. Zkontrolujte dostatek místa pro rybu, ochranu podloží a způsob sbalení mokré podložky.'),
+                array('Delší výpravy a větší ryby','Prostorná kolébka může usnadnit přípravu místa a omezit sklouznutí. Prověřte stabilitu konstrukce, vnitřní prostor i možnost čištění rohů.'),
+                array('Omezené místo v autě','Nafukovací varianta může být skladná. Ověřte skutečné rozměry po sbalení, typ ventilů, potřebnou pumpu a postup při poškození.')
+            );
+            $end='Než vyrazíte, připravte podložku a pomůcky na bezpečném místě, mimo ostré předměty. Povrch před použitím navlhčete; rybu nenechávejte na břehu bez dozoru.';
+        } else {
+            $heading='Jak porovnat nabídky podložek v rybářských obchodech';
+            $intro='Nejnižší cena nemusí znamenat nejlepší nákup. Porovnávejte dvě konkrétní varianty s uvedenými vnitřními rozměry, polstrováním a obsahem balení.';
+            $cards=array(
+                array('Před objednáním','Vyžádejte si vnitřní i složené rozměry, fotografii rozloženého modelu a informace o údržbě. U nafukovacího modelu ověřte, zda potřebujete vlastní pumpu.'),
+                array('Celkové výdaje','Příklad: podložka za 1 200 Kč plus doprava 150 Kč a potřebná pumpa 350 Kč vyjde na 1 700 Kč. Komplet za 1 600 Kč s dopravou za 100 Kč vyjde stejně. Jde pouze o ilustrační výpočet.'),
+                array('Použitá podložka','Prohlédněte švy, povrch, polstrování a případný rám či ventily. Poškozený nebo obtížně čistitelný model není výhodný jen proto, že stojí méně.')
+            );
+            $end='Při nákupu online si ověřte konkrétní podmínky vrácení a skutečný obsah balení. Historický seznam obchodů není aktuální cenové srovnání.';
+        }
+        $out='<section data-nry-carp-mat-decision="v1" aria-label="Praktické rozhodnutí před nákupem"><h3>'.$heading.'</h3><p>'.$intro.'</p><div class="nry-carp-mat__grid">';
+        foreach ($cards as $card) {
+            $out.='<div data-nry-carp-mat-decision-card="v1"><strong>'.$card[0].'</strong><span>'.$card[1].'</span></div>';
+        }
+        return $out.'</div><p>'.$end.'</p></section>';
+    }
+
     private static function banner($set) {
         $lead=$set['is_main']
             ? 'Podložka chrání ulovenou rybu při manipulaci na břehu. Neovlivňuje záběr, montáž ani úspěšnost lovu.'
@@ -181,7 +217,7 @@ final class NRY_Carp_Mat_Buyer_Trust_V1 {
             .'<div><strong>Nafukovací</strong><span>Úsporné balení; kontrolujte odolnost proti propíchnutí, stabilitu a nafukování.</span></div>'
             .'</div><p><strong>Před použitím:</strong> podložku řádně navlhčete, mějte vše připravené a rybu držte co nejníže nad ní. '
             .'<a href="'.self::FISH_CARE.'" rel="noopener noreferrer">Doporučení Českého rybářského svazu</a>.</p>'
-            .$guide.'</aside>';
+             .self::purchase_details($set).$guide.'</aside>';
     }
 
     public static function transform($html,$set) {
