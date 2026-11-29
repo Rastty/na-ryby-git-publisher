@@ -21,6 +21,10 @@ def page(*, rel='sponsored nofollow noopener', extra='', script=True):
             f' rel="{rel}" target="_blank">Lipno</a></article>'
             f'<article data-nry-family-offer="slapy-janata"><a href="{module.HPORTAL_SLAPY}"'
             ' rel="sponsored nofollow noopener" target="_blank">Slapy</a></article>'
+            f'<article data-nry-family-offer="lipno-jbx"><a href="{module.JBX}"'
+            ' rel="sponsored nofollow noopener" target="_blank">JBX</a></article>'
+            '<h3>Jak vybrat pobyt, aby si ho užila celá rodina</h3>'
+            f'<a href="{module.PLANNER}">Rozpočet</a>'
             f'<a href="{module.STAYS}">Další pobyty</a>'
             '</section><p>Zde je pár tipů, kam se vydat na ryby se svými dětmi:</p>'
             f'{extra}</body></html>').encode('utf-8')
@@ -31,7 +35,7 @@ js = b'/* fixture JS, reviewed and byte-identical */' + b'x' * 1500
 ok = module.public_assertions(page(), deployed=True, css_public=css, css_reviewed=css,
                               js_public=js, js_reviewed=js)
 assert ok['status'] == 'FAMILY_STAYS_PUBLIC_VERIFIED'
-assert ok['affiliateOffers'] == 2
+assert ok['affiliateOffers'] == 3
 assert ok['clickScriptByteIdentical'] and ok['ga4DeliveryProven'] is False
 assert ok['realClicks'] is None and ok['paidCommissions'] is None
 
@@ -56,7 +60,7 @@ should_fail(page().replace(b'Zde je p\xc3\xa1r tip\xc5\xaf', b'Source removed'),
 should_fail(page(script=False), 'FAMILY_CLICK_SCRIPT_NOT_EXACTLY_ONCE')
 assert module.public_assertions(page(script=False), deployed=False)['status'] == (
     'FAMILY_STAYS_CLICK_PREFLIGHT_READY')
-assert module.public_assertions(page(script=True), deployed=False)['affiliateOffers'] == 2
+assert module.public_assertions(page(script=True), deployed=False)['affiliateOffers'] == 3
 should_fail(page().replace(module.VERSION.encode(), b'ver=1.11.2'),
             'FAMILY_CLICK_SCRIPT_NOT_EXACTLY_ONCE')
 

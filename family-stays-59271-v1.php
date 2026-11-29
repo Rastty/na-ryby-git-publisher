@@ -19,6 +19,8 @@ final class NRY_Family_Stays_59271_V1 {
     const MARKER = 'data-nry-family-stays="v1"';
     const HPORTAL_LIPNO = 'https://go.dognet.com/?chid=5QoXiSqx&url=https%3A%2F%2Fhportal.cz%2Fcs%2Fhorni-plana%2Fpenzion-u-kohoutu%2F';
     const HPORTAL_SLAPY = 'https://go.dognet.com/?chid=5QoXiSqx&url=https%3A%2F%2Fhportal.cz%2Fcs%2Frabyne%2Fpenzion-janata%2F';
+    const JBX = 'https://tracking.affiliateport.eu/click?o=1990&a=1736&sub_id5=https%3A%2F%2Fwww.hauzi.cz%2Fjbx-resort-albatros';
+    const PLANNER = 'https://na-ryby.eu/ubytovani-2/';
     const STAYS = 'https://na-ryby.eu/rybarske-pobyty-v-prirode-nejlepe-hodnocene-ubytovani-pro-rybare/';
 
     public static function boot() {
@@ -74,9 +76,9 @@ final class NRY_Family_Stays_59271_V1 {
         return '<section class="nry-family-stays" '.self::MARKER.' aria-label="Rodinné pobyty u vody">'
             .'<p class="nry-family-stays__eyebrow">Rodinné pobyty u vody · konkrétní možnosti</p>'
             .'<h2>Na ryby s dětmi? Podívejte se rovnou na ubytování</h2>'
-            .'<p>Začněte místem, kde chcete trávit čas s rodinou. Vybrali jsme dvě konkrétní možnosti u Slap a Lipna; '
-            .'rybaření se zde uvádí jako okolní aktivita, <strong>není tím potvrzena povolenka ani lov v ceně</strong>.</p>'
-            .'<div class="nry-family-stays__grid">'
+            .'<p>Začněte místem, kde chcete trávit čas s rodinou. Porovnejte tři konkrétní možnosti u Slap a Lipna; '
+            .'ubytování vybírejte zvlášť od místa lovu. <strong>Povolenka ani lov v ceně nejsou potvrzeny.</strong></p>'
+             .'<div class="nry-family-stays__grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">'
             .self::offer('lipno-kohoutu', 'Lipno · Horní Planá', 'Pension U Kohoutů',
                 'Hportal uvádí rodinné pokoje a rybaření mezi aktivitami v okolí. '
                 .'Před rezervací ověřte volný pokoj, vzdálenost k vybranému revíru a podmínky lovu.',
@@ -85,10 +87,19 @@ final class NRY_Family_Stays_59271_V1 {
                 'Hportal uvádí polohu vedle pláže, vodní sporty a rybaření. '
                 .'Ověřte vhodnost konkrétního pokoje pro děti i pravidla místního revíru.',
                 self::HPORTAL_SLAPY, 'Zobrazit ubytování u Slap')
+            .self::offer('lipno-jbx', 'Lipno · Přední Výtoň', 'JBX Resort Albatros',
+                'Hauzi uvádí pokoje, apartmány, dětské hřiště a dětskou postýlku. '
+                .'Ověřte vybavení konkrétní jednotky, cenu pro celou rodinu a cestu k povolenému místu lovu.',
+                self::JBX, 'Prověřit apartmány a termín')
             .'</div>'
+            .'<h3>Jak vybrat pobyt, aby si ho užila celá rodina</h3>'
+            .'<ul><li><strong>S dětmi:</strong> ověřte bezpečné zázemí, přístup k vodě, spaní a možnosti programu mimo rybaření.</li>'
+            .'<li><strong>S pruty:</strong> vyberte konkrétní revír, dostupný břeh, povolenku a pravidla pro děti.</li>'
+            .'<li><strong>S rozpočtem:</strong> počítejte ubytování, stravu, dopravu, poplatky a případné vybavení. Porovnejte celkovou cenu, ne jen cenu za noc.</li></ul>'
+            .'<p><a href="'.self::PLANNER.'"><strong>Spočítat rozpočet rodinné rybářské dovolené</strong></a></p>'
             .'<p class="nry-family-stays__more">Chcete rybářský pobyt i v jiné lokalitě? '
             .'<a href="'.self::STAYS.'">Prohlédnout další konkrétní nabídky pobytů</a>.</p>'
-            .'<p class="nry-family-stays__note"><small>Partnerské odkazy · ověřeno 18. 11. 2026. '
+            .'<p class="nry-family-stays__note"><small>Partnerské odkazy · katalogové popisy zkontrolovány 29. 11. 2026. '
             .'Dostupnost a ceny se mění. Na svazových vodách ověřte rybářský lístek, '
             .'povolenku, pravidla pro děti a bezpečnost u vody; u soukromých vod podmínky správce.</small></p>'
             .'</section>';
@@ -108,10 +119,12 @@ final class NRY_Family_Stays_59271_V1 {
             || strpos($html, self::MARKER) !== false
             || strpos($html, self::HPORTAL_LIPNO) !== false
             || strpos($html, self::HPORTAL_SLAPY) !== false
+            || strpos($html, self::JBX) !== false
+            || strpos($html, self::PLANNER) !== false
             || strpos($html, self::STAYS) !== false) return $html;
         $old = self::hrefs($html);
         if ($old === null) return $html;
-        $added = array(self::HPORTAL_LIPNO, self::HPORTAL_SLAPY, self::STAYS);
+        $added = array(self::HPORTAL_LIPNO, self::HPORTAL_SLAPY, self::JBX, self::PLANNER, self::STAYS);
         foreach ($added as $url) {
             if (in_array($url, $old, true)) return $html;
         }
@@ -122,11 +135,13 @@ final class NRY_Family_Stays_59271_V1 {
         }));
         $new_counts = $new === null ? array() : array_count_values($new);
         return ($new !== null && $preserved === $old
-            && count($new) === count($old) + 3
+            && count($new) === count($old) + 5
             && substr_count($changed, self::MARKER) === 1
-            && substr_count($changed, 'data-nry-family-offer=') === 2
+            && substr_count($changed, 'data-nry-family-offer=') === 3
             && ($new_counts[self::HPORTAL_LIPNO] ?? 0) === 1
             && ($new_counts[self::HPORTAL_SLAPY] ?? 0) === 1
+            && ($new_counts[self::JBX] ?? 0) === 1
+            && ($new_counts[self::PLANNER] ?? 0) === 1
             && ($new_counts[self::STAYS] ?? 0) === 1)
             ? $changed : $html;
     }

@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — rodinný pobyt: tři konkrétní nabídky (branch / release pending)
+
+- WP #59271: třetí stávající schválený Hauzi deep link JBX Resort Albatros (Přední Výtoň, pokoje/apartmány a dětské zázemí podle https://www.hauzi.cz/jbx-resort-albatros, katalogová kontrola 29.11.2026), praktická volba pro rodiny, cesta do kalkulačky rozpočtu /ubytovani-2/. Zachovány původní dva Dognet odkazy a všechny historické zdrojové linky. Žádné nové partnerské destinace, ceny, dostupnost, WP DB writes. Existující click script stále měří dva původní odkazy; nový JBX placement zatím nemá individuální GA4 měření. Veřejný proof vyžaduje tři přesné nabídky, dva interní odkazy a původní JS/CSS. Merge až po #419 produkčním proof.
+- #418 LIVE: exact FTPS [46244536915](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46244536915) SUCCESS, nezávislý public [46245372348](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46245372348) `EQUIPMENT_ROOT_TEN_GUIDES_PUBLIC_VERIFIED` (10 cest, 4 skupiny, filtr, poradce, přesné JS). #419 MERGED `73a6321cca0392075808fd2ff7388cec054f857d` po CI SUCCESS; #420 přesně zahrnut, uzavřen jako superseded. Produkční výsledek #419 zatím UNKNOWN.
+
 ## TURBO 29. 11. 2026 — společný release poradce a vánočního výběru (branch / release pending)
 
 - [PR #419](https://github.com/Rastty/na-ryby-git-publisher/pull/419) zahrnuje i 7 přesných souborů z [PR #420](https://github.com/Rastty/na-ryby-git-publisher/pull/420) `79b8de2df9c9104c5aa174f15bc042d56e76ffab`; změny jsou disjunktní, původní SHA obou PR prošly CI včetně read-only preflight vánočních stránek. Jedno společné chráněné nasazení místo dvou úplných FTPS cyklů; žádné obejití guardů. Merge až po #418 exact-main public proof a CI společného SHA.
