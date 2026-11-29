@@ -8,12 +8,18 @@
   if (window.__nryAdvisorScenariosV1 === true) return;
 
   const SCENARIOS = Object.freeze([
-    {id:'carp_first',label:'Kapr: první výprava',values:{
+    {id:'carp_first',label:'Kapr: první výprava',detail:'Menší voda · pěšky · začátečník · 3 000 Kč',values:{
       style:'kapr',water:'mala',travel:'pesky',experience:'zacatecnik',budget:'3000'}},
-    {id:'feeder_river',label:'Feeder: chytání na řece',values:{
+    {id:'feeder_river',label:'Feeder: chytání na řece',detail:'Řeka · pěšky · začátečník · 5 000 Kč',values:{
       style:'feeder',water:'reka',travel:'pesky',experience:'zacatecnik',budget:'5000'}},
-    {id:'spinning_light',label:'Přívlač: lehká sestava',values:{
-      style:'privlac',water:'mala',travel:'pesky',experience:'zacatecnik',budget:'5000'}}
+    {id:'spinning_light',label:'Přívlač: lehká sestava',detail:'Menší voda · pěšky · začátečník · 5 000 Kč',values:{
+      style:'privlac',water:'mala',travel:'pesky',experience:'zacatecnik',budget:'5000'}},
+    {id:'carp_large',label:'Kapr: větší voda a delší výpravy',detail:'Velká voda · auto · zkušený · 10 000 Kč',values:{
+      style:'kapr',water:'velka',travel:'auto',experience:'zkuseny',budget:'10000'}},
+    {id:'feeder_stillwater',label:'Feeder: klidná voda',detail:'Menší voda · auto · zkušený · 5 000 Kč',values:{
+      style:'feeder',water:'mala',travel:'auto',experience:'zkuseny',budget:'5000'}},
+    {id:'spinning_river_mobile',label:'Přívlač: aktivní lov na řece',detail:'Řeka · pěšky · zkušený · 5 000 Kč',values:{
+      style:'privlac',water:'reka',travel:'pesky',experience:'zkuseny',budget:'5000'}}
   ]);
   const EXPECTED = Object.freeze({
     style:['kapr','feeder','privlac'], water:['mala','reka','velka'],
@@ -44,17 +50,30 @@
     section.setAttribute('data-nry-advisor-scenarios', 'v1');
     section.setAttribute('aria-label', 'Rychlé scénáře výběru rybářské sestavy');
     const heading = document.createElement('h4');
-    heading.textContent = 'Začněte jedním kliknutím';
+    heading.textContent = 'Vyberte typickou výpravu';
     const subtitle = document.createElement('p');
-    subtitle.textContent = 'Vyberte typickou situaci. Předvyplněné hodnoty můžete kdykoliv upravit.';
+    subtitle.textContent = 'Jedním kliknutím nastavíte všech pět odpovědí a získáte doporučení prutu a navijáku. Rozpočet je vaše zadání, nikoli nabídka ceny. Konkrétní modely jen při dostatečně čerstvém ověření. Hodnoty lze potom upravit.';
     const choices = document.createElement('div');
     choices.className = 'nry-advisor-scenarios__choices';
 
-    SCENARIOS.forEach(scenario => {
+    const advanced = document.createElement('details');
+    advanced.className = 'nry-advisor-scenarios__advanced';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Další tři scénáře pro zkušenější rybáře';
+    const advancedChoices = document.createElement('div');
+    advancedChoices.className = 'nry-advisor-scenarios__choices';
+    advanced.append(summary, advancedChoices);
+
+    SCENARIOS.forEach((scenario,index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'nry-advisor-scenarios__choice';
-      button.textContent = scenario.label;
+      const label = document.createElement('strong');
+      label.textContent = scenario.label;
+      const detail = document.createElement('span');
+      detail.className = 'nry-advisor-scenarios__detail';
+      detail.textContent = scenario.detail;
+      button.append(label, detail);
       button.addEventListener('click', event => {
         if (event.isTrusted !== true || !fieldsMatch(form)) return;
         Object.entries(scenario.values).forEach(([name, value]) => {
@@ -77,9 +96,9 @@
         if (typeof form.requestSubmit === 'function') form.requestSubmit();
         else form.querySelector('button[type="submit"]')?.focus();
       });
-      choices.append(button);
+      (index < 3 ? choices : advancedChoices).append(button);
     });
-    section.append(heading, subtitle, choices);
+    section.append(heading, subtitle, choices, advanced);
     fields.before(section);
     window.__nryAdvisorScenariosV1 = true;
   }

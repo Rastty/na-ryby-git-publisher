@@ -45,7 +45,7 @@ function browser({origin='https://na-ryby.eu', pathname='/poradce-vybavy/',
   vm.runInNewContext(source,context,{timeout:3000});
   vm.runInNewContext(source,context,{timeout:3000});
   return {inserted,events,elements,panel,click(index,trusted=true){
-    const button=inserted[0]?.children?.[2]?.children?.[index];
+    const button=index<3?inserted[0]?.children?.[2]?.children?.[index]:inserted[0]?.children?.[3]?.children?.[1]?.children?.[index-3];
     assert(button, 'scenario button exists');
     button.listeners.click({isTrusted:trusted});
   },get sends(){return sends;},get clears(){return clears;}};
@@ -53,7 +53,10 @@ function browser({origin='https://na-ryby.eu', pathname='/poradce-vybavy/',
 
 const live=browser();
 assert.equal(live.inserted.length,1,'one panel injected once');
-assert.equal(live.inserted[0].children[2].children.length,3,'three usable scenarios');
+assert.equal(live.inserted[0].children[2].children.length,3,'three starter scenarios');
+assert.equal(live.inserted[0].children[3].children[1].children.length,3,'three advanced scenarios');
+assert.equal(live.inserted[0].children[3].tag,'details','advanced choices progressively disclosed');
+assert.match(live.inserted[0].children[2].children[0].children[1].textContent,/3 000 Kč/);
 live.click(1);
 assert.equal(live.elements.style.value,'feeder');
 assert.equal(live.elements.water.value,'reka');
@@ -73,6 +76,16 @@ assert.equal(live.elements.budget.value,'3000');
 assert.equal(live.sends,3);
 live.click(0,false);
 assert.equal(live.sends,3,'synthetic click ignored');
+for(const [i,style,water,travel,budget,id] of [[3,'kapr','velka','auto','10000','carp_large'],[4,'feeder','mala','auto','5000','feeder_stillwater'],[5,'privlac','reka','pesky','5000','spinning_river_mobile']]){
+  live.click(i);
+  assert.equal(live.elements.style.value,style);
+  assert.equal(live.elements.water.value,water);
+  assert.equal(live.elements.travel.value,travel);
+  assert.equal(live.elements.experience.value,'zkuseny');
+  assert.equal(live.elements.budget.value,budget);
+  assert.equal(live.events.at(-1)[2].scenario_type,id);
+}
+assert.equal(live.sends,6,'six selections use the original engine once each');
 const blocked=browser({badOption:true});
 assert.equal(blocked.inserted.length,0,'source option drift fails closed');
 assert.equal(browser({pathname:'/other/'}).inserted.length,0);
@@ -81,4 +94,4 @@ assert.equal(browser({withRoot:false}).inserted.length,0);
 const noAnalytics=browser({gtagThrows:true});
 noAnalytics.click(0);
 assert.equal(noAnalytics.sends,1,'analytics failure does not block advice');
-console.log('PASS: three real one-click advisor scenarios, exact selectors, no new external URLs');
+console.log('PASS: six real one-click advisor scenarios, exact selectors, no new external URLs');
