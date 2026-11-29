@@ -117,7 +117,7 @@ final class NRY_Stays_Vranov_Discovery_59891_V1 {
     }
     public static function enqueue() {
         if (self::eligible() && function_exists('wp_enqueue_script') && function_exists('plugins_url'))
-            wp_enqueue_script('nry-stay-hub-booking-click-v1',plugins_url('assets/nry-stay-hub-booking-click-v1.js',__FILE__),array(),'1.0.0',true);
+            wp_enqueue_script('nry-stay-hub-booking-click-v1',plugins_url('assets/nry-stay-hub-booking-click-v1.js',__FILE__),array(),'1.1.0',true);
     }
     public static function boot() {
         if (function_exists('add_filter')) add_filter('the_content', __CLASS__.'::render', PHP_INT_MAX);

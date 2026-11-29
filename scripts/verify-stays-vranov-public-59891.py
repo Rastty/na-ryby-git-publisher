@@ -74,7 +74,7 @@ def verify_expanded(html: str) -> None:
     v=Vranov();v.feed(html);v.close()
     expected=[(key,approved+slug,'sponsored nofollow noopener','_blank') for key,slug in (('cyklo','cyklochata'),('srub','rybarsky-srub'))]
     if v.anchors!=expected:raise ValueError('VRANOV_HUB_OFFERS_NOT_EXACT')
-    asset='https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-stay-hub-booking-click-v1.js?ver=1.0.0'
+    asset='https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-stay-hub-booking-click-v1.js?ver=1.1.0'
     if v.scripts!=[asset]:raise ValueError('STAY_HUB_BOOKING_SCRIPT_MISSING')
     with urlopen(Request(asset,headers={'User-Agent':'NaRyby-PublicReadback/1.0'}),timeout=20) as resp:
         if resp.status!=200 or resp.url!=asset:raise ValueError('STAY_HUB_ASSET_REDIRECT')
