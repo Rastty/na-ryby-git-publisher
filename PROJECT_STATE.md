@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — feederové navijáky: konkrétní technické srovnání (branch / release pending)
+
+- Existující článek /nejlepsi-feederove-navijaky-srovnani/ doplněn o tři responzivní modelové karty Shimano Aero XR 4000, Okuma Custom Black CLX-40F, Mivardi Method Master 6000, porovnání při 0,30 mm, návin, hmotnost, náhradní cívky a dvě modelové ceny celého nákupu. Parametry z výrobců; Shimano 245 g dle tabulky, nikoliv rozporné marketingové věty. Zachován celý původní HTML, existující affiliate odkaz a poradce. Žádné nové merchant URL, ceny produktů, testy, WP writes či JS. Reuse existujícího reel modulu a proof, bez nového workflow. Merge až po #437 public proof a CI; browser, prokliky a ekonomika UNKNOWN.
+- #436 LIVE: [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46289811282) SUCCESS, [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46290533959) SUCCESS. #437 MERGED ca094a4637a6d0dd78ccafd43d51ac2ac993aad8 po 4 CI SUCCESS, [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46290608489) při kontrole probíhá.
+
 ## TURBO 29. 11. 2026 — osobní výběr kaprových navijáků (branch / release pending)
 
 - Existující srovnání tří modelů: 2 volitelné limity (kapacita 0,35 mm v metrech, hmotnost v gramech), 3 viditelné karty s přesným důvodem shody/neshody a samostatný stav Mivardi s dokoupitelnou cívkou, jejíž hmotnost není doložena. Bez JS zůstává původní statické srovnání; reset, invalid/stale, přístupné popisky a live status, žádné cookies, tracking, externí volání nebo nové hrefs. Žádné tvrzení o vhodné vzdálenosti lovu, skutečných cenách ani kompatibilitě. JS 1.0.0, exact scoped public proof; mobilní browser a ekonomika UNKNOWN. Merge až po #436 exact public proof a CI.

@@ -103,3 +103,33 @@ jobs:
               assert response.read(100001)==Path('assets/nry-carp-reel-limits-v1.js').read_bytes()
           print('CARP_REEL_LIMITS_PUBLIC_VERIFIED 3 cards, exact JS, manufacturer sources, merchant links retained; economics UNKNOWN')
           PY
+      - name: Verify feeder article, three model cards and original shopping path
+        if: steps.deployed.outputs.live == 'true' && steps.scope.outputs.run == 'true'
+        run: |
+          python3 - <<'PY'
+          from urllib.request import Request
+          from html.parser import HTMLParser
+          from scripts.readonly_urlopen_retry import guarded_urlopen
+          URL='https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/'
+          class Probe(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.canonical=[];self.panels=0;self.cards=[];self.links=[]
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t=='link' and 'canonical' in (a.get('rel') or '').split():self.canonical.append(a.get('href'))
+                  if t=='section' and a.get('data-nry-feeder-reel-comparison')=='v1':self.panels+=1
+                  if t=='div' and 'data-nry-feeder-card' in a:self.cards.append(a['data-nry-feeder-card'])
+                  if t=='a':self.links.append(a.get('href',''))
+          with guarded_urlopen(Request(URL+'?nry_release_readback=20261129',headers={'User-Agent':'NaRybyEditorialProof/1.0','Cache-Control':'no-cache'}),timeout=25) as r:
+              assert r.status==200 and r.geturl().split('?')[0]==URL
+              raw=r.read(1500001)
+          assert len(raw)<=1500000
+          h=raw.decode('utf-8');p=Probe();p.feed(h)
+          assert p.canonical==[URL] and p.panels==1 and p.cards==['shimano','okuma','mivardi']
+          assert sum(1 for x in p.links if x.startswith('https://www.jdoqocy.com/'))>=1
+          for needle in ('245 g','291 g','413 g','180 m','125 m','140 m','2 500 Kč'):
+              assert needle in h,needle
+          for source in ('https://fish.shimano.com/en-GB/product/reels/spinning/frontdrag/a075f00003iimvnqae.html','https://www.okumafishing.com/en/product/Custom-Black-Feeder-reel.html','https://www.mivardi.cz/navijak-method-master'):
+              assert source in p.links
+          print('FEEDER_REEL_COMPARISON_PUBLIC_VERIFIED 3 cards, manufacturer sources, merchant path retained; economics UNKNOWN')
+          PY
