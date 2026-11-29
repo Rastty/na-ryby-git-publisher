@@ -39,6 +39,8 @@ foreach (array('hds_live_7'=>$hds,'hook_4'=>$hook) as $kind=>$source) {
     $result=NRY_Legacy_Sonar_Buyer_Bridge_V1::transform($source,$kind);
     check($result!==$source && substr_count($result,'data-nry-legacy-sonar-bridge="v1"')===1,
         $kind.' one visible bridge');
+    check(substr_count($result,'data-nry-legacy-sonar-decision="v1"')===1 && substr_count($result,'data-nry-sonar-decision-card=')===2, $kind.' one decision section and two practical cards');
+    check(strpos($result,'7 200')!==false && strpos($result,'6 700')!==false && strpos($result,'500 Kč')!==false, $kind.' transparent illustrative complete-cost example');
     check(substr($result,-strlen($source))===$source, $kind.' original HTML and every affiliate href preserved');
     check(substr_count($result,'href="'.$guide.'"')===1, $kind.' one internal buyer handoff');
     check(NRY_Legacy_Sonar_Buyer_Bridge_V1::transform($result,$kind)===$result, $kind.' idempotent');

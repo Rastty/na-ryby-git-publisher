@@ -48,6 +48,35 @@ final class NRY_Legacy_Sonar_Buyer_Bridge_V1 {
             .'</aside>';
     }
 
+
+    private static function buying_decision($kind) {
+        if ($kind === 'hds_live_7') {
+            $intro = 'U staršího HDS LIVE 7 zvažte zejména, zda využijete funkce konkrétní jednotky a sondy. Nápis 3 v 1 v historickém názvu sady nepotvrzuje dnešní obsah balení. Pokud už máte kompatibilní sestavu, může být výhodnější vyměnit jen vadnou část.';
+            $first = '<h3>Chci podrobně prohledávat dno z člunu</h3><p>Ověřte podporované režimy zobrazení u přesné kombinace jednotky a sondy. Při výběru řešte čitelnost na slunci, umístění držáku a možnost rozdělení obrazovky podle vlastních potřeb.</p>';
+            $second = '<h3>Mám již sondu nebo mapové karty</h3><p>Zapište si označení konektorů, sondy a mapového média. Ověřte kompatibilitu v návodu výrobce; stejná značka ani název řady samy o sobě nestačí.</p>';
+        } elseif ($kind === 'hook_4') {
+            $intro = 'Starší HOOK-4 dává smysl posuzovat podle jednoduchosti, stavu a kompletnosti sestavy, nikoli podle starého procentního hodnocení. Pokud potřebujete častěji sledovat více údajů najednou, porovnejte čitelnost obrazovky s novější jednotkou při stejném rozpočtu.';
+            $first = '<h3>Chci hlavně hloubku a profil dna</h3><p>Začněte ověřením, že konkrétní sonda a jednotka spolehlivě zobrazují hloubku v podmínkách, kde lovíte. Nekupujte dražší funkce, které na své vodě nevyužijete.</p>';
+            $second = '<h3>Chci levný použitý komplet</h3><p>Porovnejte cenu včetně funkční sondy, kabeláže, držáku a napájení. Levný samotný displej může po dokoupení chybějících dílů vyjít dráž než kompletní nabídka.</p>';
+        } else {
+            return '';
+        }
+        return '<section data-nry-legacy-sonar-decision="v1" aria-label="Praktické rozhodnutí před koupí echolotu" style="margin:18px 0 24px;padding:16px;border:1px solid #c5d6d1;border-radius:12px;background:#fff;color:#203a32;line-height:1.55">'
+            .'<h2 style="margin-top:0">Vyplatí se tento echolot, nebo jiná sestava?</h2><p>'.$intro.'</p>'
+            .'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px">'
+            .'<div data-nry-sonar-decision-card="use" style="padding:12px;border:1px solid #c5d6d1;border-radius:8px">'.$first.'</div>'
+            .'<div data-nry-sonar-decision-card="compatibility" style="padding:12px;border:1px solid #c5d6d1;border-radius:8px">'.$second.'</div>'
+            .'</div>'
+            .'<h3>Celková cena: porovnejte kompletní sestavy</h3>'
+            .'<p>Sečtěte cenu jednotky, sondy, potřebného držáku, napájení, případných map a dopravy. Použitelné díly, které už vlastníte, neplaťte podruhé. Níže jsou pouze ilustrační částky, ne ceny těchto modelů ani nabídky obchodů.</p>'
+            .'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><caption style="text-align:left">Modelový příklad v Kč</caption><thead><tr><th scope="col">Položka</th><th scope="col">Neúplná sestava</th><th scope="col">Komplet</th></tr></thead><tbody>'
+            .'<tr><th scope="row">Nákup</th><td>4 000</td><td>6 500</td></tr><tr><th scope="row">Chybějící díly</th><td>3 000</td><td>0</td></tr><tr><th scope="row">Doprava</th><td>200</td><td>200</td></tr><tr><th scope="row">Celkem</th><td><strong>7 200</strong></td><td><strong>6 700</strong></td></tr></tbody></table></div>'
+            .'<p>V příkladu vyjde kompletní nabídka o 500 Kč levněji, i když má vyšší vstupní cenu. U skutečných nabídek použijte vlastní částky a ověřené příslušenství.</p>'
+            .'<h3>Kontrolní seznam při koupi z druhé ruky</h3>'
+            .'<ol><li><strong>Identita:</strong> ověřte přesné označení jednotky i sondy, doklad o původu a dostupnost návodu.</li><li><strong>Stav:</strong> zkontrolujte displej, tlačítka, konektory, kabely a známky koroze či poškození.</li><li><strong>Funkce:</strong> požádejte o předvedení s odpovídající sondou ve vodě a napájením podle návodu, nejen o fotografii zapnutého displeje.</li><li><strong>Podpora:</strong> ověřte dostupnost potřebných dílů, map a aktualizací, podmínky vrácení a případnou záruku.</li></ol>'
+            .'<p><strong>Kdy raději zvolit novější komplet?</strong> Když chybí důležitá funkce, nejsou dostupné kompatibilní díly nebo celková cena po doplnění výbavy přestává být výhodná. Echolot nenahrazuje bezpečnou navigaci a žádný režim nezaručuje nalezení ryb.</p></section>';
+    }
+
     public static function transform($html, $kind) {
         if (!is_string($html) || strlen($html) < 1200
             || strpos($html, self::MARKER) !== false) return $html;
@@ -59,7 +88,7 @@ final class NRY_Legacy_Sonar_Buyer_Bridge_V1 {
             $panel = self::panel($kind);
             if ($panel === '' || substr_count($panel, self::MARKER) !== 1
                 || substr_count($panel, 'href="'.self::GUIDE.'"') !== 1) return $html;
-            return $panel.$html;
+            return $panel.self::buying_decision($kind).$html;
         }
         return $html;
     }

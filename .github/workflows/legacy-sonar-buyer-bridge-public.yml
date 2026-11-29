@@ -40,6 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
       - name: Require actual guarded production deploy at exact main SHA
         id: deployed
@@ -61,8 +62,14 @@ jobs:
           fi
           echo 'live=true' >> "$GITHUB_OUTPUT"
           echo 'PASS: exact-main protected deploy succeeded'
-      - name: Independent anonymous public semantic proof, zero merchant clicks
+      - name: Scope to relevant successful production deployment
+        id: scope
         if: steps.deployed.outputs.live == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/scope-legacy-source-proof.py 'legacy-sonar-buyer-bridge-v1.php' '.github/workflows/legacy-sonar-buyer-bridge-public.yml'
+      - name: Independent anonymous public semantic proof, zero merchant clicks
+        if: steps.deployed.outputs.live == 'true' && steps.scope.outputs.run == 'true'
         run: |
           python3 - <<'PY'
           from html.parser import HTMLParser
@@ -71,13 +78,15 @@ jobs:
           import time
           class Page(HTMLParser):
               def __init__(self):
-                  super().__init__();self.canonical=[];self.panels=[];self.links=[]
+                  super().__init__();self.canonical=[];self.panels=[];self.links=[];self.decisions=0;self.cards=[]
               def handle_starttag(self,tag,attrs):
                   a=dict(attrs)
                   if tag=='link' and 'canonical' in (a.get('rel') or '').split():
                       self.canonical.append(a.get('href'))
                   if tag=='aside' and a.get('data-nry-legacy-sonar-bridge')=='v1':
                       self.panels.append(a.get('data-nry-legacy-sonar-kind'))
+                  if tag=='section' and a.get('data-nry-legacy-sonar-decision')=='v1':self.decisions+=1
+                  if tag=='div' and 'data-nry-sonar-decision-card' in a:self.cards.append(a['data-nry-sonar-decision-card'])
                   if tag=='a':self.links.append(a.get('href'))
           base='https://na-ryby.eu/'
           guide=base+'jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'
@@ -99,6 +108,7 @@ jobs:
                       p=Page();p.feed(html);p.close()
                       if p.canonical!=[url]:raise ValueError('CANONICAL_MISMATCH')
                       if p.panels!=[kind]:raise ValueError('ONE_EXACT_PANEL_REQUIRED')
+                      if p.decisions!=1 or p.cards!=['use','compatibility'] or '7 200' not in html or '6 700' not in html:raise ValueError('PRACTICAL_DECISION_MISSING')
                       if p.links.count(guide)!=1:raise ValueError('ONE_INTERNAL_GUIDE_REQUIRED')
                       if needle not in html or legacy_href_host not in html:
                           raise ValueError('ORIGINAL_POST_OR_AFFILIATE_LINK_MISSING')
