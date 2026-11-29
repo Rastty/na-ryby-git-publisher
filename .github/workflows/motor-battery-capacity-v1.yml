@@ -7,7 +7,6 @@ on:
       - 'tests/test-motor-battery-capacity-119594-v1.php'
       - 'tests/test-motor-battery-capacity-v1.cjs'
       - 'scripts/verify-motor-battery-capacity-public.py'
-      - '.github/workflows/motor-battery-capacity-v1.yml'
   workflow_run:
     workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
     types: [completed]
