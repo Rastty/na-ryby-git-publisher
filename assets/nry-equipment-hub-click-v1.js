@@ -5,14 +5,39 @@
  const ROUTES=[
   ['carp_rods','/jak-vybrat-kaprovy-prut-kompletni-pruvodce-od-zacatecnika-po-profika/'],
   ['reels','/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/'],
-  ['sonar','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'],
   ['alarms','/nejlepsi-signalizatory-zaberu-jak-vybrat-spravny-hlasic-nebo-sadu/'],
+  ['sonar','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'],
+  ['baitboat','/zavazeci-lodky-pro-rybare/'],
   ['bivvy','/jak-vybrat-rybarsky-bivak-pruvodce-materialy-konstrukci-a-velikosti/'],
-  ['baitboat','/zavazeci-lodky-pro-rybare/']
+  ['bedchair','/rybarska-lehatka-kompletni-pruvodce-vyberem-pro-rybare/'],
+  ['boat','/nejlepsi-nafukovaci-cluny-pro-rybare/'],
+  ['motor','/nejlepsi-lodni-elektromotory-pro-rybare/'],
+  ['kayak','/rybarsky-kajak-pro-koho-dava-smysl-a-jak-vybrat/']
  ];
- if(location.origin!==ORIGIN||location.pathname!==PATH||location.search||location.hash||
+ if(location.origin!==ORIGIN||location.pathname!==PATH||
     window.__nryEquipmentHubClickV1===true)return;
  window.__nryEquipmentHubClickV1=true;
+ // Progressive enhancement: if markup is missing or changed, leave every guide visible.
+ const sections=document.querySelectorAll('section[data-nry-equipment-hub="v1"]');
+ if(sections.length===1){
+  const root=sections[0], filters=root.querySelectorAll('[data-nry-equipment-filter="v1"]');
+  const groups=Array.from(root.querySelectorAll('[data-nry-equipment-group]'));
+  const expected=['0','3','5','7'],counts=[3,2,2,3];
+  if(filters.length===1 && groups.length===4 && groups.every((g,i)=>g.getAttribute('data-nry-equipment-group')===expected[i]&&g.querySelectorAll('a[data-nry-equipment-choice][href]').length===counts[i])){
+   const filter=filters[0],select=filter.querySelector('[data-nry-equipment-topic]'),status=filter.querySelector('[data-nry-equipment-count]');
+   if(select&&status&&Array.from(select.options).map(o=>o.value).join(',')==='all,0,3,5,7'){
+    const apply=()=>{
+     const choice=expected.includes(select.value)?select.value:'all';
+     let count=0;
+     groups.forEach((g,i)=>{const visible=choice==='all'||choice===expected[i];g.hidden=!visible;g.style.display=visible?'':'none';if(visible)count+=counts[i];});
+     status.textContent=count===10?'10 průvodců':count===3?'3 průvodci':'2 průvodci';
+    };
+    select.value='all';select.addEventListener('change',apply);apply();filter.hidden=false;
+   }
+  }
+ }
+ // UX remains available with query/hash; tracking retains its original exact-path gate.
+ if(location.search||location.hash)return;
  document.addEventListener('click',event=>{
   if(event?.isTrusted!==true||typeof window.gtag!=='function'||
      typeof event.target?.closest!=='function')return;
