@@ -29,10 +29,12 @@ def source():
         print('FIT_SOURCE_READY',p['id'],flush=True)
 class P(HTMLParser):
     def __init__(self):
-        super().__init__();self.mark=[];self.h1=0;self.canon=[];self.links=[];self.inputs=[];self.assets=[]
+        super().__init__();self.mark=[];self.h1=0;self.canon=[];self.links=[];self.inputs=[];self.assets=[];self.visual=0;self.axes=[]
     def handle_starttag(self,t,attrs):
         a=dict(attrs)
         if t=='section' and a.get('data-nry-bivak-bedchair-fit')=='v1':self.mark.append(a.get('data-nry-fit-role'))
+        if t=='div' and 'data-nry-fit-visual' in a:self.visual+=1
+        if t=='div' and 'data-nry-fit-axis' in a:self.axes.append(a['data-nry-fit-axis'])
         if t=='h1':self.h1+=1
         if t=='link' and a.get('rel')=='canonical':self.canon.append(a.get('href'))
         if t=='a' and 'data-nry-fit-choice' in a:self.links.append((a['data-nry-fit-choice'],a.get('href')))
@@ -47,14 +49,17 @@ def public():
         p=P();p.feed(h)
         assert p.canon==[url] and p.mark==[r['role']] and p.h1==1,(slug,p.mark,p.h1)
         assert p.inputs==['shelterLength','shelterWidth','bedLength','bedWidth','count','aisle','endGap','wallGap'],(slug,p.inputs)
-        assert len(p.links)==2 and all(u==BASE+k+'/' for k,u in p.links)
+        assert len(p.links)==3 and all(u==BASE+k+'/' for k,u in p.links)
+        assert p.links[-1]==('nejlepsi-rybarske-lehatka-do-5000-kc',BASE+'nejlepsi-rybarske-lehatka-do-5000-kc/')
+        assert p.visual==1 and p.axes==['length','width']
+        assert all(a.endswith('?ver=1.1.0') for a in p.assets)
         assert len(p.assets)==2 and all(a.startswith(BASE) for a in p.assets)
         assets.update(p.assets)
-        print('FIT_PUBLIC_OK',slug,'8 controls, 2 internal guides',flush=True)
+        print('FIT_PUBLIC_OK',slug,'8 controls, two visual axes, 3 internal guides',flush=True)
     for u in assets:
         name=u.split('?')[0].rsplit('/',1)[1]
         assert get(u)==Path('assets',name).read_text(encoding='utf-8'),name
-    print('FIT_PUBLIC_VERIFIED 3/3 6/6 first-party paths, exact JS/CSS')
+    print('FIT_PUBLIC_VERIFIED 3/3 9/9 first-party paths, exact JS/CSS')
 LOAD_ROUTES=json.loads(subprocess.check_output(['php','-r',PHP+'echo json_encode(NRY_Bedchair_Load_Decision_V1::routes());']))
 def load_source():
     for slug,r in LOAD_ROUTES.items():

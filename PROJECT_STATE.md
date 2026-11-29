@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — vizuální kontrola rozměrů a tři cesty k výběru lehátek (branch / release pending)
+
+- Tři existující source-pinned kalkulačky bivak/lehátko: dva dynamické srovnávací pruhy s dostupnými a potřebnými cm, nezávislé měřítko os, žádný půdorys ani bezpečnostní slib; invalid skryje starý výsledek. Každá přidává přímou kartu do existujícího osobního výběru 7 lehátek, původní 6 cest zachováno (celkem 9), JS/CSS 1.1.0, žádné nové affiliate URL, telemetry ani WP writes. Public proof scope jen relevantní release. Mobile browser a ekonomika UNKNOWN.
+- #429 LIVE: [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46262481747), [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46263152554), 7 modelů a exact JS.
+
 ## TURBO 29. 11. 2026 — osobní limity sedmi lehátek do 5 000 Kč (branch / release pending)
 
 - Existující #118608, #407 public verified: dva volitelné číselné limity, nosnost a maximální přepravní hmotnost samotného lehátka; 7 výsledků přímo u původních detailů, souhrn, reset, invalid/stale, statická tabulka bez JS. Údaje z existujících zdrojových řádků, ne nové produktové sliby; údaje prodejců a chybějící parametry nikdy nepotvrzují shodu. Žádné nové hrefs, žádné měření kliků, stored WP writes ani síťová volání. JS 1.1.0, přehledné skupiny výsledků pod formulářem (shoda / ověřit / mimo limit v rozbalovacím bloku), přesný důvod v kg, přímé skoky na 7 existujících modelů, žádná skrytá produktová karta. Předchozí SHA prošlo 9 případů a source preflight; finální CI a skutečný mobilní browser / ekonomika UNKNOWN. #428 je LIVE, čeká se na finální CI této změny (předchozí pokus GET REST 401).

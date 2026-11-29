@@ -11,6 +11,7 @@ final class NRY_Bivak_Bedchair_Fit_V1 {
     const SMALL='jake-rybarske-lehatko-do-maleho-bivaku-prakticky-vyber';
     const SHORTLIST='nejlepsi-rybarska-lehatka-na-trhu-recenze-a-porovnani';
     const BUDGET='nejlepsi-rybarske-bivaky-do-10-000-kc';
+    const BED_BUDGET='nejlepsi-rybarske-lehatka-do-5000-kc';
     public static function routes(){
         return array(
             self::BIVAK=>array('id'=>118388,'date'=>'2026-03-19','modified'=>'2026-11-15 14:03:11','title'=>'Jak vybrat rybářský bivak: průvodce materiály, konstrukcí a velikostí','h1'=>'Jak vybrat rybářský bivak: průvodce materiály, konstrukcí a velikostí (2026)','anchor'=>'Pro koho je kvalitní bivak opravdu důležitý','role'=>'bivak','label'=>'Vejde se lehátko do bivaku? Spočítejte prostor před nákupem'),
@@ -63,6 +64,11 @@ final class NRY_Bivak_Bedchair_Fit_V1 {
         $out.=self::field('endGap','Rezerva u každého konce (cm)',10,0,100);
         $out.=self::field('wallGap','Rezerva u každé boční stěny (cm)',10,0,100);
         $out.='</div><div class="nry-fit__result" data-nry-fit-result role="status" aria-live="polite">Modelový příklad: potřebná délka 230 cm, šířka 150 cm. Zbývá 10 × 30 cm v daných osách.</div>';
+        $out.='<div class="nry-fit__visual" data-nry-fit-visual hidden style="display:none" aria-label="Porovnání rozměrů v centimetrech"><p><strong>Potřebný prostor proti dostupnému</strong></p>';
+        foreach(array('length'=>'Délka','width'=>'Šířka') as $axis=>$label){
+            $out.='<div class="nry-fit__axis" data-nry-fit-axis="'.$axis.'"><strong>'.$label.'</strong><div class="nry-fit__axis-label" data-nry-fit-axis-label></div><div class="nry-fit__track" aria-hidden="true"><span data-nry-fit-available></span><span data-nry-fit-required></span></div></div>';
+        }
+        $out.='<p class="nry-fit__legend">Horní pruh: dostupný prostor. Dolní pruh: potřebný prostor včetně zadaných rezerv.</p><p class="nry-fit__legend">Každá osa má vlastní měřítko; nejde o půdorys bivaku.</p></div>';
         $out.='<p class="nry-fit__note">Výpočet je orientační geometrická kontrola rovnoběžného uspořádání. Nepotvrzuje bezpečný průchod, stabilitu ani kompatibilitu. Pro dvě různá lehátka použijte delší rozměr a pro šířku konzervativně širší z nich. Nezapočítává tvar stěn, dveře, tašky, kotevní tyče ani výškové změny.</p>';
         $out.='<p><strong>Bez kalkulačky:</strong> potřebná délka = délka lehátka + 2 × koncová rezerva; potřebná šířka = počet lehátek × šířka + průchod + 2 × boční rezerva.</p>';
         $out.='<h3>Tři modelové situace (rozměry v centimetrech)</h3><div class="nry-fit__table"><table><caption>Orientační plánovací rozměry; ne údaje konkrétních výrobků</caption><thead><tr><th scope="col">Sestava</th><th scope="col">Využitelný prostor</th><th scope="col">Potřebujete</th><th scope="col">Výsledek</th></tr></thead><tbody><tr><td>1 × 210 × 80</td><td>240 × 180</td><td>230 × 150</td><td>+10 / +30</td></tr><tr><td>1 × 220 × 100</td><td>230 × 155</td><td>240 × 170</td><td>−10 / −15</td></tr><tr><td>2 × 210 × 85</td><td>250 × 240</td><td>230 × 240</td><td>+20 / 0</td></tr></tbody></table></div><p>Příklady používají 10 cm na každé straně a konci a průchod 50 cm. Nulová rezerva navíc znamená přesnou shodu zadaných rozměrů, nikoli potvrzené pohodlí. Zvolte vlastní reálnou rezervu.</p>';
@@ -75,6 +81,7 @@ final class NRY_Bivak_Bedchair_Fit_V1 {
         }
         $out.='<div class="nry-gear-archive-entry"><p class="nry-gear-archive-entry__eyebrow">Další krok po ověření rozměrů</p><nav aria-label="Související nákupní průvodci">';
         $choices=$role==='bivak'?array(array(self::PILLAR,'Jak vybrat rybářské lehátko','Nosnost, matrace a přeprava'),array(self::BUDGET,'Bivaky do 10 000 Kč','Porovnejte konkrétní modely a jejich aktuální ceny')):array(array(self::BIVAK,'Jak vybrat velikost bivaku','Konstrukce a prostor'),array(self::SHORTLIST,'Srovnání rybářských lehátek','Konkrétní modely; ověřte rozměry a dostupnost'));
+        $choices[]=array(self::BED_BUDGET,'7 lehátek do 5 000 Kč – osobní výběr','Porovnejte deklarovanou nosnost a přepravní hmotnost; cenu ověřte v obchodě.');
         foreach($choices as $a)$out.='<a class="nry-gear-archive-entry__choice" data-nry-fit-choice="'.self::e($a[0]).'" href="'.self::BASE.self::e($a[0]).'/"><strong>'.self::e($a[1]).'</strong><span>'.self::e($a[2]).'</span></a>';
         return $out.'</nav><p class="nry-gear-archive-entry__note">Nákupní průvodci mohou obsahovat partnerské odkazy. Zkontrolujte aktuální nabídky konkrétní varianty.</p></div></section>';
     }
@@ -91,15 +98,15 @@ final class NRY_Bivak_Bedchair_Fit_V1 {
         $heading=preg_replace('~^<h1\b~i','<h2',$original);
         $heading=preg_replace('~</h1\s*>$~i','</h2>',$heading);
         $panel=self::panel($r);
-        if(substr_count($panel,self::MARKER)!==1||substr_count($panel,'data-nry-fit-choice=')!==2)return $html;
+        if(substr_count($panel,self::MARKER)!==1||substr_count($panel,'data-nry-fit-choice=')!==3)return $html;
         return substr($html,0,$offset).$heading."\n".$panel.substr($html,$offset+strlen($original));
     }
     public static function render($html){$r=self::eligible(true);return $r?self::transform($html,$r):$html;}
     public static function enqueue(){
         if(!self::eligible()||!function_exists('wp_enqueue_style')||!function_exists('wp_enqueue_script')||!function_exists('plugins_url'))return;
         wp_enqueue_style('nry-gear-archive-entry-v1',plugins_url('assets/nry-gear-archive-entry-v1.css',__FILE__),array(),'1.0.0');
-        wp_enqueue_style('nry-bivak-bedchair-fit-v1',plugins_url('assets/nry-bivak-bedchair-fit-v1.css',__FILE__),array(),'1.0.0');
-        wp_enqueue_script('nry-bivak-bedchair-fit-v1',plugins_url('assets/nry-bivak-bedchair-fit-v1.js',__FILE__),array(),'1.0.0',true);
+        wp_enqueue_style('nry-bivak-bedchair-fit-v1',plugins_url('assets/nry-bivak-bedchair-fit-v1.css',__FILE__),array(),'1.1.0');
+        wp_enqueue_script('nry-bivak-bedchair-fit-v1',plugins_url('assets/nry-bivak-bedchair-fit-v1.js',__FILE__),array(),'1.1.0',true);
     }
     public static function boot(){
         if(!function_exists('is_single')||!function_exists('is_singular')||!function_exists('add_filter')||!function_exists('add_action'))return;
