@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'reel-dashboard-nextsteps-v1.php'
+      - 'assets/nry-carp-reel-limits-v1.js'
       - '.github/workflows/carp-reel-comparison-public.yml'
   workflow_run:
     workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
@@ -12,6 +13,29 @@ permissions:
   contents: read
   actions: read
 jobs:
+  offline:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          php -l reel-dashboard-nextsteps-v1.php
+          node --check assets/nry-carp-reel-limits-v1.js
+          node - <<'JS'
+          const assert=require('node:assert/strict');
+          const classify=require('./assets/nry-carp-reel-limits-v1.js');
+          assert.equal(classify(550,535,400,650,'shimano'),'match');
+          assert.equal(classify(550,743,400,650,'okuma'),'outside');
+          assert.equal(classify(250,637,400,650,'mivardi'),'optional');
+          assert.equal(classify(250,637,250,637,'mivardi'),'match');
+          assert.equal(classify(250,637,1011,null,'mivardi'),'outside');
+          assert.equal(classify(250,637,400,600,'mivardi'),'outside');
+          assert.equal(classify(550,535,null,535,'shimano'),'match');
+          console.log('CARP_REEL_LIMITS_PASS');
+          JS
   public:
     if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == 'Rastty/na-ryby-git-publisher'
     runs-on: ubuntu-24.04
@@ -37,24 +61,29 @@ jobs:
         if: steps.deployed.outputs.live == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/scope-legacy-source-proof.py 'reel-dashboard-nextsteps-v1.php' '.github/workflows/carp-reel-comparison-public.yml'
+        run: python3 scripts/scope-legacy-source-proof.py 'reel-dashboard-nextsteps-v1.php' 'assets/nry-carp-reel-limits-v1.js' '.github/workflows/carp-reel-comparison-public.yml'
       - name: Verify canonical and three technical cards without merchant requests
         if: steps.deployed.outputs.live == 'true' && steps.scope.outputs.run == 'true'
         run: |
           python3 - <<'PY'
           from urllib.request import Request
+          from pathlib import Path
+          from urllib.parse import urlsplit
           from html.parser import HTMLParser
           from scripts.readonly_urlopen_retry import guarded_urlopen
           URL='https://na-ryby.eu/nejlepsi-kaprove-navijaky/'
           class Probe(HTMLParser):
               def __init__(self):
-                  super().__init__();self.canonical=[];self.panels=0;self.cards=[];self.links=[]
+                  super().__init__();self.canonical=[];self.panels=0;self.cards=[];self.links=[];self.forms=0;self.results=0;self.scripts=[]
               def handle_starttag(self,t,attrs):
                   a=dict(attrs)
                   if t=='link' and 'canonical' in (a.get('rel') or '').split():self.canonical.append(a.get('href'))
                   if t=='section' and a.get('data-nry-carp-reel-comparison')=='v1':self.panels+=1
                   if t=='div' and 'data-nry-carp-reel-card' in a:self.cards.append(a['data-nry-carp-reel-card'])
                   if t=='a':self.links.append(a.get('href',''))
+                  if t=='form' and 'data-nry-reel-limit-form' in a:self.forms+=1
+                  if t=='p' and 'data-nry-reel-limit-result' in a:self.results+=1
+                  if t=='script' and 'nry-carp-reel-limits-v1.js' in a.get('src',''):self.scripts.append(a['src'])
           with guarded_urlopen(Request(URL+'?nry_release_readback=20261129',headers={'User-Agent':'NaRybyEditorialProof/1.0','Cache-Control':'no-cache'}),timeout=25) as r:
               assert r.status==200 and r.geturl().split('?')[0]==URL
               raw=r.read(1500001)
@@ -66,5 +95,11 @@ jobs:
               assert needle in h,needle
           for source in ('https://fish.shimano.com/en-GB/product/reels/bigpit_carp/a075f00003tn0gzqaq_t.html','https://www.okumafishing.com/en/product/8k-Spinning-Reel.html','https://www.mivardi.cz/titanus-dx'):
               assert source in p.links
-          print('CARP_REEL_COMPARISON_PUBLIC_VERIFIED 3 cards, manufacturer sources, merchant links retained; economics UNKNOWN')
+          assert p.forms==1 and p.results==3 and len(p.scripts)==1
+          asset=p.scripts[0];u=urlsplit(asset)
+          assert u.scheme=='https' and u.netloc=='na-ryby.eu' and u.path=='/wp-content/plugins/na-ryby-git-publisher/assets/nry-carp-reel-limits-v1.js' and u.query=='ver=1.0.0'
+          with guarded_urlopen(Request(asset,headers={'User-Agent':'NaRybyEditorialProof/1.0','Cache-Control':'no-cache'}),timeout=25) as response:
+              assert response.status==200 and response.geturl()==asset
+              assert response.read(100001)==Path('assets/nry-carp-reel-limits-v1.js').read_bytes()
+          print('CARP_REEL_LIMITS_PUBLIC_VERIFIED 3 cards, exact JS, manufacturer sources, merchant links retained; economics UNKNOWN')
           PY
