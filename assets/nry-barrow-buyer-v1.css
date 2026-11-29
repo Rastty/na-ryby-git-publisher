@@ -7,3 +7,18 @@
 .nry-barrow-buyer a{color:#135f43;text-decoration:underline;text-underline-offset:2px}
 .nry-barrow-buyer a:focus-visible{outline:3px solid #146c46;outline-offset:3px}
 @media(max-width:600px){.nry-barrow-buyer{padding:1rem;margin:1rem 0}.nry-barrow-buyer h3{font-size:1.15rem}}
+
+/* Four comparable cards: no horizontal table scroll on a narrow phone. */
+.nry-barrow-buyer__links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;padding:0!important;list-style:none!important}
+.nry-barrow-buyer__links>li{box-sizing:border-box;display:flex;flex-direction:column;margin:0;padding:14px;border:1px solid #b8d8ca;border-radius:10px;background:#fff;min-width:0}
+.nry-barrow-buyer__links>li.nry-barrow-buyer__current{border:2px solid #2d7252}
+.nry-barrow-buyer__links h4{margin:0 0 8px;font-size:1.04rem;line-height:1.35;color:#193d2c}
+.nry-barrow-buyer__links dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 8px;margin:6px 0;font-size:.92rem}
+.nry-barrow-buyer__links dt{font-weight:700;color:#193d2c}
+.nry-barrow-buyer__links dd{margin:0;overflow-wrap:anywhere}
+.nry-barrow-buyer__here{color:#2d7252;font-size:.85rem;font-weight:700}
+.nry-barrow-buyer__compare{margin-top:auto;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px;border:1px solid #2d7252;border-radius:8px;font-weight:700}
+.nry-barrow-buyer__planning{margin-top:16px;border:1px solid #b8d8ca;border-radius:8px;padding:12px;background:#fff}
+.nry-barrow-buyer__planning summary{cursor:pointer;min-height:44px;display:list-item;padding:8px 0;font-weight:700}
+.nry-barrow-buyer__planning summary:focus-visible{outline:3px solid #146c46;outline-offset:3px}
+@media(max-width:600px){.nry-barrow-buyer__links{grid-template-columns:1fr}}

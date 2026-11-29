@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Independent GET-only proof of four source-pinned product-copy corrections."""
+import argparse
 import json
+from pathlib import Path
 from html.parser import HTMLParser
 from urllib.request import Request
 
@@ -38,6 +40,10 @@ class Probe(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.canonicals = []
         self.style = False
+        self.styles = []
+        self.models = []
+        self.current = []
+        self.comparison = 0
         self.markers = 0
         self.panel_links = []
         self.panel = False
@@ -49,6 +55,11 @@ class Probe(HTMLParser):
             self.canonicals.append(attrs.get('href'))
         if tag == 'link' and attrs.get('rel') == 'stylesheet':
             self.style |= 'nry-barrow-buyer-v1.css' in attrs.get('href', '')
+            if 'nry-barrow-buyer-v1.css' in attrs.get('href',''): self.styles.append(attrs['href'])
+        if attrs.get('data-nry-barrow-comparison')=='v1': self.comparison+=1
+        if tag=='li' and 'data-nry-barrow-model' in attrs:
+            self.models.append(attrs['data-nry-barrow-model'])
+            if 'nry-barrow-buyer__current' in attrs.get('class','').split(): self.current.append(attrs['data-nry-barrow-model'])
         if tag == 'aside' and attrs.get('data-nry-barrow-buyer') == 'v1':
             self.markers += 1
             self.panel = True
@@ -64,7 +75,7 @@ class Probe(HTMLParser):
             self.panel = False
 
 
-def verify(slug, source):
+def verify(slug, source, strict=False):
     url = f'https://na-ryby.eu/produkt/{slug}/'
     p = Probe()
     p.feed(source)
@@ -86,14 +97,18 @@ def verify(slug, source):
     for concept in ('šířku nejužšího průchodu', 'počet kol', 'redakce vozík netestovala'):
         if concept not in source:
             raise RuntimeError(f'BUYER_GUIDANCE_NOT_VISIBLE {slug}: {concept}')
-    return dict(url=url, result='PUBLIC_BARROW_BUYER_TRUST_VERIFIED',
+    if strict:
+        models=['115565','114330','107077','97537']
+        if p.comparison!=1 or p.models!=models or p.current!=[models[list(PAGES).index(slug)]] or p.styles!=['https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-barrow-buyer-v1.css?ver=1.1.0'] or 'Jak zjistit potřebnou nosnost a rozměry' not in source:
+            raise RuntimeError('BARROW_COMPARISON_DRIFT '+slug)
+    return dict(url=url, result='PUBLIC_BARROW_COMPARISON_VERIFIED' if strict else 'PUBLIC_BARROW_BUYER_TRUST_VERIFIED', models=len(p.models),
                 panel_count=p.markers, linked_comparisons=len(p.panel_links),
                 tracked_merchant_links=len(p.merchant_hrefs), stored_wp_writes=0)
 
 
 def fetch(slug):
     url=f'https://na-ryby.eu/produkt/{slug}/'
-    request=Request(url+'?nry_barrow_readback=20261117',
+    request=Request(url,
                     headers={'User-Agent': 'NaRybyPublicBarrowAudit/1.0',
                              'Cache-Control': 'no-cache'})
     with guarded_urlopen(request, timeout=25) as response:
@@ -106,5 +121,13 @@ def fetch(slug):
 
 
 if __name__ == '__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('--comparison',action='store_true');args=parser.parse_args()
     for slug in PAGES:
-        print(json.dumps(verify(slug,fetch(slug)),ensure_ascii=False))
+        print(json.dumps(verify(slug,fetch(slug),args.comparison),ensure_ascii=False))
+    if args.comparison:
+        url='https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-barrow-buyer-v1.css?ver=1.1.0'
+        with guarded_urlopen(Request(url,headers={'User-Agent':'NaRybyPublicBarrowAudit/1.0'}),timeout=25) as response:
+            if response.status!=200 or response.geturl()!=url: raise RuntimeError('CSS_RESPONSE_DRIFT')
+            data=response.read(50001)
+        if data!=(Path(__file__).resolve().parents[1]/'assets/nry-barrow-buyer-v1.css').read_bytes(): raise RuntimeError('CSS_BYTES_DRIFT')
+        print('BARROW_FOUR_PAGES_SIXTEEN_CARDS_EXACT_CSS_PUBLIC_VERIFIED')

@@ -38,10 +38,12 @@ foreach($sets as $id=>$set){
             'material error corrected '.substr(md5($old),0,6).' '.$id);
     }
     check(substr_count($next,'click-8287231-')===2,'two example merchant tracking URLs preserved '.$id);
-    check(substr_count($next,'<li><a href="https://na-ryby.eu/produkt/')===3,
+    check(substr_count($next,'data-nry-barrow-comparison="v1"')===1 && substr_count($next,'data-nry-barrow-model=')===4,'four model cards '.$id);
+    check(substr_count($next,'class="nry-barrow-buyer__current"')===1,'one current product '.$id);
+    check(substr_count($next,'class="nry-barrow-buyer__compare" href="https://na-ryby.eu/produkt/')===3,
         'three contextual links to other barrows '.$id);
     check($c::render($next)===$next,'idempotent '.$id);
-    $c::enqueue(); check(($GLOBALS['style']['version']??null)==='1.0.0','style enqueued '.$id);
+    $c::enqueue(); check(($GLOBALS['style']['version']??null)==='1.1.0','style enqueued '.$id);
     foreach(array('singular'=>false,'admin'=>true,'preview'=>true,'status'=>'draft',
         'type'=>'post','modified'=>'2030-01-01 00:00:00','slug'=>'edited',
         'permalink'=>'https://na-ryby.eu/unrelated/') as $field=>$bad){

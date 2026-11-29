@@ -107,11 +107,24 @@ final class NRY_Barrow_Buyer_Trust_V1 {
     }
 
     private static function panel($set) {
+        // Manufacturer detail pages reviewed 2026-11-29; no price or stock assertion.
+        $facts=array(
+            115565=>array('1 kolo','9,4 kg','Neuvedena v detailu','74–97 × 51 cm','Neuvedeno v detailu','Nastavitelná ložná plocha; změřte celý vozík.','https://www.trakkerproducts.com/uk/product/x-trail-t1-barrow'),
+            114330=>array('1 kolo','13,5 kg','120 kg','118 × 68 cm','62 × 70 × 15 cm','Větší ložná plocha; zvažte vyvážení nákladu.','https://www.mivardi.cz/prepravni-vozik-executive'),
+            107077=>array('2 kola','11,5 kg','120 kg','113–133 × 60 cm','65 × 65 × 12,5 cm','Dvoukolová konstrukce; ověřte celkovou šířku trasy.','https://www.mivardi.cz/transportni-vozik-premium'),
+            97537=>array('4 kola','Neuvedena v detailu','25 kg','Rozměr vozíku 75 × 45 × 50 cm','67 × 45 × 12,5 cm','Krátké výpravy s lehčí výbavou; nikoli pro osoby.','https://delphin.sk/wozek-delphin-moove')
+        );
         $links='';
-        foreach (self::cohorts() as $id=>$other) {
-            if ($id===$set['id']) continue;
-            $links.='<li><a href="https://na-ryby.eu/produkt/'.$other['slug'].'/">'
-                .htmlspecialchars($other['name'],ENT_QUOTES,'UTF-8').'</a></li>';
+        foreach(self::cohorts() as $id=>$other){
+            $f=$facts[$id];$current=$id===$set['id'];
+            $links.='<li data-nry-barrow-model="'.$id.'"'.($current?' class="nry-barrow-buyer__current"':'').'>'
+                .'<h4>'.htmlspecialchars($other['name'],ENT_QUOTES,'UTF-8').'</h4>'
+                .($current?'<p class="nry-barrow-buyer__here">Právě prohlížíte</p>':'')
+                .'<dl><dt>Kola</dt><dd>'.$f[0].'</dd><dt>Hmotnost</dt><dd>'.$f[1].'</dd>'
+                .'<dt>Nosnost</dt><dd>'.$f[2].'</dd><dt>Ložná plocha / rozměr</dt><dd>'.$f[3].'</dd>'
+                .'<dt>Po složení</dt><dd>'.$f[4].'</dd></dl><p>'.$f[5].'</p>';
+            if(!$current)$links.='<a class="nry-barrow-buyer__compare" href="https://na-ryby.eu/produkt/'.$other['slug'].'/">Porovnat '.htmlspecialchars($other['name'],ENT_QUOTES,'UTF-8').'</a>';
+            $links.='</li>';
         }
         return '<aside class="nry-barrow-buyer" '.self::MARKER.' aria-label="Pomůcka k výběru rybářského vozíku">'
             .'<p class="nry-barrow-buyer__label">Výběr podle použití, ne podle hvězdiček</p>'
@@ -121,7 +134,14 @@ final class NRY_Barrow_Buyer_Trust_V1 {
             .'<ul class="nry-barrow-buyer__checks"><li>Změřte šířku nejužšího průchodu a místo v kufru.</li>'
             .'<li>Zvažte povrch cesty, průměr a počet kol, těžiště a jištění nákladu.</li>'
             .'<li>Nosnost, dostupnost a cenu ověřte v aktuální nabídce prodejce; redakce vozík netestovala.</li></ul>'
-            .'<p><strong>Porovnat další vozíky:</strong></p><ul class="nry-barrow-buyer__links">'.$links.'</ul>'
+            .'<h3>Porovnejte čtyři vozíky podle rozměrů a výbavy</h3>'
+            .'<p>Údaje z produktových detailů výrobců, kontrola 29. 11. 2026 (Trakker, Mivardi a Delphin). Nejde o výsledky redakčního testu ani aktuální cenové srovnání. Rozměr celého vozíku není totéž co ložná plocha.</p>'
+            .'<ul class="nry-barrow-buyer__links" data-nry-barrow-comparison="v1" aria-label="Srovnání čtyř vozíků">'.$links.'</ul>'
+            .'<details class="nry-barrow-buyer__planning"><summary>Jak zjistit potřebnou nosnost a rozměry</summary>'
+            .'<ol><li>Zvažte naložené zavazadlo, bivak, lehátko, krmení, vodu a ostatní výbavu. Sečtěte skutečné hmotnosti; litr vody přidá přibližně kilogram.</li>'
+            .'<li>Výsledek porovnejte s nosností konkrétního výrobku. Pokud údaj není doložený, zjistěte jej u výrobce. Nosnost nepřekračujte; na svahu může být nutné náklad rozdělit.</li>'
+            .'<li>Změřte otvor kufru, prostor pro složený vozík a nejužší průchod v terénu. Při měření počítejte i s koly, řídítky a přesahujícím nákladem.</li></ol>'
+            .'<p>Modelový příklad: výbava 32 kg překračuje deklarovanou nosnost vozíku 25 kg. Potřebujete jiný vozík nebo více samostatných jízd. Pouhé rozdělení hmotnosti nezaručuje bezpečnost trasy.</p></details>'
             .'</aside>';
     }
 
@@ -166,7 +186,7 @@ final class NRY_Barrow_Buyer_Trust_V1 {
 
     public static function enqueue() {
         if (self::selected() && function_exists('wp_enqueue_style') && function_exists('plugins_url')) {
-            wp_enqueue_style('nry-barrow-buyer-v1',plugins_url('assets/nry-barrow-buyer-v1.css',__FILE__),array(),'1.0.0');
+            wp_enqueue_style('nry-barrow-buyer-v1',plugins_url('assets/nry-barrow-buyer-v1.css',__FILE__),array(),'1.1.0');
         }
     }
 
