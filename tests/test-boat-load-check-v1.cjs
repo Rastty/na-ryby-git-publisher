@@ -19,4 +19,12 @@ for (const danger of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'localStorage', 
 }
 assert.ok(script.includes("event.preventDefault()"), 'Do not navigate on submit');
 assert.ok(script.includes('textContent'), 'Result is rendered as text, not HTML');
-console.log('PASS boat payload arithmetic, boundary guards, no network/analytics/storage');
+const vm=require('node:vm');
+const fields=Object.fromEntries(Object.entries({capacity:140,people:85,motor:0,battery:8,gear:12,other:5}).map(([k,v])=>[k,{value:String(v)}]));
+const handlers={},output={textContent:'Initial'},form={hidden:true,checkValidity:()=>true,elements:{namedItem:n=>fields[n]},addEventListener:(n,fn)=>handlers[n]=fn};
+vm.runInNewContext(script,{document:{querySelector:s=>s.includes('form')?form:output}});
+assert.equal(form.hidden,false);
+handlers.submit({preventDefault(){}});assert.match(output.textContent,/110 kg/);assert.match(output.textContent,/30 kg/);
+fields.capacity.value='100';handlers.submit({preventDefault(){}});assert.match(output.textContent,/10 kg/);assert.match(output.textContent,/nevyplouvejte/);
+handlers.input();assert.match(output.textContent,/změnily/);handlers.reset();assert.equal(output.textContent,'Initial');
+console.log('PASS boat/kayak shared payload arithmetic, progressive enhancement, stale/reset, no network/analytics/storage');

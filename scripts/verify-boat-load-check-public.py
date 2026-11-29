@@ -85,7 +85,7 @@ def public(rest_hrefs, deployed):
         asset_url = parsed.scripts[0]
         target = urlparse(asset_url)
         if (target.scheme != 'https' or target.netloc != 'na-ryby.eu'
-                or target.path != SCRIPT_PATH or target.query != 'ver=1.0.0'):
+                or target.path != SCRIPT_PATH or target.query != 'ver=1.1.0'):
             raise RuntimeError('JS_URL_OR_VERSION_DRIFT')
         if hashlib.sha256(fetch(asset_url, 50000)).digest() != hashlib.sha256(ASSET.read_bytes()).digest():
             raise RuntimeError('JS_SERVING_DIFFERENT_BYTES')
@@ -97,8 +97,27 @@ def public(rest_hrefs, deployed):
             'synthetic_clicks': 0}
 
 
+def kayak(deployed):
+    url=SITE+'/rybarsky-kajak-pro-koho-dava-smysl-a-jak-vybrat/'
+    page=fetch(url,2000000).decode('utf-8')
+    parsed=Links();parsed.feed(page)
+    if parsed.canonical!=[url] or page.count('data-nry-kayak-buyer-trust="119602-v1"')!=1:
+        raise RuntimeError('KAYAK_SOURCE_PANEL_DRIFT')
+    if parsed.hrefs.count(SITE+'/echolot-na-kajak-a-belly-boat-jak-vybrat-kompaktni-sonar/')!=1:
+        raise RuntimeError('KAYAK_ORIGINAL_GUIDE_DRIFT')
+    if deployed:
+        expected=SITE+SCRIPT_PATH+'?ver=1.1.0'
+        if page.count('data-nry-kayak-load="v1"')!=1 or page.count('data-nry-boat-load-form="v1" hidden')!=1 or page.count('data-nry-boat-load-result="v1"')!=1 or parsed.scripts!=[expected]:
+            raise RuntimeError('KAYAK_SHARED_PAYLOAD_MISSING')
+        if fetch(expected,50000)!=ASSET.read_bytes():raise RuntimeError('KAYAK_ASSET_DRIFT')
+        for field in ('capacity','people','motor','battery','gear','other'):
+            if page.count('<input name="'+field+'"')!=1:raise RuntimeError('KAYAK_FIELD_DRIFT '+field)
+    return {'state':'KAYAK_SHARED_PAYLOAD_PUBLIC_VERIFIED' if deployed else 'KAYAK_SOURCE_PREFLIGHT_READY','post_id':119602,'tool_live':deployed,'wordpress_writes':0,'merchant_requests':0,'synthetic_clicks':0}
+
+
 if __name__ == '__main__':
     args = argparse.ArgumentParser()
     args.add_argument('--public', action='store_true', help='Require installed public PHP and exact JS bytes')
     parsed = args.parse_args()
     print(json.dumps(public(source(), parsed.public), sort_keys=True))
+    print(json.dumps(kayak(parsed.public),sort_keys=True))

@@ -42,7 +42,7 @@ verify(strpos($next,'form data-nry-boat-load-form="v1"')!==false,'read-only brow
 verify(strpos($next,'maximální počet osob')!==false,'separate persons safety condition is explicit');
 verify($c::render($next)===$next,'idempotent rendering');
 $c::enqueue();
-verify(($GLOBALS['boat_script']['src']??'')===plugins_url('assets/nry-boat-load-v1.js',__FILE__) && ($GLOBALS['boat_script']['version']??'')==='1.0.0','versioned first-party asset');
+verify(($GLOBALS['boat_script']['src']??'')===plugins_url('assets/nry-boat-load-v1.js',__FILE__) && ($GLOBALS['boat_script']['version']??'')==='1.1.0','versioned first-party asset');
 foreach(array('id'=>21,'singular'=>false,'admin'=>true,'preview'=>true,'site'=>'https://other.invalid/',
     'type'=>'page','status'=>'draft','slug'=>'changed','modified'=>'2026-11-17 00:00:00',
     'permalink'=>'https://na-ryby.eu/changed/') as $key=>$value){

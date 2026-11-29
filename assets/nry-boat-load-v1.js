@@ -18,6 +18,9 @@
   const form = document.querySelector('[data-nry-boat-load-form="v1"]');
   const output = document.querySelector('[data-nry-boat-load-result="v1"]');
   if (!form || !output) return;
+  const initial=output.textContent;
+  form.addEventListener('input',function(){output.textContent='Údaje se změnily. Spusťte výpočet znovu.';});
+  form.addEventListener('reset',function(){output.textContent=initial;});
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
@@ -49,4 +52,5 @@
         fmt(result.remaining) + ' kg. To samo o sobě nepotvrzuje bezpečnost plavby.';
     }
   });
+  form.hidden=false;
 })();
