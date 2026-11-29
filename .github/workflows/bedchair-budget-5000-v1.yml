@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'bedchair-budget-5000-v1.php'
+      - 'assets/nry-bedchair-budget-limits-v1.js'
+      - 'tests/test-bedchair-budget-limits-v1.cjs'
       - 'editorial/bedchair-budget-5000-comparison-20261128.html'
       - 'scripts/verify-bedchair-budget-5000-v1.py'
       - '.github/workflows/bedchair-budget-5000-v1.yml'
@@ -22,6 +24,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: node tests/test-bedchair-budget-limits-v1.cjs
       - run: python3 scripts/verify-bedchair-budget-5000-v1.py --source
   public:
     if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == 'Rastty/na-ryby-git-publisher'
