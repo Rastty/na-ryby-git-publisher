@@ -161,3 +161,17 @@ ok(str_replace(NRY_Spinning_Reel_Comparison_V1::related_heading($old_heading),$o
 ok(NRY_Spinning_Reel_Comparison_V1::transform($spin_new)===$spin_new,'spinning overlay idempotent');
 $drift=str_replace('www.jdoqocy.com/click-d','example.org/d',$spin);
 ok(NRY_Spinning_Reel_Comparison_V1::transform($drift)===$drift,'merchant drift fails closed');
+
+$rod='<h1 class="entry">Nejlepší přívlačové pruty do 3 000 Kč: jemnější univerzál vs silovější univerzál</h1>'
+    .'<h2>Praktické příklady dvou smysluplných směrů do 3 000 Kč</h2><p>Zuul Spinning L</p><p>ZFISH Skynet</p>'
+    .'<a href="https://www.tkqlhce.com/click-test">A</a><a href="https://go.dognet.com/test">B</a>'
+    .'<h2>Na co ještě navázat, aby sestava fungovala</h2>'.str_repeat('<p>Původní obsah průvodce.</p>',200);
+$rod_new=NRY_Spinning_Rods_Pairing_V1::transform($rod);
+ok($rod_new!==$rod,'rod panel inserted');
+ok(substr_count($rod_new,NRY_Spinning_Rods_Pairing_V1::MARKER)===1 && substr_count($rod_new,'data-nry-spinning-rod-card=')===2,'two rod cards and one panel');
+ok(strpos($rod_new,'<h1')===false && strpos($rod_new,'<h2 class="entry">')!==false,'exact duplicate inner H1 demoted, attribute retained');
+$restored=str_replace(NRY_Spinning_Rods_Pairing_V1::panel()."\n",'',$rod_new);
+ok(str_replace('<h2 class="entry">'.NRY_Spinning_Rods_Pairing_V1::INNER_TITLE.'</h2>','<h1 class="entry">'.NRY_Spinning_Rods_Pairing_V1::INNER_TITLE.'</h1>',$restored)===$rod,'all original merchant links and other content preserved byte for byte');
+ok(NRY_Spinning_Rods_Pairing_V1::transform($rod_new)===$rod_new,'rod overlay idempotent');
+$drift=str_replace('go.dognet.com','example.org',$rod);
+ok(NRY_Spinning_Rods_Pairing_V1::transform($drift)===$drift,'merchant drift fails closed');
