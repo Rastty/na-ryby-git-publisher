@@ -51,6 +51,9 @@ foreach ($cohorts as $id=>$set) {
     $fixed=$class::render($src);
     check($fixed!==$src,'source-pinned correction active '.$id);
     check(substr_count($fixed,$class::MARKER)===1,'one useful buyer comparison '.$id);
+    check(substr_count($fixed,'data-nry-carp-mat-decision="v1"')===1 && substr_count($fixed,'data-nry-carp-mat-decision-card="v1"')===3,'three added purchase cards '.$id);
+    $headings=array(43541=>'Jak velkou podložku pod kapra potřebuji?',42643=>'Plochá podložka, kolébka, nebo nafukovací model?',36611=>'Jak porovnat nabídky podložek v rybářských obchodech');
+    check(strpos($fixed,$headings[$id])!==false,'distinct purchase intent '.$id);
     check(strpos($fixed,'nry-mat-probe')===false,'no diagnostic comments '.$id);
     check(substr_count($fixed,'href="'.$class::FISH_CARE.'"')===1,'primary fish care source '.$id);
     check(substr_count($fixed,'href="'.$class::MAIN.'"')===($id===43541?0:1),
