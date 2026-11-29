@@ -101,7 +101,10 @@ final class NRY_Kayak_Buyer_Trust_119602_V1 {
     public static function enqueue() {
         if (self::eligible()) {
             wp_enqueue_style('nry-gear-archive-entry-v1',plugins_url('assets/nry-gear-archive-entry-v1.css',__FILE__),array(),'1.0.0');
-            if(function_exists('wp_enqueue_script')) wp_enqueue_script('nry-boat-load-v1',plugins_url('assets/nry-boat-load-v1.js',__FILE__),array(),'1.1.0',true);
+            if(function_exists('wp_enqueue_script')) {
+                wp_enqueue_script('nry-boat-load-v1',plugins_url('assets/nry-boat-load-v1.js',__FILE__),array(),'1.1.0',true);
+                wp_enqueue_script('nry-legacy-buyer-handoff-v1',plugins_url('assets/nry-legacy-buyer-handoff-v1.js',__FILE__),array(),'1.1.0',true);
+            }
         }
     }
     public static function boot() {

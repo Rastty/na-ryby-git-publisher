@@ -96,7 +96,7 @@ function nry_buyer_click_enqueue() {
     if (nry_legacy_buyer_handoff_scope($post_id,$url['path'] ?? '')) {
         wp_enqueue_script('nry-legacy-buyer-handoff-v1',
             plugins_url('assets/nry-legacy-buyer-handoff-v1.js',__FILE__),
-            array(),'1.0.0',true);
+            array(),'1.1.0',true);
         return;
     }
     if (!nry_buyer_click_approved_scope($post_id, $url['path'] ?? '')) return;
