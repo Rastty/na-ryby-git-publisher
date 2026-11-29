@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const js=fs.readFileSync(new URL('../assets/nry-line-spool-calculator-v1.js',import.meta.url),'utf8');
+const fields=Object.fromEntries(['capacity','rated_diameter','main_diameter','main_length','backing_diameter'].map(n=>[n,{value:''}]));
+const result={textContent:''}, handlers={}, example={addEventListener:(n,fn)=>handlers.example=fn};
+const form={hidden:true,elements:{namedItem:n=>fields[n]},querySelector:s=>s.includes('result')?result:example,addEventListener:(n,fn)=>handlers[n]=fn};
+const document={querySelectorAll:()=>[{querySelectorAll:()=>[form]}]};
+vm.runInNewContext(js,{document,location:{origin:'https://na-ryby.eu',pathname:'/vlascova-bible-kompletni-pruvodce-vyberem-vlasce-a-snury/'}});
+assert.equal(form.hidden,false);
+handlers.example();assert.match(result.textContent,/288 m/);assert.match(result.textContent,/96 m/);
+fields.main_length.value='300';handlers.submit({preventDefault(){}});assert.match(result.textContent,/překračuje/);
+fields.main_length.value='';fields.backing_diameter.value='';handlers.submit({preventDefault(){}});assert.match(result.textContent,/288 m/);assert.doesNotMatch(result.textContent,/Podmotávka:/);
+fields.main_diameter.value='0';handlers.submit({preventDefault(){}});assert.match(result.textContent,/Zadejte/);
+handlers.input();assert.match(result.textContent,/změnily/);handlers.reset();assert.match(result.textContent,/Zadejte údaje/);
+console.log('LINE_SPOOL_CAPACITY_AND_BACKING_CONTRACT_PASS');

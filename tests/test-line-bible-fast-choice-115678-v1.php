@@ -21,6 +21,7 @@ function get_post($id) { return (object)array('ID'=>$id,'post_type'=>$GLOBALS['m
     'post_status'=>$GLOBALS['mode']['status'],'post_name'=>$GLOBALS['mode']['slug'],
     'post_modified_gmt'=>$GLOBALS['mode']['modified']); }
 function wp_enqueue_style($name,$url,$deps,$version) { $GLOBALS['style']=compact('name','url','deps','version'); }
+function wp_enqueue_script($name,$url,$deps,$version,$footer) { $GLOBALS['script']=compact('name','url','deps','version','footer'); }
 function plugins_url($path,$file) { return 'https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/'.$path; }
 function check($ok,$label) { if (!$ok) throw new RuntimeException($label); echo "PASS $label\n"; }
 require __DIR__.'/../line-bible-fast-choice-115678-v1.php';
@@ -41,6 +42,7 @@ $src.=str_repeat('<p>Původní rozsáhlý poradenský text o návazcích a uzlec
 $fixed=$class::render($src);
 check($fixed!==$src,'selected page transformed');
 check(substr_count($fixed,$class::MARKER)===1,'one quick chooser');
+check(substr_count($fixed,'data-nry-line-spool="v1"')===1 && substr_count($fixed,'data-nry-line-spool-form hidden')===1 && substr_count($fixed,'<input name=')===5,'one progressively enhanced five-field calculator');
 check(substr_count($fixed,'OVĚŘIT VARIANTU A DOSTUPNOST')===3,'three cautious product CTAs');
 check(substr_count($fixed,'Cenu ověřte v obchodě')===3,'three unsupported static prices removed');
 check(substr_count($fixed,$affiliate)===4,'all four affiliate targets preserved');
@@ -60,7 +62,8 @@ check(strpos($fixed,'href="https://na-ryby.eu/another-internal-guide/"')!==false
 $GLOBALS['mode']['main']=false;
 $GLOBALS['mode']['loop']=false;
 $class::enqueue();
-check(($GLOBALS['style']['version']??null)==='1.0.0','enqueue before WordPress main loop');
+check(($GLOBALS['style']['version']??null)==='1.1.0','enqueue before WordPress main loop');
+check(($GLOBALS['script']['version']??null)==='1.0.0','scoped calculator script');
 $GLOBALS['mode']['main']=true;
 $GLOBALS['mode']['loop']=true;
 foreach (array('id'=>999,'page'=>false,'singular'=>false,'main'=>false,'loop'=>false,

@@ -4,31 +4,49 @@ on:
     paths:
       - 'line-bible-fast-choice-115678-v1.php'
       - 'assets/nry-line-fast-choice-v1.css'
+      - 'assets/nry-line-spool-calculator-v1.js'
+      - 'tests/test-line-spool-calculator-v1.mjs'
+      - 'tests/test-line-bible-fast-choice-115678-v1.php'
       - 'scripts/verify-line-bible-fast-choice-public.py'
       - '.github/workflows/line-bible-fast-choice-public-v1.yml'
-  push:
+  workflow_run:
+    workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
+    types: [completed]
     branches: [main]
-    paths:
-      - 'line-bible-fast-choice-115678-v1.php'
-      - 'assets/nry-line-fast-choice-v1.css'
-      - 'scripts/verify-line-bible-fast-choice-public.py'
-      - '.github/workflows/line-bible-fast-choice-public-v1.yml'
-  workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: nry-line-bible-public-${{ github.ref }}
-  cancel-in-progress: true
+  actions: read
 jobs:
   verify-live:
+    if: github.event_name == 'pull_request' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Read-only live WordPress and public canonical proof
+      - name: Local calculation and source contract
+        if: github.event_name == 'pull_request'
+        run: |
+          php tests/test-line-bible-fast-choice-115678-v1.php
+          node tests/test-line-spool-calculator-v1.mjs
+          python3 scripts/verify-line-bible-fast-choice-public.py --preflight
+      - name: Exact deployed main SHA and actual production deploy
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_RUN: ${{ github.event.workflow_run.id }}
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          python3 -m py_compile scripts/verify-line-bible-fast-choice-public.py
-          python3 scripts/verify-line-bible-fast-choice-public.py
+          test "$RELEASE_SHA" = "$GITHUB_SHA"
+          test "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RELEASE_RUN}/jobs?per_page=100" --jq '.jobs[] | select(.name=="deploy") | .conclusion')" = success
+      - name: Scope to relevant successful production deployment
+        id: scope
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/scope-legacy-source-proof.py 'line-bible-fast-choice-115678-v1.php' 'assets/nry-line-fast-choice-v1.css' 'assets/nry-line-spool-calculator-v1.js' 'scripts/verify-line-bible-fast-choice-public.py' '.github/workflows/line-bible-fast-choice-public-v1.yml'
+      - name: Independent public calculator and four original partner hrefs
+        if: github.event_name == 'workflow_run' && steps.scope.outputs.run == 'true'
+        run: python3 scripts/verify-line-bible-fast-choice-public.py

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """GET-only independent verification of the live fishing-line buyer utility."""
+import argparse
 import json
+from pathlib import Path
 from html.parser import HTMLParser
 from urllib.request import Request
 from readonly_urlopen_retry import guarded_urlopen
@@ -20,6 +22,10 @@ class Probe(HTMLParser):
         self.ids=set()
         self.hrefs=[]
         self.prices=0
+        self.scripts=[]
+        self.calculators=0
+        self.forms=0
+        self.fields=[]
 
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
@@ -27,6 +33,11 @@ class Probe(HTMLParser):
             self.canonicals.append(a.get('href'))
         if tag=='link' and a.get('rel')=='stylesheet':
             self.styles.append(a.get('href',''))
+        if tag=='script' and 'nry-line-spool-calculator-v1.js' in (a.get('src') or ''):
+            self.scripts.append(a['src'])
+        if a.get('data-nry-line-spool')=='v1': self.calculators+=1
+        if tag=='form' and 'data-nry-line-spool-form' in a and 'hidden' in a: self.forms+=1
+        if tag=='input' and a.get('name') in ('capacity','rated_diameter','main_diameter','main_length','backing_diameter'): self.fields.append(a['name'])
         if a.get('data-nry-line-fast-choice')=='v1':
             self.markers+=1
         if 'id' in a:
@@ -49,7 +60,7 @@ def fetch(url,limit):
     return body.decode('utf-8')
 
 
-def verify(html,original):
+def verify(html,original,strict=False):
     p=Probe()
     p.feed(html)
     if p.canonicals!=[URL]:
@@ -83,16 +94,26 @@ def verify(html,original):
             raise RuntimeError('NOT_DEPLOYED: MISSING_NEW_GUIDANCE '+right)
     if 'data-nry-line-fast-choice="v1"' in original:
         raise RuntimeError('BLOCKED: ARTICLE_STORED_WRITE_DETECTED')
-    return {'state':'PUBLIC_LINE_BIBLE_VERIFIED','url':URL,'affiliate_links_preserved':4,
+    if strict:
+        prefix='https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/'
+        js=prefix+'nry-line-spool-calculator-v1.js?ver=1.0.0'
+        css=prefix+'nry-line-fast-choice-v1.css?ver=1.1.0'
+        if p.calculators!=1 or p.forms!=1 or p.fields!=['capacity','rated_diameter','main_diameter','main_length','backing_diameter'] or p.scripts!=[js] or css not in p.styles or '288 m' not in html:
+            raise RuntimeError('NOT_DEPLOYED: SPOOL_CALCULATOR_MISSING')
+        for name,url in [('nry-line-spool-calculator-v1.js',js),('nry-line-fast-choice-v1.css',css)]:
+            if fetch(url,60000).encode('utf-8')!=(Path(__file__).resolve().parents[1]/'assets'/name).read_bytes():
+                raise RuntimeError('NOT_DEPLOYED: SPOOL_ASSET_BYTES_DRIFT')
+    return {'state':'PUBLIC_LINE_BIBLE_SPOOL_CALCULATOR_VERIFIED' if strict else 'PUBLIC_LINE_BIBLE_VERIFIED','spool_calculator':strict,'url':URL,'affiliate_links_preserved':4,
             'unsupported_prices_removed':3,'buyer_scenarios':4,
             'onpage_jumps':2,'new_internal_guides':1,'wordpress_stored_writes':0}
 
 
 def main():
-    public=fetch(URL+'?nry_line_public_probe=20261117',1_500_000)
+    parser=argparse.ArgumentParser();parser.add_argument('--preflight',action='store_true');args=parser.parse_args()
+    public=fetch(URL,1_500_000)
     rest=fetch('https://na-ryby.eu/wp-json/wp/v2/pages/'+str(PAGE_ID)+'?_fields=content',1_500_000)
     original=json.loads(rest)['content']['rendered']
-    print(json.dumps(verify(public,original),ensure_ascii=False,sort_keys=True))
+    print(json.dumps(verify(public,original,not args.preflight),ensure_ascii=False,sort_keys=True))
 
 
 if __name__=='__main__':

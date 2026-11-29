@@ -47,7 +47,8 @@ final class NRY_Line_Bible_Fast_Choice_115678_V1 {
         if (!self::eligible(false) || !function_exists('wp_enqueue_style')
             || !function_exists('plugins_url')) return;
         wp_enqueue_style('nry-line-fast-choice-v1',
-            plugins_url('assets/nry-line-fast-choice-v1.css', __FILE__), array(), '1.0.0');
+            plugins_url('assets/nry-line-fast-choice-v1.css', __FILE__), array(), '1.1.0');
+        if(function_exists('wp_enqueue_script')) wp_enqueue_script('nry-line-spool-calculator-v1',plugins_url('assets/nry-line-spool-calculator-v1.js',__FILE__),array(),'1.0.0',true);
     }
 
     private static function hrefs($html) {
@@ -93,6 +94,26 @@ final class NRY_Line_Bible_Fast_Choice_115678_V1 {
         );
     }
 
+    private static function spool_calculator() {
+        return '<div class="nry-line-spool" data-nry-line-spool="v1" aria-label="Kalkulačka kapacity cívky a podmotávky">'
+            .'<h3>Kolik metrů vlasce nebo šňůry potřebujete?</h3>'
+            .'<p>Ze štítku cívky nebo z návodu opište kapacitu konkrétního navijáku v metrech a odpovídající průměr v milimetrech. Získáte orientační délku nového návinu i množství podmotávky.</p>'
+            .'<form data-nry-line-spool-form hidden>'
+            .'<fieldset><legend>1. Kapacita vaší cívky</legend><div class="nry-line-spool__fields">'
+            .'<label>Kapacita (m)<input name="capacity" inputmode="decimal" type="text" required maxlength="8" placeholder="např. 200" autocomplete="off"></label>'
+            .'<label>Průměr z údaje výrobce (mm)<input name="rated_diameter" inputmode="decimal" type="text" required maxlength="8" placeholder="0,30" autocomplete="off"></label></div></fieldset>'
+            .'<fieldset><legend>2. Nový návin</legend><div class="nry-line-spool__fields">'
+            .'<label>Průměr nového vlasce/šňůry (mm)<input name="main_diameter" inputmode="decimal" type="text" required maxlength="8" placeholder="0,25" autocomplete="off"></label></div></fieldset>'
+            .'<fieldset><legend>3. Podmotávka (volitelně)</legend><div class="nry-line-spool__fields">'
+            .'<label>Délka hlavního návinu (m)<input name="main_length" inputmode="decimal" type="text" maxlength="8" placeholder="150" autocomplete="off"></label>'
+            .'<label>Průměr podmotávky (mm)<input name="backing_diameter" inputmode="decimal" type="text" maxlength="8" placeholder="0,30" autocomplete="off"></label></div><p>Pro výpočet podmotávky vyplňte obě volitelná pole.</p></fieldset>'
+            .'<div class="nry-line-spool__actions"><button type="submit">Spočítat návin</button><button type="button" data-nry-line-example>Vyplnit příklad</button><button type="reset">Vymazat</button></div>'
+            .'<div data-nry-line-result role="status" aria-live="polite" aria-atomic="true" class="nry-line-spool__result">Zadejte údaje a spusťte výpočet.</div></form>'
+            .'<p><strong>Příklad:</strong> cívka 200 m / 0,30 mm pojme teoreticky 288 m vlasce 0,25 mm. Pro 150 m tohoto vlasce zbývá přibližně 96 m podmotávky o průměru 0,30 mm.</p>'
+            .'<details><summary>Jak odhad funguje a kdy se může lišit</summary><p>Pro stejný zaplněný objem cívky je součin délky a druhé mocniny průměru přibližně konstantní. Při podmotávce odečteme objem hlavního návinu. Odhad předpokládá srovnatelný tvar a uložení vláken. Zejména pletená šňůra může mít jiný skutečný průměr a hustotu návinu; řiďte se manuálem, dodržte jeho okraj cívky a napětí při navíjení. Výsledek není doporučení nosnosti ani záruka, že se celý návin vejde.</p></details>'
+            .'</div>';
+    }
+
     private static function choice() {
         return '<section class="nry-line-fast-choice" '.self::MARKER
             .' aria-label="Rychlá volba vlasce a šňůry">'
@@ -105,6 +126,7 @@ final class NRY_Line_Bible_Fast_Choice_115678_V1 {
             .'<div><strong>Plavaná a krátká vzdálenost</strong><p>Monofil je často jednoduchá a odpouštějící volba. U jemné sestavy rozhoduje i nosnost návazce.</p></div>'
             .'</div>'
             .'<p class="nry-line-fast-choice__warning"><strong>Pozor na překážky:</strong> samotný nápis „pletenka“ nezaručuje odolnost proti kamenům a škeblím. Kontrolujte poslední metry, uzly a místní podmínky.</p>'
+            .self::spool_calculator()
             .'<nav aria-label="Další kroky výběru"><a href="#nry-line-materials">Porovnat materiály</a>'
             .' <a href="#nry-line-products">Zobrazit příklady produktů</a>'
             .' <a href="'.self::WINDING.'">Jak správně navinout šňůru</a></nav>'
