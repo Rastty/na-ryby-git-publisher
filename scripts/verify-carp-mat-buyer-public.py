@@ -46,6 +46,8 @@ class Probe(HTMLParser):
         self.notices = 0
         self.notice_open = False
         self.notice_links = []
+        self.decisions = 0
+        self.cards = 0
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -56,6 +58,10 @@ class Probe(HTMLParser):
         if tag == 'aside' and attrs.get('data-nry-carp-mat-buyer') == 'v1':
             self.notices += 1
             self.notice_open = True
+        if tag == 'section' and attrs.get('data-nry-carp-mat-decision') == 'v1':
+            self.decisions += 1
+        if tag == 'div' and attrs.get('data-nry-carp-mat-decision-card') == 'v1':
+            self.cards += 1
         if tag == 'a':
             href = attrs.get('href')
             if href == AFFILIATE:
@@ -76,6 +82,8 @@ def verify(slug, source):
         raise RuntimeError('BLOCKED_CANONICAL_DRIFT ' + slug)
     if p.notices != 1 or p.affiliates != 4:
         raise RuntimeError('NOT_DEPLOYED_OR_AFFILIATE_DRIFT ' + slug)
+    if p.decisions != 1 or p.cards != 3:
+        raise RuntimeError("BUYER_DECISION_MISSING " + slug)
     expected_links = [SOURCE] if url == MAIN else [SOURCE, MAIN]
     if p.notice_links != expected_links:
         raise RuntimeError('NOT_DEPLOYED_NOTICE_LINKS ' + slug)
@@ -91,7 +99,7 @@ def verify(slug, source):
         if concept not in source:
             raise RuntimeError('BUYER_SCENARIO_MISSING ' + concept)
     return dict(url=url, state='PUBLIC_MAT_GUIDE_VERIFIED',
-                affiliate_links_preserved=p.affiliates, buyer_scenarios=3,
+                affiliate_links_preserved=p.affiliates, buyer_scenarios=3, purchase_decision_cards=p.cards,
                 public_claim_corrections=len(PAGES[slug]['present']),
                 new_guide_links=0 if url == MAIN else 1,
                 wordpress_stored_writes=0)
@@ -99,7 +107,7 @@ def verify(slug, source):
 
 def fetch(slug):
     url = 'https://na-ryby.eu/' + slug + '/'
-    req = Request(url+'?nry_mat_probe=20261117',
+    req = Request(url+'?nry_mat_probe=20261129',
                   headers={'User-Agent': 'NaRybyPublicMatAudit/1.0',
                            'Cache-Control': 'no-cache'})
     with guarded_urlopen(req, timeout=25) as response:
