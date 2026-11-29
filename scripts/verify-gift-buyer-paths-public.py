@@ -140,7 +140,16 @@ def check(public, fresh_readback=False, predecessor=False):
             def diagnostic(doc, label):
                 print(json.dumps({'post':id,'readback':label,'panel_count':doc.panel_count,'observed_roles':[key if key in ROUTES else 'unknown' for key,_ in doc.panel_links], 'exact_routes':doc.panel_links==expected,'style_version':[urlsplit(x).query for x in doc.styles],'script_version':[urlsplit(x).query for x in doc.scripts]},ensure_ascii=False),flush=True)
             diagnostic(live,'canonical')
-            if fresh_readback:
+            # Sanitize the public mismatch: never emit query values or credentials.
+            details=[]
+            for key,href in live.panel_links:
+                u=urlsplit(href)
+                details.append({'role':key if key in ROUTES else 'untagged',
+                    'host':u.hostname,'path':u.path if u.hostname=='na-ryby.eu' else None,
+                    'query_present':bool(u.query),'fragment_present':bool(u.fragment),
+                    'exact_expected':key in ROUTES and href==ORIGIN+ROUTES[key]})
+            print(json.dumps({'post':id,'canonical_link_details':details},ensure_ascii=False),flush=True)
+            if fresh_readback and not predecessor:
                 nonce=os.environ.get('GITHUB_RUN_ID','')+'-'+os.environ.get('GITHUB_RUN_ATTEMPT','')
                 if not re.fullmatch(r'[0-9]+-[0-9]+',nonce):
                     raise RuntimeError('FRESH_READBACK_REQUIRES_CI_NONCE')
