@@ -1,0 +1,70 @@
+name: Na-Ryby Carp Reel Technical Comparison Public Proof
+on:
+  pull_request:
+    paths:
+      - 'reel-dashboard-nextsteps-v1.php'
+      - '.github/workflows/carp-reel-comparison-public.yml'
+  workflow_run:
+    workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  public:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == 'Rastty/na-ryby-git-publisher'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Require exact protected production deployment
+        id: deployed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_RUN: ${{ github.event.workflow_run.id }}
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$RELEASE_SHA" = "$(git rev-parse HEAD)"
+          result="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RELEASE_RUN}/jobs?per_page=100" --jq '.jobs[] | select(.name=="deploy") | .conclusion')"
+          if [ "$result" = success ]; then echo 'live=true' >> "$GITHUB_OUTPUT"; else echo 'live=false' >> "$GITHUB_OUTPUT"; fi
+      - name: Scope to comparison release
+        id: scope
+        if: steps.deployed.outputs.live == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/scope-legacy-source-proof.py 'reel-dashboard-nextsteps-v1.php' '.github/workflows/carp-reel-comparison-public.yml'
+      - name: Verify canonical and three technical cards without merchant requests
+        if: steps.deployed.outputs.live == 'true' && steps.scope.outputs.run == 'true'
+        run: |
+          python3 - <<'PY'
+          from urllib.request import Request
+          from html.parser import HTMLParser
+          from scripts.readonly_urlopen_retry import guarded_urlopen
+          URL='https://na-ryby.eu/nejlepsi-kaprove-navijaky/'
+          class Probe(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.canonical=[];self.panels=0;self.cards=[];self.links=[]
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t=='link' and 'canonical' in (a.get('rel') or '').split():self.canonical.append(a.get('href'))
+                  if t=='section' and a.get('data-nry-carp-reel-comparison')=='v1':self.panels+=1
+                  if t=='div' and 'data-nry-carp-reel-card' in a:self.cards.append(a['data-nry-carp-reel-card'])
+                  if t=='a':self.links.append(a.get('href',''))
+          with guarded_urlopen(Request(URL+'?nry_release_readback=20261129',headers={'User-Agent':'NaRybyEditorialProof/1.0','Cache-Control':'no-cache'}),timeout=25) as r:
+              assert r.status==200 and r.geturl().split('?')[0]==URL
+              raw=r.read(1500001)
+          assert len(raw)<=1500000
+          h=raw.decode('utf-8');p=Probe();p.feed(h)
+          assert p.canonical==[URL] and p.panels==1 and p.cards==['shimano','okuma','mivardi']
+          assert sum(1 for x in p.links if x.startswith('https://www.jdoqocy.com/'))>=4
+          for needle in ('535 g','743 g','637 g','705 m','1 010 m','5 500 Kč','208 g'):
+              assert needle in h,needle
+          for source in ('https://fish.shimano.com/en-GB/product/reels/bigpit_carp/a075f00003tn0gzqaq_t.html','https://www.okumafishing.com/en/product/8k-Spinning-Reel.html','https://www.mivardi.cz/titanus-dx'):
+              assert source in p.links
+          print('CARP_REEL_COMPARISON_PUBLIC_VERIFIED 3 cards, manufacturer sources, merchant links retained; economics UNKNOWN')
+          PY
