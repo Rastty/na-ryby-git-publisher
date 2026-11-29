@@ -26,13 +26,14 @@ def source():
         subprocess.run(['php','-r',code,str(path)],check=True)
     print('BEDCHAIR_BUDGET_SOURCE_READY',p['id'])
 class P(HTMLParser):
-    def __init__(self):super().__init__();self.mark=0;self.h1=0;self.canon=[];self.details=[];self.ids=[];self.paths=[];self.rows=[];self.forms=0;self.scripts=[]
+    def __init__(self):super().__init__();self.mark=0;self.h1=0;self.canon=[];self.details=[];self.ids=[];self.paths=[];self.rows=[];self.forms=0;self.shortlists=0;self.scripts=[]
     def handle_starttag(self,t,attrs):
         a=dict(attrs)
         if t=='section' and a.get('data-nry-bedchair-budget-guide')=='v1':self.mark+=1
         if t=='h1':self.h1+=1
         if t=='tr' and 'data-nry-bedchair-row' in a:self.rows.append((a['data-nry-bedchair-row'],a.get('data-load'),a.get('data-carry'),a.get('data-source')))
         if t=='form' and 'data-nry-bedchair-limits-form' in a:self.forms+=1
+        if t=='div' and 'data-nry-bedchair-shortlist' in a:self.shortlists+=1
         if t=='script' and 'nry-bedchair-budget-limits-v1.js' in (a.get('src') or ''):self.scripts.append(a['src'])
         if t=='link' and a.get('rel')=='canonical':self.canon.append(a.get('href'))
         if t=='a' and 'data-nry-bedchair-detail' in a:self.details.append((a['data-nry-bedchair-detail'],a.get('href')))
@@ -45,8 +46,8 @@ def public():
     assert p.details==[(k,'#nry-budget-'+k) for k in KEYS]
     assert p.ids==['nry-budget-'+k for k in KEYS]
     assert p.paths==[('fit',BASE+'rybarska-lehatka-kompletni-pruvodce-vyberem-pro-rybare/'),('load',BASE+'jake-rybarske-lehatko-pro-tezsi-rybare-jak-vybrat-spravne/'),('winter',BASE+'jake-rybarske-lehatko-na-zimu-prakticky-vyber/')]
-    assert p.forms==1 and p.rows==[('xl6','140','9.8','manufacturer'),('avenger','105','','manufacturer'),('xl8','160','10.98','manufacturer'),('gaube','150','9.5','retailer'),('hex8','160','11.5','manufacturer'),('flat8','160','9.54','manufacturer'),('eightlux','','10.5','retailer')]
-    asset=BASE+'wp-content/plugins/na-ryby-git-publisher/assets/nry-bedchair-budget-limits-v1.js?ver=1.0.0'
+    assert p.forms==1 and p.shortlists==1 and p.rows==[('xl6','140','9.8','manufacturer'),('avenger','105','','manufacturer'),('xl8','160','10.98','manufacturer'),('gaube','150','9.5','retailer'),('hex8','160','11.5','manufacturer'),('flat8','160','9.54','manufacturer'),('eightlux','','10.5','retailer')]
+    asset=BASE+'wp-content/plugins/na-ryby-git-publisher/assets/nry-bedchair-budget-limits-v1.js?ver=1.1.0'
     assert p.scripts==[asset],p.scripts
     assert get(asset)==Path('assets/nry-bedchair-budget-limits-v1.js').read_text(encoding='utf-8')
     assert '10,98' in h and '9,54' in h and 'Technické podklady dohledané' in h
