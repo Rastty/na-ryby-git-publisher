@@ -240,7 +240,7 @@ HTML;
     public static function render($html) { return self::eligible(true)?self::transform($html):$html; }
     public static function enqueue() {
         if (self::eligible()&&function_exists('wp_enqueue_script')&&function_exists('plugins_url'))
-            wp_enqueue_script('nry-carp-reel-limits-v1',plugins_url('assets/nry-carp-reel-limits-v1.js',__FILE__),array(),'1.1.0',true);
+            wp_enqueue_script('nry-carp-reel-limits-v1',plugins_url('assets/nry-carp-reel-limits-v1.js',__FILE__),array(),'1.2.0',true);
     }
     public static function boot() {
         if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))
@@ -329,7 +329,7 @@ HTML;
     public static function render($html) { return self::eligible(true)?self::transform($html):$html; }
     public static function enqueue() {
         if (self::eligible()&&function_exists('wp_enqueue_script')&&function_exists('plugins_url'))
-            wp_enqueue_script('nry-carp-reel-limits-v1',plugins_url('assets/nry-carp-reel-limits-v1.js',__FILE__),array(),'1.1.0',true);
+            wp_enqueue_script('nry-carp-reel-limits-v1',plugins_url('assets/nry-carp-reel-limits-v1.js',__FILE__),array(),'1.2.0',true);
     }
     public static function boot() {
         if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))
@@ -360,10 +360,28 @@ final class NRY_Spinning_Reel_Comparison_V1 {
 <section data-nry-spinning-reel-comparison="v1" aria-labelledby="nry-spinning-reel-heading" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
 <h2 id="nry-spinning-reel-heading" style="margin-top:0">Konkrétní přívlačové navijáky 1000, 2500 a 4000</h2>
 <p>Pro jemné nástrahy, běžnou přívlač a větší nástrahy vybíráme tři rozdílné kandidáty podle údajů výrobců. Nejde o praktický test ani cenový žebříček. Rozhodující je také konkrétní prut, odpor nástrahy a vyvážení celé sestavy.</p>
+<div data-nry-reel-limit-tool hidden style="display:none;padding:14px;margin:16px 0;background:#fff;border:1px solid #c5d6d1;border-radius:10px">
+<h3 style="margin-top:0">Najděte přívlačový naviják podle vlastních limitů</h3>
+<p>Porovnejte maximální hmotnost a minimální katalogový návin na otočku při plné cívce. Zvolte modelový scénář nebo vlastní hodnoty. Nevyplněné pole se neposuzuje. Výsledek neověřuje vhodnost nástrahy, prutu ani skutečnou rychlost vedení.</p>
+<form data-nry-reel-limit-form>
+<p style="margin-bottom:6px"><strong>Rychlé modelové scénáře</strong></p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+<button type="button" data-nry-reel-preset="64:200" style="min-height:44px;padding:8px 12px;background:#fff;color:#203a32;border:1px solid #8da49b;border-radius:7px;cursor:pointer">Lehký: 64 cm / 200 g</button>
+<button type="button" data-nry-reel-preset="73:250" style="min-height:44px;padding:8px 12px;background:#fff;color:#203a32;border:1px solid #8da49b;border-radius:7px;cursor:pointer">Střední: 73 cm / 250 g</button>
+<button type="button" data-nry-reel-preset="75:300" style="min-height:44px;padding:8px 12px;background:#fff;color:#203a32;border:1px solid #8da49b;border-radius:7px;cursor:pointer">Větší návin: 75 cm / 300 g</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">
+<label for="nry-spin-min-retrieve" style="display:block;font-weight:600">Minimální návin (cm/otočku)<input id="nry-spin-min-retrieve" data-nry-reel-retrieve type="number" min="1" max="200" step="1" inputmode="numeric" placeholder="např. 73" style="display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:8px;margin-top:4px"></label>
+<label for="nry-spin-max-weight" style="display:block;font-weight:600">Maximální hmotnost (g)<input id="nry-spin-max-weight" data-nry-reel-weight type="number" min="1" max="2000" step="1" inputmode="numeric" placeholder="např. 250" style="display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:8px;margin-top:4px"></label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><button type="submit" style="min-height:44px;padding:10px 18px;background:#176a57;color:#fff;border:1px solid #176a57;border-radius:7px;font-size:16px;font-weight:700;cursor:pointer">Porovnat navijáky</button><button type="reset" style="min-height:44px;padding:10px 18px;background:#fff;color:#203a32;border:1px solid #8da49b;border-radius:7px;font-size:16px;cursor:pointer">Vymazat limity</button></div>
+<p role="status" aria-live="polite" data-nry-reel-limit-summary style="margin-bottom:0">Zadejte alespoň jeden limit. Všechny tři modely zůstanou viditelné.</p>
+</form>
+</div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
-<div data-nry-spinning-card="legalis" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><p style="font-weight:700;color:#176a57">Jemná přívlač</p><h3>Daiwa 23 Legalis LT 1000D</h3><p><strong>175 g · 64 cm/otočku</strong></p><p>Převod 5,2:1, monofil 150 m / 0,20 mm. Kandidát pro lehké pruty a drobné nástrahy; zkontrolujte kapacitu pro vaši šňůru a potřebnou jemnost brzdy.</p><p>Kód 10435-100.</p></div>
-<div data-nry-spinning-card="sahara" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><p style="font-weight:700;color:#176a57">Univerzální přívlač</p><h3>Shimano Sahara 2500 FJ</h3><p><strong>240 g · 73 cm/otočku</strong></p><p>Převod 5,0:1, monofil 160 m / 0,25 mm. Kandidát pro běžné vláčení s přiměřeným prutem. Nezaměňujte s generací FK nebo rychlejší variantou HG.</p><p>Kód SH2500FJ.</p></div>
-<div data-nry-spinning-card="nasci" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><p style="font-weight:700;color:#176a57">Větší nástrahy</p><h3>Shimano Nasci FD 4000</h3><p><strong>280 g · 75 cm/otočku</strong></p><p>Převod 4,7:1, monofil 180 m / 0,30 mm. Kandidát pro robustnější sestavu; nejde o univerzální řešení pro extrémně těžkou přívlač nebo sumce.</p><p>Kód NAS4000FD.</p></div>
+<div data-nry-spinning-card="legalis" data-retrieve="64" data-weight="175" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><p style="font-weight:700;color:#176a57">Jemná přívlač</p><h3>Daiwa 23 Legalis LT 1000D</h3><p><strong>175 g · 64 cm/otočku</strong></p><p>Převod 5,2:1, monofil 150 m / 0,20 mm. Kandidát pro lehké pruty a drobné nástrahy; zkontrolujte kapacitu pro vaši šňůru a potřebnou jemnost brzdy.</p><p>Kód 10435-100.</p><p data-nry-reel-limit-result hidden style="display:none;margin:12px 0 0;padding:10px;border:1px solid #c5d6d1;border-radius:7px;font-weight:600"></p></div>
+<div data-nry-spinning-card="sahara" data-retrieve="73" data-weight="240" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><p style="font-weight:700;color:#176a57">Univerzální přívlač</p><h3>Shimano Sahara 2500 FJ</h3><p><strong>240 g · 73 cm/otočku</strong></p><p>Převod 5,0:1, monofil 160 m / 0,25 mm. Kandidát pro běžné vláčení s přiměřeným prutem. Nezaměňujte s generací FK nebo rychlejší variantou HG.</p><p>Kód SH2500FJ.</p><p data-nry-reel-limit-result hidden style="display:none;margin:12px 0 0;padding:10px;border:1px solid #c5d6d1;border-radius:7px;font-weight:600"></p></div>
+<div data-nry-spinning-card="nasci" data-retrieve="75" data-weight="280" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><p style="font-weight:700;color:#176a57">Větší nástrahy</p><h3>Shimano Nasci FD 4000</h3><p><strong>280 g · 75 cm/otočku</strong></p><p>Převod 4,7:1, monofil 180 m / 0,30 mm. Kandidát pro robustnější sestavu; nejde o univerzální řešení pro extrémně těžkou přívlač nebo sumce.</p><p>Kód NAS4000FD.</p><p data-nry-reel-limit-result hidden style="display:none;margin:12px 0 0;padding:10px;border:1px solid #c5d6d1;border-radius:7px;font-weight:600"></p></div>
 </div>
 <h3>Co se skutečně mění mezi velikostmi?</h3>
 <div role="region" aria-label="Technické parametry přívlačových navijáků" tabindex="0" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:500px"><caption style="text-align:left">Katalogová data přesných variant</caption><thead><tr><th scope="col">Parametr</th><th scope="col">Legalis 1000D</th><th scope="col">Sahara 2500 FJ</th><th scope="col">Nasci FD 4000</th></tr></thead><tbody><tr><th scope="row">Hmotnost</th><td>175 g</td><td>240 g</td><td>280 g</td></tr><tr><th scope="row">Návin na otočku</th><td>64 cm</td><td>73 cm</td><td>75 cm</td></tr><tr><th scope="row">Převod</th><td>5,2:1</td><td>5,0:1</td><td>4,7:1</td></tr><tr><th scope="row">Kapacita monofilu</th><td>150 m / 0,20 mm</td><td>160 m / 0,25 mm</td><td>180 m / 0,30 mm</td></tr><tr><th scope="row">Maximální katalogová brzda</th><td>5 kg</td><td>9 kg</td><td>11 kg</td></tr></tbody></table></div>
@@ -392,21 +410,28 @@ HTML;
         $html=substr_replace($html,self::related_heading($related[0]),$related[1],strlen($related[0]));
         return substr_replace($html,self::panel()."\n",$first[1],0);
     }
-    public static function render($html) {
-        if (!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()
+    private static function eligible($loop=false) {
+        if (!is_singular('post')||is_admin()||is_preview()||($loop&&(!is_main_query()||!in_the_loop()))
             ||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'
-            ||rtrim(home_url('/'),'/')!=='https://na-ryby.eu') return $html;
+            ||rtrim(home_url('/'),'/')!=='https://na-ryby.eu') return false;
         $id=(int)get_queried_object_id();$p=get_post($id);
         if (!$p||$id<=0||!is_single($id)||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'
             ||$p->post_name!==self::SLUG||get_permalink($id)!==self::URL
             ||substr($p->post_date,0,10)!=='2026-03-12'
             ||!in_array(self::plain($p->post_title),array('Nejlepší přívlačové navijáky – jak vybrat','Nejlepší přívlačové navijáky - jak vybrat'),true)
-            ||strpos(self::plain($p->post_content),self::ANCHOR)===false) return $html;
-        return self::transform($html);
+            ||strpos(self::plain($p->post_content),self::ANCHOR)===false) return false;
+        return true;
+    }
+    public static function render($html) { return self::eligible(true)?self::transform($html):$html; }
+    public static function enqueue() {
+        if (self::eligible()&&function_exists('wp_enqueue_script')&&function_exists('plugins_url'))
+            wp_enqueue_script('nry-carp-reel-limits-v1',plugins_url('assets/nry-carp-reel-limits-v1.js',__FILE__),array(),'1.2.0',true);
     }
     public static function boot() {
         if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))
             add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);
+        if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_action'))
+            add_action('wp_enqueue_scripts',array(__CLASS__,'enqueue'),27);
     }
 }
 NRY_Spinning_Reel_Comparison_V1::boot();
