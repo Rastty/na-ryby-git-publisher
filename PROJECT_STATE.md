@@ -2,7 +2,12 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
-## TURBO 29. 11. 2026 — praktický výběr zavážecí loďky (branch / release pending)
+## TURBO 29. 11. 2026 — dvě starší recenze echolotů (branch / release pending)
+
+- Existující HDS LIVE 7 a HOOK-4: dva odlišné rozhodovací scénáře na každé stránce, responzivní karty, modelová celková cena kompletu a checklist nákupu použitého zařízení. Původní zdrojový HTML, merchant hrefs, stávající měřený odkaz na nákupní průvodce a přesné guardy zachovány. Žádné nové odkazy, ceny produktů, telemetry ani WP writes. Scoped public proof po chráněném deploy, browser/ekonomika UNKNOWN.
+- #432 LIVE: [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46276586251) verify/ftps_inspect/deploy SUCCESS; [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46277292217) public SUCCESS.
+
+## TURBO 29. 11. 2026 — praktický výběr zavážecí loďky (LIVE)
 
 - Rozšíření existujícího #61251: čtyři responzivní scénáře základ/GPS/sonar/kapacita, počet jízd pro modelové množství krmení, dvě ilustrační celkové ceny, nákupní checklist, pravidla konkrétního revíru a konkrétní FAQ; žádné nové ceny produktů, skladové ani bezpečnostní sliby. Dva původní vstupy do průvodce/poradce a čtyři staré affiliate hrefs zůstávají beze změny. Nezasahuje do schválených bajtů V3/V4/V5/V6 selectoru, žádné stored WP writes. Scope pouze relevantní deploy, browser/ekonomika UNKNOWN.
 - #431 LIVE: [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46269411808), [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46270348289), 13 původních affiliate hrefs a exact JS.
