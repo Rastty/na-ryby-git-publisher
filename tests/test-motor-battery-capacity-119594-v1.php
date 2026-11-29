@@ -40,10 +40,12 @@ verify(strpos($updated,$c::MARKER)>strpos($updated,$c::ANCHOR),'estimator follow
 verify(substr_count($updated,$c::CJ)===13,'all 13 existing CJ tracking links untouched');
 verify(substr_count($updated,'<a ')===13,'no new external or internal click targets');
 verify(strpos($updated,'form data-nry-motor-battery-form="v1"')!==false,'accessible form present');
+verify(strpos($updated,'name="current2"')!==false && strpos($updated,'name="hours2"')!==false && strpos($updated,'name="candidate"')!==false && strpos($updated,'data-nry-motor-battery-plan')!==false,'two-mode planner and optional capacity');
 verify($c::render($updated)===$updated,'idempotent double rendering');
 $c::enqueue();
 verify(($GLOBALS['nry_motor_script']['src']??'')===plugins_url('assets/nry-motor-battery-v1.js',__FILE__),
     'only exact first-party script enqueued');
+verify(($GLOBALS['nry_motor_script']['version']??'')==='1.1.0','exact new script version');
 foreach(array('id'=>42,'singular'=>false,'admin'=>true,'preview'=>true,
     'site'=>'https://other.invalid/', 'type'=>'page','status'=>'draft','slug'=>'different',
     'modified'=>'2026-11-17 00:00:00','permalink'=>'https://na-ryby.eu/different/') as $key=>$value){

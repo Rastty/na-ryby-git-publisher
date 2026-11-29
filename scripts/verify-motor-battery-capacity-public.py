@@ -86,12 +86,14 @@ def public(original, expect_deployed):
         asset_url = links.scripts[0]
         parsed = urlparse(asset_url)
         if (parsed.scheme != 'https' or parsed.netloc != 'na-ryby.eu'
-                or parsed.path != SCRIPT_PATH or parsed.query != 'ver=1.0.0'):
+                or parsed.path != SCRIPT_PATH or parsed.query != 'ver=1.1.0'):
             raise RuntimeError('SCRIPT_URL_OR_VERSION_DRIFT')
         served = fetch(asset_url, 50000)
         local = ASSET.read_bytes()
         if hashlib.sha256(served).digest() != hashlib.sha256(local).digest():
             raise RuntimeError('PUBLIC_SCRIPT_BYTES_NOT_CURRENT')
+        if any(html.count(marker)!=1 for marker in ('name="current2"','name="hours2"','name="candidate"','data-nry-motor-battery-plan')):
+            raise RuntimeError('TRIP_PLANNER_CONTROLS_DRIFT')
         if html.find(MARKER) <= html.find(ANCHOR):
             raise RuntimeError('CALCULATOR_NOT_IN_BATTERY_BUYER_SECTION')
     elif html.count(MARKER) > 1 or len(links.scripts) > 1:
