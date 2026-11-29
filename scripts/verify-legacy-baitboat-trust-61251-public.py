@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """GET-only proof that legacy 2023 RC baitboat misinformation is repaired."""
 import json
+import sys
+import subprocess
+from tempfile import TemporaryDirectory
+from pathlib import Path
 from html.parser import HTMLParser
 from urllib.request import Request
 from readonly_urlopen_retry import guarded_urlopen
@@ -19,6 +23,8 @@ class Probe(HTMLParser):
         self.notice_links = []
         self.in_notice = False
         self.affiliate_ctas = 0
+        self.practical = 0
+        self.scenarios = []
 
     def handle_starttag(self, tag, attrs):
         data = dict(attrs)
@@ -29,6 +35,10 @@ class Probe(HTMLParser):
         if tag == 'aside' and data.get('data-nry-legacy-baitboat-trust') == 'v1':
             self.in_notice = True
             self.notice_count += 1
+        if tag == 'section' and data.get('data-nry-baitboat-practical') == 'v1':
+            self.practical += 1
+        if tag == 'div' and 'data-nry-baitboat-use' in data:
+            self.scenarios.append(data['data-nry-baitboat-use'])
         if tag == 'a':
             if self.in_notice:
                 self.notice_links.append(data.get('href'))
@@ -49,6 +59,8 @@ def verify(source):
         raise RuntimeError('NOT_DEPLOYED: BUYER_CHOICE_NOTICE_MISSING')
     if not any('nry-legacy-baitboat-trust-v1.css' in s for s in p.stylesheets):
         raise RuntimeError('NOT_DEPLOYED: SCOPED_CSS_NOT_LOADED')
+    if p.practical != 1 or p.scenarios != ['basic','gps','sonar','load'] or '9 700' not in source or '23 200' not in source:
+        raise RuntimeError('NOT_DEPLOYED: PRACTICAL_BUYER_GUIDE_MISSING')
     if p.affiliate_ctas != 4:
         raise RuntimeError('BLOCKED: HISTORICAL_AFFILIATE_LINKS_CHANGED')
     for bad in ('kolik lidí a věcí budete převážet',
@@ -68,7 +80,7 @@ def verify(source):
     return {'state':'PUBLIC_LEGACY_BAITBOAT_TRUST_VERIFIED', 'url':URL,
             'corrected_source_anchors':23, 'historical_star_ratings_removed':3,
             'new_internal_choice_links':2, 'affiliate_ctas_preserved':p.affiliate_ctas,
-            'wordpress_stored_writes':0}
+            'practical_scenarios':4, 'wordpress_stored_writes':0}
 
 
 def fetch():
@@ -84,5 +96,24 @@ def fetch():
     return body.decode('utf-8')
 
 
+def preflight():
+    rest='https://na-ryby.eu/wp-json/wp/v2/posts/61251?_fields=id,slug,status,modified_gmt,link,content'
+    with guarded_urlopen(Request(rest,headers={'User-Agent':'NaRybyLegacyBaitboatReadOnly/1.0','Cache-Control':'no-cache'}),timeout=25) as res:
+        assert res.status==200 and res.geturl()==rest
+        raw=res.read(1000001)
+    assert len(raw)<=1000000
+    p=json.loads(raw)
+    assert p['id']==61251 and p['slug']=='jak-vybrat-zavazeci-lodku-pro-rybare' and p['status']=='publish' and p['link']==URL and p['modified_gmt']=='2023-09-23T08:44:03'
+    with TemporaryDirectory() as tmp:
+        f=Path(tmp)/'source.html';f.write_text(p['content']['rendered'],encoding='utf-8')
+        php='define("ABSPATH",__DIR__);require "legacy-baitboat-trust-61251-v1.php";echo NRY_Legacy_Baitboat_Trust_61251_V1::transform(file_get_contents($argv[1]));'
+        candidate=subprocess.check_output(['php','-r',php,str(f)]).decode()
+        q=Probe();q.feed(candidate)
+        assert q.notice_count==1 and q.notice_links==[GUIDE,PICKER] and q.affiliate_ctas==4
+        assert q.practical==1 and q.scenarios==['basic','gps','sonar','load']
+    print('BAITBOAT_PRACTICAL_SOURCE_READY 61251')
+
 if __name__ == '__main__':
-    print(json.dumps(verify(fetch()), ensure_ascii=False, sort_keys=True))
+    if sys.argv[1:]==['--source']:preflight()
+    elif not sys.argv[1:]:print(json.dumps(verify(fetch()), ensure_ascii=False, sort_keys=True))
+    else:raise SystemExit('unknown argument')
