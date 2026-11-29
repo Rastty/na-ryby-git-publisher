@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — přívlačové pruty do 3 000 Kč: skutečné parametry a sestava (branch / release pending)
+
+- Existující komerční článek /nejlepsi-privlacove-pruty-do-3-000-kc/ rozšířen o dvě responzivní karty již nabízených variant SEMA Zuul L 240 (145 g, 126 cm transport) a ZFISH Skynet 228 (124 g, 119 cm), katalogové zdroje, čtyři příklady celkové hmotnosti nástrahy, modelovou kontrolu 125cm pouzdra a součty hmotnosti sestav se Sahara 2500 FJ bez tvrzení o kompatibilitě. Dvě viditelné interní CTA do přívlačového srovnání a poradce sestavy; oba původní merchant hrefs beze změny. Jediný přesně identifikovaný duplicitní obsahový H1 demotován na H2, atributy zachovány. Žádné nové merchant URL, ceny, tracking, JS ani WP writes. Reuse existujícího reel modulu a scoped proof, browser/ekonomika UNKNOWN. Merge až po #441 public proof a CI.
+- #440 LIVE: [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46294411190) SUCCESS, [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46295150721) SUCCESS pro všechny tři průvodce. #441 MERGED bc989702f9718881123bcedbc1c77e311018ece7 po 4 CI SUCCESS; produkční proof dosud nepotvrzen.
+
 ## TURBO 29. 11. 2026 — osobní výběr přívlačových navijáků (branch / release pending)
 
 - Tři zdrojované základní modely (Legalis, Sahara, Nasci) doplněny o 3 rychlé modelové scénáře a vlastní volitelné limity návinu v cm/otočku a hmotnosti v g. Karty zůstávají viditelné, přesné důvody shody i neshody, reset a stale/invalid, čitelné mobilní ovládání, bez JS původní statické srovnání. Kapacity různých průměrů se neporovnávají, XG není čtvrtý skrytý kandidát. Reuse existujícího JS 1.2.0 pro všechny tři průvodce; žádné nové odkazy, ceny, tracking, externí volání nebo WP writes. Exact proof všech tří a sdíleného JS, browser/ekonomika UNKNOWN. Merge až po #440 public proof a CI.
