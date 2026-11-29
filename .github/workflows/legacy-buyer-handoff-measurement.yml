@@ -2,6 +2,8 @@ name: Na-Ryby Four Legacy Buyer Handoff Measurement
 on:
   pull_request:
     paths:
+      - 'buyer-click-telemetry-v1.php'
+      - 'kayak-buyer-trust-119602-v1.php'
       - 'assets/nry-legacy-buyer-handoff-v1.js'
       - 'tests/test-legacy-buyer-handoff-v1.php'
       - 'tests/test-legacy-buyer-handoff-v1.mjs'
@@ -57,8 +59,14 @@ jobs:
             exit 0
           fi
           echo 'live=true' >> "$GITHUB_OUTPUT"
-      - name: Verify four exact panel CTAs and local JS byte identity (GET only)
+      - name: Scope to relevant production change
+        id: scope
         if: steps.deployed.outputs.live == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/scope-legacy-source-proof.py 'buyer-click-telemetry-v1.php' 'kayak-buyer-trust-119602-v1.php' 'assets/nry-legacy-buyer-handoff-v1.js' '.github/workflows/legacy-buyer-handoff-measurement.yml'
+      - name: Verify five panels and exact local JS (GET only)
+        if: steps.deployed.outputs.live == 'true' && steps.scope.outputs.run == 'true'
         run: |
           python3 - <<'PY'
           from html.parser import HTMLParser
@@ -67,12 +75,13 @@ jobs:
           from scripts.readonly_urlopen_retry import guarded_urlopen
           import hashlib,time
           base='https://na-ryby.eu'
-          asset='/wp-content/plugins/na-ryby-git-publisher/assets/nry-legacy-buyer-handoff-v1.js?ver=1.0.0'
+          asset='/wp-content/plugins/na-ryby-git-publisher/assets/nry-legacy-buyer-handoff-v1.js?ver=1.1.0'
           cases=(
             ('/recenze-a-zkusenosti-lowrance-echolot-hds-live-7-se-sondou-active-imaging-3v1-baterie-nabijecka-zdarma/','data-nry-legacy-sonar-bridge','data-nry-legacy-sonar-kind','hds_live_7','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'),
             ('/lowrance-echolot-hook-4-chirp-gps/','data-nry-legacy-sonar-bridge','data-nry-legacy-sonar-kind','hook_4','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'),
             ('/holdcarp-solarni-panel-foldable-solar-system-20w-recenze/','data-nry-holdcarp-energy-bridge','data-nry-holdcarp-model','20W','/powerbanka-nebo-solarni-panel-na-ryby/'),
-            ('/holdcarp-solarni-panel-foldable-solar-system-40w-recenze/','data-nry-holdcarp-energy-bridge','data-nry-holdcarp-model','40W','/powerbanka-nebo-solarni-panel-na-ryby/')
+            ('/holdcarp-solarni-panel-foldable-solar-system-40w-recenze/','data-nry-holdcarp-energy-bridge','data-nry-holdcarp-model','40W','/powerbanka-nebo-solarni-panel-na-ryby/'),
+            ('/rybarsky-kajak-pro-koho-dava-smysl-a-jak-vybrat/','data-nry-kayak-buyer-trust',None,'kayak','')
           )
           class Doc(HTMLParser):
               def __init__(self,marker,role):
@@ -82,11 +91,11 @@ jobs:
                   a=dict(attrs)
                   if tag=='link' and 'canonical' in (a.get('rel') or '').split(): self.canonical.append(a.get('href'))
                   if tag=='script' and 'nry-legacy-buyer-handoff-v1.js' in (a.get('src') or ''): self.scripts.append(a.get('src'))
-                  if tag=='aside' and a.get(self.marker)=='v1':
-                      self.panels.append(a.get(self.role));self.inside=True
-                  if self.inside and tag=='a' and 'href' in a: self.anchors.append(a['href'])
+                  if (tag=='aside' and a.get(self.marker)=='v1') or (tag=='section' and a.get(self.marker)=='119602-v1'):
+                      self.panels.append(a.get(self.role) if self.role else 'kayak');self.inside=True
+                  if self.inside and tag=='a' and 'href' in a and (self.role or a.get('data-nry-kayak-path')): self.anchors.append(a['href'])
               def handle_endtag(self,tag):
-                  if tag=='aside' and self.inside: self.inside=False
+                  if (tag=='aside' and self.role or tag=='section' and not self.role) and self.inside: self.inside=False
           def get(url,bound):
               with guarded_urlopen(Request(url,method='GET',headers={'User-Agent':'NaRybyLegacyHandoffProof/1.0','Cache-Control':'no-cache'}),timeout=25) as resp:
                   if resp.status!=200 or resp.geturl()!=url: raise ValueError('EXACT_URL_NOT_200')
@@ -99,7 +108,13 @@ jobs:
                       parser=Doc(marker,role);parser.feed(get(base+path,900000).decode('utf-8'));parser.close()
                       assert parser.canonical==[base+path], 'CANONICAL_DRIFT'
                       assert parser.panels==[variant], 'PANEL_DRIFT'
-                      assert parser.anchors==[base+dest], 'CTA_DRIFT'
+                      expected=[base+dest]
+                      if variant in ('20W','40W'):
+                          other='40w' if variant=='20W' else '20w'
+                          expected.insert(0,base+'/holdcarp-solarni-panel-foldable-solar-system-'+other+'-recenze/')
+                      if variant=='kayak':
+                          expected=[base+x for x in ('/echolot-na-kajak-a-belly-boat-jak-vybrat-kompaktni-sonar/','/nejlepsi-nafukovaci-cluny-pro-rybare/','/nejlepsi-lodni-elektromotory-pro-rybare/','/powerbanka-nebo-solarni-panel-na-ryby/')]
+                      assert parser.anchors==expected, 'CTA_DRIFT'
                       assert parser.scripts==[base+asset], 'SCRIPT_DRIFT'
                       print('LEGACY_BUYER_HANDOFF_PUBLIC_PASS',variant);break
                   except (AssertionError,OSError,ValueError) as err:
@@ -109,6 +124,6 @@ jobs:
           local=Path('assets/nry-legacy-buyer-handoff-v1.js').read_bytes()
           served=get(base+asset,50000)
           assert hashlib.sha256(served).digest()==hashlib.sha256(local).digest(),'SCRIPT_SHA_DRIFT'
-          print('LEGACY_BUYER_HANDOFF_FOUR_PUBLIC_VERIFIED',hashlib.sha256(served).hexdigest(),
+          print('LEGACY_BUYER_HANDOFF_FIVE_PAGES_TEN_ROUTES_PUBLIC_VERIFIED',hashlib.sha256(served).hexdigest(),
                 'realClicks=UNKNOWN; GA4Ingestion=UNKNOWN; paidCommissions=UNKNOWN; syntheticClicks=0')
           PY

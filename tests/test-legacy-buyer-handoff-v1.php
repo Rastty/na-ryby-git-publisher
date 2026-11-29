@@ -33,7 +33,7 @@ foreach($rows as $slug=>$markers){
     $GLOBALS['queue']=array();
     nry_buyer_click_enqueue();
     must(count($GLOBALS['queue'])===1 && $GLOBALS['queue'][0]['handle']==='nry-legacy-buyer-handoff-v1'
-        && $GLOBALS['queue'][0]['version']==='1.0.0' && $GLOBALS['queue'][0]['footer']===true
+        && $GLOBALS['queue'][0]['version']==='1.1.0' && $GLOBALS['queue'][0]['footer']===true
         && $GLOBALS['queue'][0]['deps']===array()
         && substr($GLOBALS['queue'][0]['src'],-strlen('/assets/nry-legacy-buyer-handoff-v1.js'))==='/assets/nry-legacy-buyer-handoff-v1.js','exact page queues one local script '.$slug);
     $GLOBALS['queue']=array();
