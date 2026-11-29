@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — osobní výběr feederových navijáků (branch / release pending)
+
+- Rozšíření existujícího srovnání 3 feederových modelů: 3 rychlé modelové scénáře (120 m / 300 g, 150 m bez hmotnostního limitu, 120 m / 450 g), 2 volitelné vlastní limity pro 0,30 mm, jasná shoda/neshoda, u Okumy neověřená druhá cívka bez garance kapacity. Všechny karty viditelné, přístupný live status, reset a stale/invalid, bez JS původní statické srovnání. Reuse kaprového JS 1.1.0; beze změny kaprového výpočtu. Jedna přímá interní CTA do existujícího poradce sestavy, žádné nové merchant URL, ceny, tracking, externí volání ani WP writes. Exact proof obou stránek a JS, browser/ekonomika UNKNOWN. Merge až po #438 public proof a CI.
+- #437 LIVE: [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46290608489) SUCCESS, [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46291385738) SUCCESS. #438 MERGED de2d55a82b909c64c586509c7028b4f880ff438f po 4 CI SUCCESS; produkční proof dosud nepotvrzen.
+
 ## TURBO 29. 11. 2026 — feederové navijáky: konkrétní technické srovnání (branch / release pending)
 
 - Existující článek /nejlepsi-feederove-navijaky-srovnani/ doplněn o tři responzivní modelové karty Shimano Aero XR 4000, Okuma Custom Black CLX-40F, Mivardi Method Master 6000, porovnání při 0,30 mm, návin, hmotnost, náhradní cívky a dvě modelové ceny celého nákupu. Parametry z výrobců; Shimano 245 g dle tabulky, nikoliv rozporné marketingové věty. Zachován celý původní HTML, existující affiliate odkaz a poradce. Žádné nové merchant URL, ceny produktů, testy, WP writes či JS. Reuse existujícího reel modulu a proof, bez nového workflow. Merge až po #437 public proof a CI; browser, prokliky a ekonomika UNKNOWN.
