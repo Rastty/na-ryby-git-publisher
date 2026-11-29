@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — praktický výběr zavážecí loďky (branch / release pending)
+
+- Rozšíření existujícího #61251: čtyři responzivní scénáře základ/GPS/sonar/kapacita, počet jízd pro modelové množství krmení, dvě ilustrační celkové ceny, nákupní checklist, pravidla konkrétního revíru a konkrétní FAQ; žádné nové ceny produktů, skladové ani bezpečnostní sliby. Dva původní vstupy do průvodce/poradce a čtyři staré affiliate hrefs zůstávají beze změny. Nezasahuje do schválených bajtů V3/V4/V5/V6 selectoru, žádné stored WP writes. Scope pouze relevantní deploy, browser/ekonomika UNKNOWN.
+- #431 LIVE: [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46269411808), [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46270348289), 13 původních affiliate hrefs a exact JS.
+
 ## TURBO 29. 11. 2026 — plánovač baterie pro lodní elektromotor (branch / release pending)
 
 - Existující #119594: přidán volitelný druhý režim odběru a času, součet spotřeby Ah, přesná a nahoru zaokrouhlená kapacita, volitelná vlastní kapacita, její aritmetický přebytek/deficit a odhad celkové doby chodu při konstantním prvním režimu. Původní vzorec a 13 affiliate hrefs neměněny. Přirážka k plánované spotřebě není garance zůstatku baterie; žádný dojezd ani bezpečnostní slib. Bez JS statický příklad, stale clear/reset, lokální výpočet, žádné nové URL, tracking nebo WP writes. JS 1.1.0 a scoped public proof. Mobile browser a ekonomika UNKNOWN.

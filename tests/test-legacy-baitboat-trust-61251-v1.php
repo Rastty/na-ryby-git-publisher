@@ -48,6 +48,8 @@ $src.=str_repeat('<p>Historický popis modelu s přiměřenou délkou textu.</p>
 $fixed=$class::render($src);
 check($fixed!==$src,'valid archived post receives factual correction');
 check(substr_count($fixed,$class::MARKER)===1,'one prominent buyer notice');
+check(substr_count($fixed,'data-nry-baitboat-practical="v1"')===1 && substr_count($fixed,'data-nry-baitboat-use=')===4,'four practical buying situations and one decision guide');
+check(strpos($fixed,'9 700')!==false && strpos($fixed,'23 200')!==false,'illustrative whole-system budgets');
 check(strpos($fixed,$class::GUIDE)!==false && strpos($fixed,$class::PICKER)!==false,
     'two working internal buyer routes');
 check(strpos($fixed,$class::GUIDE)<strpos($fixed,'Historický popis modelu'),

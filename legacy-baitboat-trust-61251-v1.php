@@ -113,9 +113,35 @@ final class NRY_Legacy_Baitboat_Trust_61251_V1 {
         return $m[2];
     }
 
+    private static function practical() {
+        return <<<'HTML'
+<section data-nry-baitboat-practical="v1" aria-label="Praktický výběr zavážecí loďky" style="margin:22px 0;padding:16px;border:1px solid #bdd5c7;border-radius:12px;background:#f7faf8;color:#193a2a">
+<h2>Jakou zavážecí loďku vybrat podle způsobu rybaření?</h2>
+<p>Začněte tím, co při běžné výpravě skutečně potřebujete. Na známém malém revíru může být jednoduchá loďka praktičtější než drahý komplet s elektronikou. Pokud pravidelně zavážíte montáže na stejné vzdálené místo, porovnejte GPS funkce. Na neznámé vodě může pomoci sonar, ale sám o sobě nezaručuje záběr ani přesné položení montáže. Předem ověřte, zda pravidla konkrétního revíru dovolují zavážení krmení a montáží.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px">
+<div data-nry-baitboat-use="basic" style="background:#fff;border:1px solid #bdd5c7;border-radius:9px;padding:12px"><h3>Jednoduché zavážení</h3><p><strong>Základní RC model.</strong> Prioritou je spolehlivé vyklápění, snadné ovládání, viditelnost a servis. GPS ani sonar nejsou automaticky nutné.</p></div>
+<div data-nry-baitboat-use="gps" style="background:#fff;border:1px solid #bdd5c7;border-radius:9px;padding:12px"><h3>Opakované krmné místo</h3><p><strong>Model s GPS.</strong> Ověřte ukládání bodů, ovládání při výpadku signálu a zda je návrat automatický nebo ruční. Zjistěte omezení přesnosti.</p></div>
+<div data-nry-baitboat-use="sonar" style="background:#fff;border:1px solid #bdd5c7;border-radius:9px;padding:12px"><h3>Hledání struktury dna</h3><p><strong>GPS a sonar podle potřeby.</strong> Zkontrolujte zobrazení, kompatibilitu sondy, přenos dat, napájení a obsah balení. Příplatek má smysl jen při využití.</p></div>
+<div data-nry-baitboat-use="load" style="background:#fff;border:1px solid #bdd5c7;border-radius:9px;padding:12px"><h3>Pravidelné větší krmení</h3><p><strong>Kapacita a výměna baterie.</strong> Ověřte použitelnou hmotnost krmení, rozdělení komor a přepravní hmotnost. Větší loďka není nutně lepší při častých přesunech.</p></div>
+</div>
+<h2>Kolikrát pojedete na krmné místo?</h2>
+<p>Orientačně vydělte plánované množství krmení skutečně využitelnou kapacitou komory a zaokrouhlete nahoru. Do limitu započítejte montáž a další přepravovaný náklad podle návodu. Nepřekračujte povolenou kapacitu ani počet jízd, které zvládne baterie při daných podmínkách.</p>
+<div style="overflow-x:auto"><table><caption>Modelový výpočet pro 3 kg krmení; nejde o parametry konkrétních loděk</caption><thead><tr><th scope="col">Využitelné krmení na jednu jízdu</th><th scope="col">Minimální počet jízd</th></tr></thead><tbody><tr><td>0,5 kg</td><td>6</td></tr><tr><td>1 kg</td><td>3</td></tr><tr><td>1,5 kg</td><td>2</td></tr><tr><td>2 kg</td><td>2</td></tr></tbody></table></div>
+<p>Každá jízda zahrnuje cestu tam i zpět. Katalogový dosah ovladače není totéž co výdrž baterie, povolená vzdálenost nebo zaručený dosah při rušení. Nenechávejte loďku vyplout jen na základě odhadu času z tohoto příkladu.</p>
+<h2>Kolik stojí kompletní sestava?</h2>
+<p>Nesrovnávejte pouze cenu samotné loďky. U konkrétní varianty si zjistěte, zda je v ceně ovladač, baterie, kompatibilní nabíječka, ochranný obal, GPS nebo sonar. Případné náhradní akumulátory kupujte pouze podle požadavků výrobce.</p>
+<div style="overflow-x:auto"><table><caption>Ilustrační rozpočty v Kč, nikoli nabídky prodejců</caption><thead><tr><th scope="col">Položka</th><th scope="col">Základní sestava</th><th scope="col">Sestava s elektronikou</th></tr></thead><tbody><tr><td>Loďka včetně základního vybavení</td><td>8 000</td><td>20 000</td></tr><tr><td>Potřebné příslušenství navíc</td><td>1 500</td><td>3 000</td></tr><tr><td>Doprava</td><td>200</td><td>200</td></tr><tr><th scope="row">Celkový modelový rozpočet</th><td>9 700</td><td>23 200</td></tr></tbody></table></div>
+<p>Částky jsou zvolené pro ukázku postupu. Pokud už máte kompatibilní příslušenství, započítejte jen skutečně chybějící položky. Doplňková elektronika ani vyšší cena nejsou důkazem lepší spolehlivosti.</p>
+<h2>Co ověřit před objednáním zavážecí loďky?</h2>
+<ul><li>Přesné označení varianty a obsah balení: GPS, sonar a baterie mohou být volitelné.</li><li>Kapacitu komor, hmotnost celé sestavy a rozměry přepravního obalu.</li><li>Podmínky uváděného dosahu, výdrže a chování při ztrátě spojení.</li><li>Dostupnost náhradních dílů, dokumentace, servisu a kompatibilních akumulátorů.</li><li>Pravidla zvoleného revíru, počasí a způsob bezpečného získání loďky zpět bez vstupu do nebezpečné vody.</li></ul>
+<p><strong>Má smysl kupovat loďku s GPS, když chytám na stejném místě?</strong> Záleží, zda opravdu potřebujete opakované přesné zavážení a zda vám vyhovuje způsob ovládání konkrétního modelu. Pro krátké běžné zavážení může být jednodušší sestava dostatečná. Než se rozhodnete, použijte výběrový nástroj výše a ověřte aktuální nabídky konkrétní varianty u prodejce.</p>
+</section>
+HTML;
+    }
+
     public static function transform($html) {
         if (!is_string($html) || strlen($html) < 18000
-            || strpos($html, self::MARKER) !== false) return $html;
+            || strpos($html, self::MARKER) !== false || strpos($html,'data-nry-baitboat-practical=')!==false) return $html;
         $intro = '<h2>Jak vybrat zavážecí loďku pro rybáře</h2>';
         $at = strpos($html, $intro);
         if ($at === false || $at > 2000 || substr_count($html, $intro) !== 3
@@ -147,7 +173,7 @@ final class NRY_Legacy_Baitboat_Trust_61251_V1 {
             .'<a href="'.self::GUIDE.'">Porovnat loďky podle rozpočtu, GPS a sonaru</a>'
             .'<a href="'.self::PICKER.'">Vybrat loďku pomocí 5 otázek</a>'
             .'</div></aside>';
-        $changed = substr_replace($changed, "\n".$notice."\n", $after, 0);
+        $changed = substr_replace($changed, "\n".$notice."\n".self::practical()."\n", $after, 0);
         // All existing affiliate and editorial href targets must be byte-for-byte
         // unchanged, in the same order. Only two verified internal links are new.
         $new_hrefs = self::hrefs($changed);
