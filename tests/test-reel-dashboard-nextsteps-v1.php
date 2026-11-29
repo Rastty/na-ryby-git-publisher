@@ -131,3 +131,18 @@ $drift=str_replace('www.jdoqocy.com/click-d','example.org/d',$src);
 ok(NRY_Carp_Reel_Comparison_V1::transform($drift)===$drift,'merchant host/count drift blocked');
 $drift=str_replace('Co od kaprového navijáku vlastně čekat','Jiná redakční sekce',$src);
 ok(NRY_Carp_Reel_Comparison_V1::transform($drift)===$drift,'heading drift blocked');
+
+$feeder='<h2>Co dělá z navijáku opravdu dobrý feederový naviják</h2>'
+    .'<h2>První otázka před výběrem: jaký feeder vlastně chytáte</h2><h3>Method feeder a běžný univerzální feeder</h3>'
+    .'<a href="https://www.jdoqocy.com/click-test">Prohlédnout feederové navijáky</a>'
+    .str_repeat('<p>Původní obsah průvodce.</p>',200);
+$feeder_new=NRY_Feeder_Reel_Comparison_V1::transform($feeder);
+ok($feeder_new!==$feeder,'feeder comparison inserted on exact content');
+ok(substr_count($feeder_new,NRY_Feeder_Reel_Comparison_V1::MARKER)===1,'one feeder panel');
+ok(substr_count($feeder_new,'data-nry-feeder-card=')===3,'three factual model cards');
+ok(str_replace(NRY_Feeder_Reel_Comparison_V1::panel()."\n",'',$feeder_new)===$feeder,'original content including merchant link unchanged');
+ok(NRY_Feeder_Reel_Comparison_V1::transform($feeder_new)===$feeder_new,'idempotent feeder comparison');
+$drift=str_replace('www.jdoqocy.com','example.org',$feeder);
+ok(NRY_Feeder_Reel_Comparison_V1::transform($drift)===$drift,'merchant drift fails closed');
+$drift=str_replace(NRY_Feeder_Reel_Comparison_V1::ANCHOR,'Jiný nadpis',$feeder);
+ok(NRY_Feeder_Reel_Comparison_V1::transform($drift)===$drift,'heading drift fails closed');
