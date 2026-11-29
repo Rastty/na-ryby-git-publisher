@@ -44,7 +44,13 @@ final class NRY_Equipment_Hub_Decision_V1 {
     .'<p class="nry-gear-archive-entry__eyebrow">Vyberte podle toho, co řešíte</p>'
     .'<h2>Jak vybrat rybářské vybavení podle způsobu lovu</h2>'
     .'<p>Než otevřete starší recenze, projděte si hlavní parametry. '
-    .'Vyberte jednu ze čtyř oblastí. Každá karta vede na konkrétního průvodce s parametry a příklady sestav.</p>';
+     .'Vyberte jednu ze čtyř oblastí. Každá karta vede na konkrétního průvodce s parametry a příklady sestav.</p>'
+    .'<p><strong>Teprve sestavujete výbavu?</strong> <a data-nry-equipment-advisor="v1" href="https://na-ryby.eu/poradce-vybavy/">Otevřít poradce podle vody, zkušeností a rozpočtu</a>.</p>'
+    .'<div data-nry-equipment-filter="v1" hidden style="margin:16px 0;padding:14px;border:1px solid #a9cdb5;border-radius:10px;background:#fff">'
+    .'<label for="nry-equipment-topic" style="display:block;font-weight:700;margin-bottom:6px;color:#143a26">Co právě vybíráte?</label>'
+    .'<select id="nry-equipment-topic" data-nry-equipment-topic style="display:block;width:100%;max-width:440px;min-height:44px;font:inherit;color:#143a26;background:#fff;border:1px solid #658875;border-radius:7px;padding:8px">'
+    .'<option value="all">Všechny oblasti</option><option value="0">Pruty, navijáky a signalizace</option><option value="3">Elektronika a zavážení</option><option value="5">Pohodlí při výpravě</option><option value="7">Pohyb na vodě</option></select>'
+    .'<p data-nry-equipment-count role="status" aria-live="polite" style="font-size:13px;margin:8px 0 0!important">10 průvodců</p></div>';
   foreach(self::groups() as $g){
     $s.='<div data-nry-equipment-group="'.$g[1].'" style="margin:20px 0">'
       .'<h3 style="font-size:18px;line-height:1.35;color:#143d27;margin:0 0 8px">'.$g[0].'</h3>'
@@ -91,7 +97,7 @@ final class NRY_Equipment_Hub_Decision_V1 {
   if(function_exists('wp_enqueue_style')) wp_enqueue_style(
     'nry-gear-archive-entry-v1',plugins_url('assets/nry-gear-archive-entry-v1.css',__FILE__),array(),'1.0.0');
   if(function_exists('wp_enqueue_script')) wp_enqueue_script(
-    'nry-equipment-hub-click-v1',plugins_url('assets/nry-equipment-hub-click-v1.js',__FILE__),array(),'1.1.0',true);
+    'nry-equipment-hub-click-v1',plugins_url('assets/nry-equipment-hub-click-v1.js',__FILE__),array(),'1.2.0',true);
  }
  public static function boot() {
   if(!function_exists('add_action'))return;
