@@ -240,7 +240,7 @@ HTML;
     public static function render($html) { return self::eligible(true)?self::transform($html):$html; }
     public static function enqueue() {
         if (self::eligible()&&function_exists('wp_enqueue_script')&&function_exists('plugins_url'))
-            wp_enqueue_script('nry-carp-reel-limits-v1',plugins_url('assets/nry-carp-reel-limits-v1.js',__FILE__),array(),'1.0.0',true);
+            wp_enqueue_script('nry-carp-reel-limits-v1',plugins_url('assets/nry-carp-reel-limits-v1.js',__FILE__),array(),'1.1.0',true);
     }
     public static function boot() {
         if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))
@@ -265,10 +265,28 @@ final class NRY_Feeder_Reel_Comparison_V1 {
 <section data-nry-feeder-reel-comparison="v1" aria-labelledby="nry-feeder-reel-heading" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
 <h2 id="nry-feeder-reel-heading" style="margin-top:0">Tři konkrétní feederové navijáky: technické srovnání</h2>
 <p>Pokud hledáte konkrétní modely, začněte třemi rozdílnými konstrukcemi. Všechny porovnáváme při stejném průměru monofilního vlasce 0,30 mm. Jde o výběr kandidátů podle katalogových parametrů, nikoli vlastní test, cenový žebříček nebo tvrzení o aktuální dostupnosti.</p>
+<div data-nry-reel-limit-tool hidden style="display:none;padding:14px;margin:16px 0;background:#fff;border:1px solid #c5d6d1;border-radius:10px">
+<h3 style="margin-top:0">Který feederový naviják odpovídá vašim požadavkům?</h3>
+<p>Vyberte modelový scénář nebo zadejte vlastní minimální kapacitu pro vlasec <strong>0,30 mm</strong> a maximální hmotnost navijáku. Nevyplněný limit se neposuzuje. Příklady nejsou univerzálními doporučeními pro konkrétní vzdálenost nebo prut.</p>
+<form data-nry-reel-limit-form>
+<p style="margin-bottom:6px"><strong>Rychlé modelové scénáře</strong></p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+<button type="button" data-nry-reel-preset="120:300" style="min-height:44px;padding:8px 12px;background:#fff;color:#203a32;border:1px solid #8da49b;border-radius:7px;cursor:pointer">Lehčí sestava: 120 m / 300 g</button>
+<button type="button" data-nry-reel-preset="150:" style="min-height:44px;padding:8px 12px;background:#fff;color:#203a32;border:1px solid #8da49b;border-radius:7px;cursor:pointer">Větší kapacita: 150 m</button>
+<button type="button" data-nry-reel-preset="120:450" style="min-height:44px;padding:8px 12px;background:#fff;color:#203a32;border:1px solid #8da49b;border-radius:7px;cursor:pointer">Volnější hmotnost: 120 m / 450 g</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">
+<label for="nry-feeder-min-capacity" style="display:block;font-weight:600">Minimální kapacita cívky (m)<input id="nry-feeder-min-capacity" data-nry-reel-capacity type="number" min="1" max="2000" step="1" inputmode="numeric" placeholder="např. 120" style="display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:8px;margin-top:4px"></label>
+<label for="nry-feeder-max-weight" style="display:block;font-weight:600">Maximální hmotnost (g)<input id="nry-feeder-max-weight" data-nry-reel-weight type="number" min="1" max="2000" step="1" inputmode="numeric" placeholder="např. 300" style="display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:8px;margin-top:4px"></label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><button type="submit" style="min-height:44px;padding:10px 18px;background:#176a57;color:#fff;border:1px solid #176a57;border-radius:7px;font-size:16px;font-weight:700;cursor:pointer">Porovnat navijáky</button><button type="reset" style="min-height:44px;padding:10px 18px;background:#fff;color:#203a32;border:1px solid #8da49b;border-radius:7px;font-size:16px;cursor:pointer">Vymazat limity</button></div>
+<p role="status" aria-live="polite" data-nry-reel-limit-summary style="margin-bottom:0">Zadejte alespoň jeden limit. Všechny tři modely zůstanou viditelné.</p>
+</form>
+</div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
-<div data-nry-feeder-card="shimano" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Shimano Aero XR 4000</h3><p><strong>245 g</strong> · 180 m / 0,30 mm</p><p>Převod 4,7:1, návin 75 cm na otočku. Nejlehčí z této trojice, kandidát pro pravidelný feeder na střední vzdálenosti. Výrobce uvádí i náhradní cívku; ověřte konkrétní balení.</p></div>
-<div data-nry-feeder-card="okuma" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Okuma Custom Black Feeder CLX-40F</h3><p><strong>291 g</strong> · 125 m / 0,30 mm</p><p>Převod 5,0:1, návin 76 cm na otočku. Výrobce uvádí mělkou hliníkovou cívku a další standardní cívku. Kapacitu druhé cívky ověřte zvlášť. Nezaměňujte s větší CLX-55F.</p></div>
-<div data-nry-feeder-card="mivardi" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Mivardi Method Master 6000</h3><p><strong>413 g</strong> · 140 m / 0,30 mm</p><p>Převod 4,6:1, náhradní cívka není uvedena v balení. Výrobce jej určuje i pro těžší feeder. Zvažte, zda vyšší hmotnost vyhovuje vašemu prutu a rytmu nahazování.</p></div>
+<div data-nry-feeder-card="shimano" data-capacity="180" data-weight="245" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Shimano Aero XR 4000</h3><p><strong>245 g</strong> · 180 m / 0,30 mm</p><p>Převod 4,7:1, návin 75 cm na otočku. Nejlehčí z této trojice, kandidát pro pravidelný feeder na střední vzdálenosti. Výrobce uvádí i náhradní cívku; ověřte konkrétní balení.</p><p data-nry-reel-limit-result hidden style="display:none;margin:12px 0 0;padding:10px;border:1px solid #c5d6d1;border-radius:7px;font-weight:600"></p></div>
+<div data-nry-feeder-card="okuma" data-capacity="125" data-weight="291" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Okuma Custom Black Feeder CLX-40F</h3><p><strong>291 g</strong> · 125 m / 0,30 mm</p><p>Převod 5,0:1, návin 76 cm na otočku. Výrobce uvádí mělkou hliníkovou cívku a další standardní cívku. Kapacitu druhé cívky ověřte zvlášť. Nezaměňujte s větší CLX-55F.</p><p data-nry-reel-limit-result hidden style="display:none;margin:12px 0 0;padding:10px;border:1px solid #c5d6d1;border-radius:7px;font-weight:600"></p></div>
+<div data-nry-feeder-card="mivardi" data-capacity="140" data-weight="413" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Mivardi Method Master 6000</h3><p><strong>413 g</strong> · 140 m / 0,30 mm</p><p>Převod 4,6:1, náhradní cívka není uvedena v balení. Výrobce jej určuje i pro těžší feeder. Zvažte, zda vyšší hmotnost vyhovuje vašemu prutu a rytmu nahazování.</p><p data-nry-reel-limit-result hidden style="display:none;margin:12px 0 0;padding:10px;border:1px solid #c5d6d1;border-radius:7px;font-weight:600"></p></div>
 </div>
 <h3>Parametry vedle sebe</h3>
 <div role="region" aria-label="Srovnání parametrů feederových navijáků" tabindex="0" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:500px"><caption style="text-align:left">Údaje výrobců pro přesně uvedené varianty</caption><thead><tr><th scope="col">Parametr</th><th scope="col">Shimano</th><th scope="col">Okuma</th><th scope="col">Mivardi</th></tr></thead><tbody><tr><th scope="row">Hmotnost</th><td>245 g</td><td>291 g</td><td>413 g</td></tr><tr><th scope="row">Kapacita 0,30 mm</th><td>180 m</td><td>125 m</td><td>140 m</td></tr><tr><th scope="row">Převod</th><td>4,7:1</td><td>5,0:1</td><td>4,6:1</td></tr><tr><th scope="row">Návin na otočku</th><td>75 cm</td><td>76 cm</td><td>Neuveden</td></tr><tr><th scope="row">Náhradní cívka dle výrobce</th><td>Ano</td><td>Ano</td><td>Ne</td></tr></tbody></table></div>
@@ -280,6 +298,7 @@ final class NRY_Feeder_Reel_Comparison_V1 {
 <h3>Co započítat do rozpočtu</h3>
 <p>Při porovnání dvou nabídek přičtěte potřebný vlasec, případnou druhou cívku a dopravu. Modelově: naviják za 1 800 Kč, další cívka 400 Kč, vlasec 200 Kč a doprava 100 Kč znamenají 2 500 Kč. Naviják za 2 200 Kč s již potřebnou cívkou, stejným vlascem a dopravou vyjde stejně. Částky jsou ilustrativní, nikoli ceny zde uvedených modelů.</p>
 <p><strong>Před nákupem:</strong> ověřte přesné označení, skutečný obsah balení, kapacitu pro vlastní průměr vlasce, dostupnost náhradní cívky a usazení v sedle prutu. Pokud nakupujete celý komplet, využijte stávající odkaz na poradce feederové výbavy v úvodu článku.</p>
+<div data-nry-feeder-advisor-path style="padding:14px;margin:16px 0;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Vybíráte i feederový prut?</h3><p>Pokud ještě nemáte prut, vyberte nejprve styl lovu a rozpočet celé sestavy. Samotné parametry navijáku nepotvrzují jeho vyvážení s vaším prutem.</p><a href="https://na-ryby.eu/poradce-vybavy/" style="display:inline-block;padding:10px 14px;min-height:24px;color:#fff;background:#176a57;border-radius:7px;font-weight:700;text-decoration:underline">Otevřít poradce prutu a navijáku →</a></div>
 <p style="font-size:.9em">Zdroje parametrů (ověřeno 29. 11. 2026): <a href="https://fish.shimano.com/en-GB/product/reels/spinning/frontdrag/a075f00003iimvnqae.html">Shimano Aero XR</a> (hmotnost ze specifikační tabulky AEROXR4000), <a href="https://www.okumafishing.com/en/product/Custom-Black-Feeder-reel.html">Okuma CLX-40F</a>, <a href="https://www.mivardi.cz/navijak-method-master">Mivardi Method Master</a>. Katalogová data, ne nezávislé měření.</p>
 </section>
 HTML;
@@ -295,21 +314,28 @@ HTML;
         if (count($merchant[0])!==1) return $html;
         return substr_replace($html,self::panel()."\n",$hits[0][1],0);
     }
-    public static function render($html) {
-        if (!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()
+    private static function eligible($loop=false) {
+        if (!is_singular('post')||is_admin()||is_preview()||($loop&&(!is_main_query()||!in_the_loop()))
             ||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'
-            ||rtrim(home_url('/'),'/')!=='https://na-ryby.eu') return $html;
+            ||rtrim(home_url('/'),'/')!=='https://na-ryby.eu') return false;
         $id=(int)get_queried_object_id();$p=get_post($id);
         if (!$p||$id<=0||!is_single($id)||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'
             ||$p->post_name!==self::SLUG||get_permalink($id)!==self::URL
             ||substr($p->post_date,0,10)!=='2026-03-12'
             ||!in_array(self::plain($p->post_title),array('Nejlepší feederové navijáky – srovnání','Nejlepší feederové navijáky - srovnání'),true)
-            ||strpos(self::plain($p->post_content),self::ANCHOR)===false) return $html;
-        return self::transform($html);
+            ||strpos(self::plain($p->post_content),self::ANCHOR)===false) return false;
+        return true;
+    }
+    public static function render($html) { return self::eligible(true)?self::transform($html):$html; }
+    public static function enqueue() {
+        if (self::eligible()&&function_exists('wp_enqueue_script')&&function_exists('plugins_url'))
+            wp_enqueue_script('nry-carp-reel-limits-v1',plugins_url('assets/nry-carp-reel-limits-v1.js',__FILE__),array(),'1.1.0',true);
     }
     public static function boot() {
         if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))
             add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);
+        if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_action'))
+            add_action('wp_enqueue_scripts',array(__CLASS__,'enqueue'),27);
     }
 }
 NRY_Feeder_Reel_Comparison_V1::boot();
