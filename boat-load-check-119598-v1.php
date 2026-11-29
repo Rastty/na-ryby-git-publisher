@@ -41,7 +41,7 @@ final class NRY_Boat_Load_Check_119598_V1 {
             .'<p>Sečtěte hmotnost lidí, motoru, baterie a všech věcí, které povezete. Do prvního pole přepište'
             .' <strong>nejvyšší doporučenou celkovou zátěž</strong> přímo ze štítku nebo návodu konkrétního člunu.'
             .' Nezaměňujte ji s hmotností samotného člunu ani s limitem jen pro osoby.</p>'
-            .'<form data-nry-boat-load-form="v1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end">'
+            .'<form data-nry-boat-load-form="v1" hidden><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;align-items:end">'
             .'<label>Maximální celková zátěž (kg)<input name="capacity" type="number" min="1" max="2500" step="0.5" required'
             .' placeholder="Údaj výrobce" inputmode="decimal" style="display:block;width:100%;padding:9px;box-sizing:border-box;margin-top:5px"></label>'
             .'<label>Všichni lidé dohromady (kg)<input name="people" type="number" min="1" max="1000" step="0.5" required'
@@ -55,7 +55,7 @@ final class NRY_Boat_Load_Check_119598_V1 {
             .'<label>Ostatní náklad (kg)<input name="other" type="number" min="0" max="800" step="0.5" required value="0"'
             .' inputmode="decimal" style="display:block;width:100%;padding:9px;box-sizing:border-box;margin-top:5px"></label>'
             .'<button type="submit" style="cursor:pointer;border:0;border-radius:8px;padding:11px 15px;background:#0369a1;color:#fff;font-weight:bold">Spočítat zátěž</button>'
-            .'</form><output data-nry-boat-load-result="v1" role="status" aria-live="polite"'
+            .'</div></form><output data-nry-boat-load-result="v1" role="status" aria-live="polite"'
             .' style="display:block;font-size:17px;font-weight:bold;margin:14px 0 7px">Vyplňte údaje ze štítku a vaši sestavu.</output>'
             .'<p style="font-size:14px;margin:8px 0 0"><strong>Důležité:</strong> I když součet nepřekročí limit,'
             .' nejde o potvrzení bezpečné plavby. Samostatně ověřte maximální počet osob, povolený motor,'
@@ -81,7 +81,7 @@ final class NRY_Boat_Load_Check_119598_V1 {
     public static function enqueue() {
         if (self::eligible() && function_exists('wp_enqueue_script') && function_exists('plugins_url')) {
             wp_enqueue_script('nry-boat-load-v1', plugins_url('assets/nry-boat-load-v1.js', __FILE__),
-                array(), '1.0.0', true);
+                array(), '1.1.0', true);
         }
     }
 
