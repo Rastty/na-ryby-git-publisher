@@ -46,5 +46,5 @@ for slug,cfg in m.ROUTES.items():
     reject(fixture(slug)+fixture(slug),slug)
     reject(fixture(slug).replace('</section>','</section><h1>Another</h1>'),slug)
 reject('<a href="'+m.ROUTES['navijaky']['links'][0][1]+'">Koupit</a>','navijaky')
-assert sum(len(v['links']) for v in m.ROUTES.values())==29
+assert sum(len(v['links']) for v in m.ROUTES.values())==32
 print('GEAR_ARCHIVE_TEN_PUBLIC_NEGATIVE_CONTRACTS_VERIFIED')

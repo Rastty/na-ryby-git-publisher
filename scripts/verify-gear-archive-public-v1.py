@@ -21,14 +21,15 @@ ROOT=ORIGIN+'/category/vybaveni-pro-rybare/'
 MARKER='data-nry-gear-archive="v1"'
 ASSET_PREFIX=ORIGIN+'/wp-content/plugins/na-ryby-git-publisher/assets/'
 CSS=ASSET_PREFIX+'nry-gear-archive-entry-v1.css?ver=1.0.0'
-JS=ASSET_PREFIX+'nry-gear-archive-click-v1.js?ver=1.3.0'
+JS=ASSET_PREFIX+'nry-gear-archive-click-v1.js?ver=1.4.0'
 ROUTES={
  'pruty':{
     'title':'Kaprové pruty',
     'links':[
       ('carp_rod_guide',ORIGIN+'/jak-vybrat-kaprovy-prut-kompletni-pruvodce-od-zacatecnika-po-profika/'),
       ('carp_rod_budget',ORIGIN+'/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/'),
-      ('carp_rod_youth',ORIGIN+'/kaprove-pruty-pro-deti-a-mladez-jak-vybrat-spravne/')
+      ('carp_rod_youth',ORIGIN+'/kaprove-pruty-pro-deti-a-mladez-jak-vybrat-spravne/'),
+      ('setup_advisor',ORIGIN+'/poradce-vybavy/')
     ]},
  'signalizatory':{
     'title':'Signalizátory',
@@ -42,7 +43,8 @@ ROUTES={
     'links':[
       ('reel_guide',ORIGIN+'/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/'),
       ('feeder_reel',ORIGIN+'/nejlepsi-feederove-navijaky-srovnani/'),
-      ('spinning_reel',ORIGIN+'/nejlepsi-privlacove-navijaky-jak-vybrat/')
+      ('spinning_reel',ORIGIN+'/nejlepsi-privlacove-navijaky-jak-vybrat/'),
+      ('setup_advisor',ORIGIN+'/poradce-vybavy/')
     ]},
  'echoloty-na-lod':{
     'title':'Echoloty a sonary',
@@ -90,7 +92,8 @@ ROUTES={
     'title':'Zavážecí loďky',
     'links':[
       ('baitboat_choice',ORIGIN+'/zavazeci-lodky-pro-rybare/'),
-      ('baitboat_sonar',ORIGIN+'/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/')
+      ('baitboat_sonar',ORIGIN+'/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'),
+      ('baitboat_selector',ORIGIN+'/jak-vybrat-zavazeci-lodku/')
     ]}
 }
 

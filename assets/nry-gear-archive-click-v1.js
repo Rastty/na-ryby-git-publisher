@@ -10,7 +10,8 @@
     'pruty':Object.freeze([
       ['carp_rod_guide','/jak-vybrat-kaprovy-prut-kompletni-pruvodce-od-zacatecnika-po-profika/'],
       ['carp_rod_budget','/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/'],
-      ['carp_rod_youth','/kaprove-pruty-pro-deti-a-mladez-jak-vybrat-spravne/']
+      ['carp_rod_youth','/kaprove-pruty-pro-deti-a-mladez-jak-vybrat-spravne/'],
+      ['setup_advisor','/poradce-vybavy/']
     ]),
     'signalizatory':Object.freeze([
       ['signal_guide','/nejlepsi-signalizatory-zaberu-jak-vybrat-spravny-hlasic-nebo-sadu/'],
@@ -20,7 +21,8 @@
     'navijaky':Object.freeze([
       ['reel_guide','/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/'],
       ['feeder_reel','/nejlepsi-feederove-navijaky-srovnani/'],
-      ['spinning_reel','/nejlepsi-privlacove-navijaky-jak-vybrat/']
+      ['spinning_reel','/nejlepsi-privlacove-navijaky-jak-vybrat/'],
+      ['setup_advisor','/poradce-vybavy/']
     ]),
     'echoloty-na-lod':Object.freeze([
       ['sonar_guide','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'],
@@ -54,7 +56,8 @@
     ]),
     'zavazeci-lodky':Object.freeze([
       ['baitboat_choice','/zavazeci-lodky-pro-rybare/'],
-      ['baitboat_sonar','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/']
+      ['baitboat_sonar','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'],
+      ['baitboat_selector','/jak-vybrat-zavazeci-lodku/']
     ])
   });
   const slug=location.pathname.startsWith(PREFIX) &&

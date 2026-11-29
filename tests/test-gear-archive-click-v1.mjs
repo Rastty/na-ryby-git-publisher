@@ -7,7 +7,8 @@ const data={
   'pruty':[
     ['carp_rod_guide','/jak-vybrat-kaprovy-prut-kompletni-pruvodce-od-zacatecnika-po-profika/'],
     ['carp_rod_budget','/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/'],
-    ['carp_rod_youth','/kaprove-pruty-pro-deti-a-mladez-jak-vybrat-spravne/']
+    ['carp_rod_youth','/kaprove-pruty-pro-deti-a-mladez-jak-vybrat-spravne/'],
+    ['setup_advisor','/poradce-vybavy/']
   ],
   'signalizatory':[
     ['signal_guide','/nejlepsi-signalizatory-zaberu-jak-vybrat-spravny-hlasic-nebo-sadu/'],
@@ -17,7 +18,8 @@ const data={
   navijaky:[
     ['reel_guide','/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/'],
     ['feeder_reel','/nejlepsi-feederove-navijaky-srovnani/'],
-    ['spinning_reel','/nejlepsi-privlacove-navijaky-jak-vybrat/']
+    ['spinning_reel','/nejlepsi-privlacove-navijaky-jak-vybrat/'],
+    ['setup_advisor','/poradce-vybavy/']
   ],
   'echoloty-na-lod':[
     ['sonar_guide','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'],
@@ -51,7 +53,8 @@ const data={
   ],
   'zavazeci-lodky':[
     ['baitboat_choice','/zavazeci-lodky-pro-rybare/'],
-    ['baitboat_sonar','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/']
+    ['baitboat_sonar','/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'],
+    ['baitboat_selector','/jak-vybrat-zavazeci-lodku/']
   ]
 };
 function run({slug='navijaky',index=0,origin=ORIGIN,pathname=null,search='',hash='',
@@ -133,5 +136,5 @@ for(const [slug,routes] of Object.entries(data)) {
       'exact first homepage context only');
   }
 }
-assert.equal(positive,29);
-console.log('GEAR_ARCHIVE_TWENTY_NINE_TRUSTED_GUIDE_ROLES_OFFLINE_VERIFIED');
+assert.equal(positive,32);
+console.log('GEAR_ARCHIVE_THIRTY_TWO_TRUSTED_GUIDE_ROLES_OFFLINE_VERIFIED');
