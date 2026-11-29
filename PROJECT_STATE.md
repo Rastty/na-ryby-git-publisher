@@ -2,6 +2,15 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — osobní limity sedmi lehátek do 5 000 Kč (branch / release pending)
+
+- Existující #118608, #407 public verified: dva volitelné číselné limity, nosnost a maximální přepravní hmotnost samotného lehátka; 7 výsledků přímo u původních detailů, souhrn, reset, invalid/stale, statická tabulka bez JS. Údaje z existujících zdrojových řádků, ne nové produktové sliby; údaje prodejců a chybějící parametry nikdy nepotvrzují shodu. Žádné nové hrefs, žádné měření kliků, stored WP writes ani síťová volání. JS 1.1.0, přehledné skupiny výsledků pod formulářem (shoda / ověřit / mimo limit v rozbalovacím bloku), přesný důvod v kg, přímé skoky na 7 existujících modelů, žádná skrytá produktová karta. Předchozí SHA prošlo 9 případů a source preflight; finální CI a skutečný mobilní browser / ekonomika UNKNOWN. #428 je LIVE, čeká se na finální CI této změny (předchozí pokus GET REST 401).
+
+## TURBO 29. 11. 2026 — potvrzená produkce #427 a #428
+
+- #427 LIVE: [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46256700068), [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46257429916): BOAT_SYSTEM_PUBLIC_VERIFIED 2/2, 26 historických affiliate hrefs zachováno, KAYAK_SHARED_PAYLOAD_PUBLIC_VERIFIED a čtyři nákupní cesty.
+- #428 LIVE: `7cec41fdffa4bd445b2e4250d7c2924a52f0b61d`, [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46261107943), [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46262099598), LEGACY_BUYER_HANDOFF_FIVE_PAGES_TEN_ROUTES_PUBLIC_VERIFIED. Skutečné kliky, GA4 ingestion a provize UNKNOWN.
+
 ## TURBO 29. 11. 2026 — obnoveno měření solárních cest + kajak (branch / release pending)
 
 - Po #426 starý JS očekával jediný anchor, nově jsou dva na každé solární recenzi. Oprava: přesné dva hrefs (původní Wh kalkulačka + druhá recenze) a 4 označené kajakové cesty; Lowrance dvě původní stránky beze změny. Reuse existující nry_buyer_guide_click, 5 stránek / 10 přesných cest, JS 1.1.0, jen trusted click přes existující gtag, bez nových cookies, URL parametrů nebo identifikátorů. Samostatné role cross-model a kayak_sonar/boat/motor/energy. Public proof scope a asset identity, žádná simulace produkčního kliku. Reálné GA4 ingestion a provize UNKNOWN. Merge až po #427 nezávislém proof.

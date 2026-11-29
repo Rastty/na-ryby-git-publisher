@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const classify=require('../assets/nry-bedchair-budget-limits-v1.js');
+const row=(load,carry,source='manufacturer')=>({load,carry,source});
+assert.equal(classify(row(140,9.8),140,9.8),'match');
+assert.equal(classify(row(140,9.8),141,10),'outside');
+assert.equal(classify(row(160,10.98),120,10),'outside');
+assert.equal(classify(row(105,null),100,10),'verify');
+assert.equal(classify(row(105,null),100,null),'match');
+assert.equal(classify(row(null,10.5,'retailer'),120,11),'verify');
+assert.equal(classify(row(150,9.5,'retailer'),120,10),'verify');
+assert.equal(classify(row(150,9.5,'retailer'),160,10),'outside');
+assert.equal(classify(row(160,9.54),null,10),'match');
+console.log('BEDCHAIR_LIMITS_9_CASES_OK');

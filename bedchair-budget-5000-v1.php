@@ -63,14 +63,16 @@ final class NRY_Bedchair_Budget_5000_V1 {
         $out=substr_replace($out,$heading,$offset,strlen($old));
         if(self::attrs($out)!==self::attrs($html))return $html;
         $guide=file_get_contents(__DIR__.'/editorial/bedchair-budget-5000-comparison-20261128.html');
-        if(!is_string($guide)||substr_count($guide,self::MARKER)!==1||substr_count($guide,'data-nry-bedchair-detail=')!==7||substr_count($guide,'data-nry-bedchair-budget-path=')!==3)return $html;
+        if(!is_string($guide)||substr_count($guide,self::MARKER)!==1||substr_count($guide,'data-nry-bedchair-detail=')!==7||substr_count($guide,'data-nry-bedchair-budget-path=')!==3||substr_count($guide,'data-nry-bedchair-row=')!==7||substr_count($guide,'data-nry-bedchair-limits-form')!==1||substr_count($guide,'data-nry-bedchair-shortlist')!==1)return $html;
         $at=$offset+strlen($heading);
         return substr($out,0,$at)."\n".$guide.substr($out,$at);
     }
     public static function render($html){return self::eligible(true)?self::transform($html):$html;}
     public static function enqueue(){
-        if(self::eligible()&&function_exists('wp_enqueue_style')&&function_exists('plugins_url'))
+        if(self::eligible()&&function_exists('wp_enqueue_style')&&function_exists('plugins_url')){
             wp_enqueue_style('nry-gear-archive-entry-v1',plugins_url('assets/nry-gear-archive-entry-v1.css',__FILE__),array(),'1.0.0');
+            if(function_exists('wp_enqueue_script')) wp_enqueue_script('nry-bedchair-budget-limits-v1',plugins_url('assets/nry-bedchair-budget-limits-v1.js',__FILE__),array(),'1.1.0',true);
+        }
     }
     public static function boot(){
         if(function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter')&&function_exists('add_action')){
