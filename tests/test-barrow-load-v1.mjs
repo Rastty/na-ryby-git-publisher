@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const js=fs.readFileSync(new URL('../assets/nry-barrow-load-v1.js',import.meta.url),'utf8');
+const cargo={value:'32'},reserve={value:'0'},result={textContent:''},handlers={};
+const notes=Array.from({length:4},()=>({hidden:true,textContent:'',match:'',setAttribute(k,v){this.match=v},removeAttribute(){this.match=''}}));
+const cards=[['115565',''],['114330','120'],['107077','120'],['97537','25']].map(([id,limit],i)=>({getAttribute:k=>k==='data-nry-barrow-model'?id:limit,querySelector:()=>notes[i]}));
+const form={elements:{namedItem:k=>k==='cargo'?cargo:reserve},addEventListener:(k,fn)=>handlers[k]=fn};
+const controls={hidden:true,querySelector:s=>s.includes('form')?form:result};
+const root={querySelector:()=>controls,querySelectorAll:()=>cards};
+vm.runInNewContext(js,{document:{querySelectorAll:()=>[root]},location:{origin:'https://na-ryby.eu',pathname:'/produkt/mivardi-prepravni-vozik-executive-recenze/'}});
+assert.equal(controls.hidden,false);handlers.submit({preventDefault(){}});
+assert.deepEqual(notes.map(n=>n.match),['unknown','within','within','over']);assert.match(notes[3].textContent,/7 kg/);
+cargo.value='20,5';reserve.value='4,5';handlers.submit({preventDefault(){}});assert.equal(notes[3].match,'within');
+reserve.value='5';handlers.submit({preventDefault(){}});assert.equal(notes[3].match,'over');
+cargo.value='0';handlers.submit({preventDefault(){}});assert.ok(notes.every(n=>n.hidden));
+handlers.input();assert.match(result.textContent,/změnily/);handlers.reset();assert.match(result.textContent,/Zadejte hmotnost/);
+console.log('BARROW_LOCAL_PAYLOAD_CHECK_PASS');
