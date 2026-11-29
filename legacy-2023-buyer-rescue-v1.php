@@ -38,6 +38,7 @@ final class NRY_Legacy_2023_Buyer_Rescue_V1 {
                     array('starter_set','První sestava do 3 000 Kč','Kolik vyčlenit na prut a naviják','https://na-ryby.eu/prvni-rybarska-sestava-do-3000-kc-co-ma-smysl-a-co-ne/'),
                     array('rod_choice','Jak vybrat kaprový prut','Délka, akce a testovací křivka','https://na-ryby.eu/jak-vybrat-kaprovy-prut-kompletni-pruvodce-od-zacatecnika-po-profika/'),
                     array('reel_choice','Jak vybrat naviják','Cívka, brzda, převod a kompatibilita','https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/'),
+                    array('setup_advisor','Sestavit prut a naviják','Šest scénářů nebo vlastní výběr podle vody a rozpočtu','https://na-ryby.eu/poradce-vybavy/'),
                 ),
             ),
             'nejlepsi-rybarske-hlasice-a-signalizatory' => array(
@@ -58,6 +59,7 @@ final class NRY_Legacy_2023_Buyer_Rescue_V1 {
                     array('beginner_fishing','Rybaření pro začátečníky','Co koupit a co zatím vynechat','https://na-ryby.eu/rybareni-pro-zacatecniky-jak-zacit-co-koupit-a-prvni-kroky/'),
                     array('starter_set','První sestava do 3 000 Kč','Prut, naviják a základní výbava','https://na-ryby.eu/prvni-rybarska-sestava-do-3000-kc-co-ma-smysl-a-co-ne/'),
                     array('carp_3000','Kaprové pruty do 3 000 Kč','Výběr podle délky a použití','https://na-ryby.eu/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/'),
+                    array('setup_advisor','Vybrat první sestavu','Zadejte způsob lovu a rozpočet, nejen cenu samotného prutu','https://na-ryby.eu/poradce-vybavy/'),
                 ),
             ),
             'detske-rybarske-pruty-s-nejlepsi-cenu-a-kvalitou' => array(
@@ -116,7 +118,22 @@ final class NRY_Legacy_2023_Buyer_Rescue_V1 {
             $out .= '<a class="nry-gear-archive-entry__choice" data-nry-legacy-guide="'.$link[0].'"'
                 .' href="'.$link[3].'"><strong>'.$link[1].'</strong><span>'.$link[2].'</span></a>';
         }
-        return $out.'</nav><p class="nry-gear-archive-entry__note">'
+        $out.='</nav>';
+        if ($cfg['slug']==='nejlepsi-rybarske-pruty-s-navijakem-podle-zkusenych-rybaru') {
+            $out.='<div data-nry-legacy-setup-check="v1" style="padding:14px;border:1px solid #a9cdb5;border-radius:10px;background:#fff;margin:14px 0">'
+                .'<h3 style="margin:0 0 8px;font-size:18px">Co sladit u celé sestavy</h3>'
+                .'<ul><li>Na přívlač: ověřte hmotnost používaných nástrah, vyvážení sestavy a pohodlné ovládání.</li>'
+                .'<li>Na feeder: zohledněte hmotnost naplněného krmítka, proud a vhodnou špičku.</li>'
+                .'<li>Na kapry: vybírejte délku a akci podle vody, způsobu odhozu a přepravy.</li></ul>'
+                .'<p>U všech technik zkontrolujte uchycení navijáku, doporučený návin, brzdu a pohodlné držení. Zkouška sestavy v ruce je užitečnější než samotná velikostní označení.</p></div>';
+        } elseif ($cfg['slug']==='recenze-nejlevnejsich-rybarskych-prutu-pro-zacatecniky-i-pokrocile') {
+            $out.='<div data-nry-legacy-setup-check="v1" style="padding:14px;border:1px solid #a9cdb5;border-radius:10px;background:#fff;margin:14px 0">'
+                .'<h3 style="margin:0 0 8px;font-size:18px">Jak nepřekročit rozpočet první výbavy</h3>'
+                .'<ol><li>Nejdřív vyberte jednu techniku a typ vody.</li><li>Rozdělte rozpočet mezi prut, naviják, návin a nezbytnou koncovou montáž. Započítejte také podběrák a povinnou výbavu podle revíru.</li>'
+                .'<li>U sady porovnejte přesný obsah balení a záruku. Pokud už naviják vlastníte, neplaťte zbytečně za druhý.</li></ol>'
+                .'<p>Rozpočet v poradci se vztahuje na prut a naviják, další výbavu počítejte zvlášť. Nejde o aktuální cenovou nabídku.</p></div>';
+        }
+        return $out.'<p class="nry-gear-archive-entry__note">'
             .'Modely, ceny a bonusy ve starším článku mohou být neaktuální.'
             .' Před nákupem ověřte konkrétní variantu a podmínky přímo u prodejce.</p></section>';
     }
@@ -125,7 +142,7 @@ final class NRY_Legacy_2023_Buyer_Rescue_V1 {
         if (self::$rendered || !$cfg || !is_string($html)
             || strlen($html) < 1500 || strpos($html,self::MARKER)!==false) return $html;
         $block = self::block($cfg);
-        if (!$block || substr_count($block,'data-nry-legacy-guide=')!==3) return $html;
+        if (!$block || substr_count($block,'data-nry-legacy-guide=')!==count($cfg['links'])) return $html;
         self::$rendered=true;
         return $block.$html;
     }
@@ -135,12 +152,12 @@ final class NRY_Legacy_2023_Buyer_Rescue_V1 {
         wp_enqueue_style('nry-gear-archive-entry-v1',
             plugins_url('assets/nry-gear-archive-entry-v1.css',__FILE__),array(),'1.0.0');
         wp_enqueue_script('nry-legacy-2023-buyer-click-v1',
-            plugins_url('assets/nry-legacy-2023-buyer-click-v1.js',__FILE__),array(),'1.0.0',true);
+            plugins_url('assets/nry-legacy-2023-buyer-click-v1.js',__FILE__),array(),'1.1.0',true);
     }
     public static function boot() {
         if (!function_exists('add_filter') || !function_exists('add_action')
             || !function_exists('is_single') || !function_exists('is_singular')) return;
-        add_filter('the_content',array(__CLASS__,'render'),80);
+        add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);
         add_action('wp_enqueue_scripts',array(__CLASS__,'enqueue'),27);
     }
 }

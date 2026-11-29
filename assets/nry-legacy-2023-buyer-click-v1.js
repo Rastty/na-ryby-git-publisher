@@ -24,7 +24,8 @@
     'nejlepsi-rybarske-pruty-s-navijakem-podle-zkusenych-rybaru':Object.freeze([
       ['starter_set','/prvni-rybarska-sestava-do-3000-kc-co-ma-smysl-a-co-ne/'],
       ['rod_choice','/jak-vybrat-kaprovy-prut-kompletni-pruvodce-od-zacatecnika-po-profika/'],
-      ['reel_choice','/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/']
+      ['reel_choice','/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/'],
+      ['setup_advisor','/poradce-vybavy/']
     ]),
     'nejlepsi-rybarske-hlasice-a-signalizatory':Object.freeze([
       ['alarm_choice','/nejlepsi-signalizatory-zaberu-jak-vybrat-spravny-hlasic-nebo-sadu/'],
@@ -34,7 +35,8 @@
     'recenze-nejlevnejsich-rybarskych-prutu-pro-zacatecniky-i-pokrocile':Object.freeze([
       ['beginner_fishing','/rybareni-pro-zacatecniky-jak-zacit-co-koupit-a-prvni-kroky/'],
       ['starter_set','/prvni-rybarska-sestava-do-3000-kc-co-ma-smysl-a-co-ne/'],
-      ['carp_3000','/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/']
+      ['carp_3000','/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/'],
+      ['setup_advisor','/poradce-vybavy/']
     ]),
     'detske-rybarske-pruty-s-nejlepsi-cenu-a-kvalitou':Object.freeze([
       ['junior_rod','/kaprove-pruty-pro-deti-a-mladez-jak-vybrat-spravne/'],
@@ -58,8 +60,8 @@
     const panels=document.querySelectorAll('section[data-nry-legacy-2023="v1"]');
     if(panels.length!==1 || panels[0]!==panel) return;
     const choices=Array.from(panel.querySelectorAll('a.nry-gear-archive-entry__choice'));
-    if(choices.length!==3)return;
-    for(let i=0;i<3;i++){
+    if(choices.length!==expected.length)return;
+    for(let i=0;i<expected.length;i++){
       const anchor=choices[i], [role,path]=expected[i];
       if(anchor.getAttribute('data-nry-legacy-guide')!==role ||
         anchor.getAttribute('href')!==ORIGIN+path)return;

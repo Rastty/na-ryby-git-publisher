@@ -8,11 +8,6 @@ on:
       - 'scripts/verify-legacy-2023-buyer-public-v1.py'
       - 'na-ryby-git-publisher.php'
       - '.github/workflows/legacy-2023-buyer-public-v1.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/verify-legacy-2023-buyer-public-v1.py'
-      - '.github/workflows/legacy-2023-buyer-public-v1.yml'
   workflow_run:
     workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
     types: [completed]
@@ -31,19 +26,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Six frontend source guards and 18 guides (minimal)
+      - name: Six frontend source guards and 20 guides (minimal)
         run: |
           set -euo pipefail
           php -l legacy-2023-buyer-rescue-v1.php
           php tests/test-legacy-2023-buyer-rescue-v1.php
           node --check assets/nry-legacy-2023-buyer-click-v1.js
           python3 -m py_compile scripts/verify-legacy-2023-buyer-public-v1.py
-      - name: Six publicly deployed legacy article cards (GET only; no clicks)
+      - name: Check existing six public cards against unchanged predecessor contract
         if: github.event_name == 'pull_request'
-        run: python3 scripts/verify-legacy-2023-buyer-public-v1.py --verify
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git worktree add --detach "$RUNNER_TEMP/nry-legacy-baseline" "$BASE_SHA"
+          python3 "$RUNNER_TEMP/nry-legacy-baseline/scripts/verify-legacy-2023-buyer-public-v1.py" --verify
   public:
     if: >-
-      github.event_name == 'push' ||
       (github.event_name == 'workflow_run' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion == 'success' &&
@@ -63,23 +63,11 @@ jobs:
           RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            # This main push changes only verifier files. Runtime is still
-            # the already-proven FTPS release from PR #389.
-            # checkout defaults to depth=1; fetch the explicitly attested
-            # runtime SHA before comparing its immutable plugin bytes.
-            git fetch --no-tags --depth=1 origin 4b052dc8ad0a1d82158dfba1e615d250ea21665d
-            for f in legacy-2023-buyer-rescue-v1.php assets/nry-legacy-2023-buyer-click-v1.js na-ryby-git-publisher.php; do
-              git show "4b052dc8ad0a1d82158dfba1e615d250ea21665d:$f" | cmp - "$f"
-            done
-            RELEASE_RUN=46055687313
-          else
-            test "$RELEASE_SHA" = "$GITHUB_SHA"
-          fi
+          test "$RELEASE_SHA" = "$GITHUB_SHA"
           conclusion="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RELEASE_RUN}/jobs?per_page=100" --jq '.jobs[] | select(.name=="deploy") | .conclusion')"
           test "$conclusion" = success
           echo 'PASS: actual reviewed FTPS deployment succeeded'
-      - name: Exact six historic posts, 18 guide cards and served JS/CSS
+      - name: Exact six historic posts, 20 guide cards and served JS/CSS
         run: |
           set -euo pipefail
           for n in 1 2 3; do
