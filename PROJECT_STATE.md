@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 29. 11. 2026 — tři nákupní stránky podložek pod kapra (branch / release pending)
+
+- Source-pinned #43541/#42643/#36611: devět responzivních karet v existujícím CSS, tři odlišné záměry (ložná velikost a terén, výběr konstrukce, celkové náklady a použitá výbava). Ilustrační vnitřní/vnější rozměry a dvě stejně drahé sestavy, bez univerzální minimální velikosti, vymyšlených cen, skladovosti či testů. Zachovány původní korekce, 12 historických affiliate hrefs, stávající zdroj ČRS a dvě cesty do hlavního průvodce; žádné nové URL, tracking, DB writes ani JS. Dvě veřejné stránky čerstvě načteny, třetí webová cache starší; exact scoped public proof všech tří po chráněném deploy. Merge až po #434 public proof a CI. Browser a ekonomika UNKNOWN.
+- #433 LIVE: [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46277701998), [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46278399365) SUCCESS. #434 MERGED d7c313df2d4d5c3e3ad8dd51fd267faf7efc47cf, [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46285946030) probíhá při poslední kontrole.
+
 ## TURBO 29. 11. 2026 — zimní spací sestavy: porovnání dvou nabídek (branch / release pending)
 
 - Existující #118787, již publikovaný průvodce: čtyři responzivní rozhodovací karty (doložený tepelný údaj, rozměry/uchycení, přeprava/údržba, celkové výdaje), příklad práce s neověřenými parametry a čtyři konkrétní FAQ včetně nákupu z druhé ruky. Zachována původní metodika ISO, bezpečnostní upozornění, všechny původní hrefs a 3 interní CTA; žádné nové produktové sliby, ceny, JS, affiliate URL, telemetry ani WP writes. Stávající source guard a public proof rozšířeny o nové karty a FAQ. Fresh veřejný obsah před změnou obsahoval původní průvodce. Merge až po potvrzení předchozího release #433 a CI. Browser, GA4 a ekonomika UNKNOWN.
