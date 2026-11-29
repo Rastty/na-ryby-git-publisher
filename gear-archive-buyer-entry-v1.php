@@ -22,6 +22,7 @@ final class NRY_Gear_Archive_Buyer_Entry_V1 {
                     array('carp_rod_guide', 'Jak vybrat kaprový prut', 'Od prvního prutu po delší odhozy', 'https://na-ryby.eu/jak-vybrat-kaprovy-prut-kompletni-pruvodce-od-zacatecnika-po-profika/'),
                     array('carp_rod_budget', 'Kaprový prut do 3 000 Kč', 'Srovnání kompromisů v běžném rozpočtu', 'https://na-ryby.eu/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/'),
                     array('carp_rod_youth', 'Prut pro dítě nebo juniora', 'Délka, hmotnost a pohodlné ovládání', 'https://na-ryby.eu/kaprove-pruty-pro-deti-a-mladez-jak-vybrat-spravne/'),
+                    array('setup_advisor', 'Poradce sestavy prut + naviják', 'Pět otázek a šest rychlých scénářů podle vody a rozpočtu', 'https://na-ryby.eu/poradce-vybavy/'),
                 ),
             ),
             'signalizatory' => array(
@@ -44,6 +45,7 @@ final class NRY_Gear_Archive_Buyer_Entry_V1 {
                     array('reel_guide', 'Výběr navijáku od začátku', 'Velikost, převod, brzda a správná sestava', 'https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/'),
                     array('feeder_reel', 'Naviják na feeder', 'Jak porovnat feederové modely', 'https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/'),
                     array('spinning_reel', 'Naviják na přívlač', 'Na co se soustředit u lehké i těžší přívlače', 'https://na-ryby.eu/nejlepsi-privlacove-navijaky-jak-vybrat/'),
+                    array('setup_advisor', 'Sladit naviják s prutem', 'Interaktivní poradce podle techniky, vody a rozpočtu', 'https://na-ryby.eu/poradce-vybavy/'),
                 ),
             ),
             'echoloty-na-lod' => array(
@@ -123,6 +125,7 @@ final class NRY_Gear_Archive_Buyer_Entry_V1 {
                 'links' => array(
                     array('baitboat_choice', 'Vybrat zavážecí loďku', 'Praktický výběr podle dosahu, GPS a rozpočtu', 'https://na-ryby.eu/zavazeci-lodky-pro-rybare/'),
                     array('baitboat_sonar', 'Potřebuji sonar?', 'Jak porovnat zobrazovací technologie', 'https://na-ryby.eu/jak-vybrat-echolot-pro-rybareni-kompletni-pruvodce/'),
+                    array('baitboat_selector', 'Interaktivní výběr zavážecí loďky', 'Pět otázek: rozpočet, dosah, kapacita, GPS a sonar', 'https://na-ryby.eu/jak-vybrat-zavazeci-lodku/'),
                 ),
             ),
         );
@@ -241,7 +244,7 @@ final class NRY_Gear_Archive_Buyer_Entry_V1 {
         if (function_exists('wp_enqueue_script')) {
             wp_enqueue_script('nry-gear-archive-click-v1',
                 plugins_url('assets/nry-gear-archive-click-v1.js', __FILE__),
-                array(), '1.3.0', true);
+                array(), '1.4.0', true);
         }
     }
 

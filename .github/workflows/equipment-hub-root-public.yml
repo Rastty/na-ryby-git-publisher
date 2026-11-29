@@ -71,7 +71,7 @@ jobs:
                       if tag=='section': self.depth+=1
                       if tag=='div' and a.get('data-nry-equipment-filter')=='v1' and 'hidden' in a: self.filters+=1
                       if tag=='option': self.options.append(a.get('value'))
-                      if tag=='a' and a.get('data-nry-equipment-advisor')=='v1': self.advisors.append(a.get('href'))
+                      if tag=='a' and a.get('data-nry-equipment-advisor')=='v1': self.advisors.append((a.get('data-nry-advisor-role'),a.get('href')))
                       if tag=='div' and 'data-nry-equipment-group' in a: self.groups.append(a['data-nry-equipment-group'])
                       if tag=='a' and 'data-nry-equipment-choice' in a:
                           self.links.append((a['data-nry-equipment-choice'], a.get('href')))
@@ -90,14 +90,14 @@ jobs:
                       status=response.status
                   p=Extract();p.feed(body)
                   expected=[(k,'https://na-ryby.eu'+v) for k,v in paths]
-                  asset='https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-equipment-hub-click-v1.js?ver=1.2.0'
-                  if status==200 and p.sections==1 and p.links==expected and p.groups==['0','3','5','7'] and p.scripts==[asset] and p.filters==1 and p.options==['all','0','3','5','7'] and p.advisors==['https://na-ryby.eu/poradce-vybavy/']:
+                  asset='https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-equipment-hub-click-v1.js?ver=1.3.0'
+                  if status==200 and p.sections==1 and p.links==expected and p.groups==['0','3','5','7'] and p.scripts==[asset] and p.filters==1 and p.options==['all','0','3','5','7'] and p.advisors==[('setup_advisor','https://na-ryby.eu/poradce-vybavy/'),('baitboat_selector','https://na-ryby.eu/jak-vybrat-zavazeci-lodku/')]:
                       with urllib.request.urlopen(urllib.request.Request(asset,headers={'User-Agent':'NRY-Independent-EquipmentRootProof/1.0','Cache-Control':'no-cache'}),timeout=22) as response:
                           served=response.read(50001)
                           assert response.status==200 and response.geturl()==asset
                       assert served==Path('assets/nry-equipment-hub-click-v1.js').read_bytes()
                       print('EQUIPMENT_ROOT_TEN_GUIDES_PUBLIC_VERIFIED',
-                            'sections=1 groups=4 guides=10 filter=1 advisor=1 exact_js=true status=200 wordpress_writes=0')
+                            'sections=1 groups=4 guides=10 filter=1 advisor=2 exact_js=true status=200 wordpress_writes=0')
                       break
                   print('NOT_YET_VISIBLE', 'status',status,'sections',p.sections,
                         'roles',','.join(r[0] for r in p.links))

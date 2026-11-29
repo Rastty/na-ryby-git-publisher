@@ -45,7 +45,12 @@ final class NRY_Equipment_Hub_Decision_V1 {
     .'<h2>Jak vybrat rybářské vybavení podle způsobu lovu</h2>'
     .'<p>Než otevřete starší recenze, projděte si hlavní parametry. '
      .'Vyberte jednu ze čtyř oblastí. Každá karta vede na konkrétního průvodce s parametry a příklady sestav.</p>'
-    .'<p><strong>Teprve sestavujete výbavu?</strong> <a data-nry-equipment-advisor="v1" href="https://na-ryby.eu/poradce-vybavy/">Otevřít poradce podle vody, zkušeností a rozpočtu</a>.</p>'
+    .'<div style="margin:18px 0;padding:14px;border:1px solid #a9cdb5;border-radius:10px;background:#fff">'
+    .'<h3 style="margin:0 0 6px;font-size:18px;color:#143d27">Chcete rovnou doporučení podle svých potřeb?</h3>'
+    .'<p style="margin:0 0 12px">Vyberte jeden z interaktivních poradců. Rozpočet zadáte sami; skutečnou cenu a dostupnost ověřte před nákupem.</p>'
+    .'<nav aria-label="Interaktivní nákupní poradci" style="margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))">'
+    .'<a class="nry-gear-archive-entry__choice" data-nry-equipment-advisor="v1" data-nry-advisor-role="setup_advisor" href="https://na-ryby.eu/poradce-vybavy/"><strong>Prut a naviják</strong><span>Podle techniky lovu, vody, zkušeností a rozpočtu</span></a>'
+    .'<a class="nry-gear-archive-entry__choice" data-nry-equipment-advisor="v1" data-nry-advisor-role="baitboat_selector" href="https://na-ryby.eu/jak-vybrat-zavazeci-lodku/"><strong>Zavážecí loďka</strong><span>Podle dosahu, GPS, sonaru a rozpočtu</span></a></nav></div>'
     .'<div data-nry-equipment-filter="v1" hidden style="margin:16px 0;padding:14px;border:1px solid #a9cdb5;border-radius:10px;background:#fff">'
     .'<label for="nry-equipment-topic" style="display:block;font-weight:700;margin-bottom:6px;color:#143a26">Co právě vybíráte?</label>'
     .'<select id="nry-equipment-topic" data-nry-equipment-topic style="display:block;width:100%;max-width:440px;min-height:44px;font:inherit;color:#143a26;background:#fff;border:1px solid #658875;border-radius:7px;padding:8px">'
@@ -97,7 +102,7 @@ final class NRY_Equipment_Hub_Decision_V1 {
   if(function_exists('wp_enqueue_style')) wp_enqueue_style(
     'nry-gear-archive-entry-v1',plugins_url('assets/nry-gear-archive-entry-v1.css',__FILE__),array(),'1.0.0');
   if(function_exists('wp_enqueue_script')) wp_enqueue_script(
-    'nry-equipment-hub-click-v1',plugins_url('assets/nry-equipment-hub-click-v1.js',__FILE__),array(),'1.2.0',true);
+    'nry-equipment-hub-click-v1',plugins_url('assets/nry-equipment-hub-click-v1.js',__FILE__),array(),'1.3.0',true);
  }
  public static function boot() {
   if(!function_exists('add_action'))return;

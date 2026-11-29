@@ -38,7 +38,7 @@ foreach($routes as $slug=>$cfg){
  check_gear(strpos($cfg['url'],'https://na-ryby.eu/category/vybaveni-pro-rybare/')===0,'same-site archive origin');
  $block=$C::block(array('slug'=>$slug)+$cfg);
  $links=count($cfg['links']);$total+=$links;
- check_gear($links>=2 && $links<=3,'bounded buyer paths');
+ check_gear($links>=2 && $links<=4,'bounded buyer paths');
  check_gear(substr_count($block,$C::MARKER)===1,'one block marker');
  check_gear(substr_count($block,'data-nry-gear-category="'.$slug.'"')===1,'exact slug');
  check_gear(substr_count($block,'<a class="nry-gear-archive-entry__choice"')===$links,'exact CTA count');
@@ -75,7 +75,7 @@ foreach($routes as $slug=>$cfg){
  $bad=str_replace($h1,'<h1><a href="https://merchant.example/">'.$cfg['title'].'</a></h1>',$original);
  check_gear($C::place_after_archive_h1($bad)===$bad,'nested unreviewed title fails closed');
 }
-check_gear($total===29,'twenty-nine relevant first-party paths');
+check_gear($total===32,'thirty-two relevant first-party paths');
 $GLOBALS['gear']['slug']='navijaky';$GLOBALS['gear']['url']=$routes['navijaky']['url'];
 $C::enqueue();
 check_gear(count($GLOBALS['gear_assets'])===2

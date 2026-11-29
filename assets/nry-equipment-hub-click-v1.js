@@ -14,6 +14,7 @@
   ['motor','/nejlepsi-lodni-elektromotory-pro-rybare/'],
   ['kayak','/rybarsky-kajak-pro-koho-dava-smysl-a-jak-vybrat/']
  ];
+ const ADVISORS=[['setup_advisor','/poradce-vybavy/'],['baitboat_selector','/jak-vybrat-zavazeci-lodku/']];
  if(location.origin!==ORIGIN||location.pathname!==PATH||
     window.__nryEquipmentHubClickV1===true)return;
  window.__nryEquipmentHubClickV1=true;
@@ -41,16 +42,19 @@
  document.addEventListener('click',event=>{
   if(event?.isTrusted!==true||typeof window.gtag!=='function'||
      typeof event.target?.closest!=='function')return;
-  const a=event.target.closest('a[data-nry-equipment-choice][href]');
+  const advisor=event.target.closest('a[data-nry-equipment-advisor="v1"][href]');
+  const a=advisor||event.target.closest('a[data-nry-equipment-choice][href]');
   if(!a||typeof a.closest!=='function')return;
   const root=a.closest('section[data-nry-equipment-hub="v1"]');
   const sections=document.querySelectorAll('section[data-nry-equipment-hub="v1"]');
   if(!root||sections.length!==1||sections[0]!==root)return;
-  const links=Array.from(root.querySelectorAll('a[data-nry-equipment-choice][href]'));
-  if(links.length!==ROUTES.length||!links.includes(a))return;
-  for(let i=0;i<ROUTES.length;i++){
-   const [role,path]=ROUTES[i],el=links[i];
-   if(el.getAttribute('data-nry-equipment-choice')!==role||
+  const roleAttr=advisor?'data-nry-advisor-role':'data-nry-equipment-choice';
+  const expected=advisor?ADVISORS:ROUTES;
+  const links=Array.from(root.querySelectorAll(advisor?'a[data-nry-equipment-advisor="v1"][href]':'a[data-nry-equipment-choice][href]'));
+  if(links.length!==expected.length||!links.includes(a))return;
+  for(let i=0;i<expected.length;i++){
+   const [role,path]=expected[i],el=links[i];
+   if(el.getAttribute(roleAttr)!==role||
       el.getAttribute('href')!==ORIGIN+path||
       !el.matches('a.nry-gear-archive-entry__choice'))return;
   }
@@ -59,7 +63,7 @@
      u.href!==a.getAttribute('href'))return;
   try{window.gtag('event','nry_buyer_guide_click',{
    buyer_page:'equipment_hub',
-   guide_type:a.getAttribute('data-nry-equipment-choice'),
+   guide_type:a.getAttribute(roleAttr),
    transport_type:'beacon'
   });}catch{/* navigation unaffected */}
  },{capture:true,passive:true});
