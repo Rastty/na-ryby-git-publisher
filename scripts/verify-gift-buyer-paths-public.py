@@ -128,12 +128,18 @@ def check(public, fresh_readback=False, predecessor=False):
                 return True
             if not predecessor or len(extra)>20:
                 return False
-            # Known predecessor has extra WordPress autolinks. Accept only
-            # plain same-origin links, never partner/tracking routes.
+            # Recovery only: exact tagged CTAs were confirmed on the deployed
+            # predecessor; allow only the observed non-commercial autolink types.
+            # Final release proof still rejects every untagged link.
             for href in extra:
                 u=urlsplit(href)
-                if (u.scheme!='https' or u.netloc!='na-ryby.eu' or u.query or u.fragment
-                        or not u.path.startswith('/') or u.path.startswith(('/click-','/go/','/wp-admin/','/wp-json/','//'))):
+                if u.scheme!='https' or u.query or u.fragment or u.username or u.password or u.port:
+                    return False
+                owned=u.netloc=='na-ryby.eu' and u.path in (
+                    '/nejlepsi-rybarske-lehatko-jak-vybrat-nejlepsi-lehatko-pro-rybare/',
+                    '/jak-vybrat-nejlepsi-rybarsky-echolot-na-lod-vybirame-sonar-pro-rybare/')
+                dictionary=u.netloc in ('cs.wiktionary.org','en.wikipedia.org') and u.path.startswith('/wiki/') and len(u.path)>6
+                if not (owned or dictionary):
                     return False
             return True
         if public and (live.panel_count!=1 or not exact_or_predecessor(live) or live.styles!=[ORIGIN+ASSETS['css'][0]+'?ver=1.1.0'] or live.scripts!=[ORIGIN+ASSETS['js'][0]+'?ver=1.1.0']):
@@ -170,7 +176,7 @@ def check(public, fresh_readback=False, predecessor=False):
             extra=[urlsplit(href).path for key,href in live.panel_links if key is None]
             if extra:
                 predecessor_extras[str(id)]=extra
-                print(json.dumps({'post':id,'exact_tagged_routes':7,'additional_same_origin_links':extra},ensure_ascii=False),flush=True)
+                print(json.dumps({'post':id,'exact_tagged_routes':7,'additional_reviewed_noncommercial_links':extra},ensure_ascii=False),flush=True)
             if live_bytes.count(b'class="nry-gift-buyer__budget"')!=1 or 'Než dárek objednáte'.encode() not in live_bytes:
                 raise RuntimeError('GIFT_DECISION_CONTENT_MISSING_'+str(id))
             canonical_asset(live.styles,ASSETS['css'][0])
@@ -195,8 +201,8 @@ def check(public, fresh_readback=False, predecessor=False):
         if doc.canonical != [url]:
             raise RuntimeError('GIFT_DESTINATION_CANONICAL_DRIFT_'+route)
         route_ok.append(route)
-    return {'state':('GIFT_BUYER_ROUTES_FRESH_PUBLIC_VERIFIED_CANONICAL_STALE' if fresh_only else 'GIFT_BUYER_TAGGED_ROUTES_PUBLIC_VERIFIED_EXTRA_INTERNAL_LINKS' if predecessor_extras else 'GIFT_BUYER_ROUTES_PUBLIC_VERIFIED') if public else 'GIFT_BUYER_SOURCE_READY',
-            'canonical_pages_confirmed':len(PAGES)-len(fresh_only) if public else None,'fresh_only_post_ids':fresh_only,'predecessor_extra_internal_paths':predecessor_extras,
+    return {'state':('GIFT_BUYER_ROUTES_FRESH_PUBLIC_VERIFIED_CANONICAL_STALE' if fresh_only else 'GIFT_BUYER_TAGGED_ROUTES_PUBLIC_VERIFIED_EXTRA_NONCOMMERCIAL_LINKS' if predecessor_extras else 'GIFT_BUYER_ROUTES_PUBLIC_VERIFIED') if public else 'GIFT_BUYER_SOURCE_READY',
+            'canonical_pages_confirmed':len(PAGES)-len(fresh_only) if public else None,'fresh_only_post_ids':fresh_only,'predecessor_extra_noncommercial_paths':predecessor_extras,
             'posts':results,'routes_http200_canonical':len(route_ok),'wordpress_writes':0,
             'merchant_requests':0,'synthetic_clicks':0,'real_ga4_clicks_observed':None,
             'commission_proven':False}
@@ -206,7 +212,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--public',action='store_true')
     parser.add_argument('--fresh-readback',action='store_true',help='If exact canonical response differs, also verify a unique anonymous public GET; report canonical drift separately.')
-    parser.add_argument('--predecessor-allow-internal-autolinks',action='store_true',help='Only for exact already deployed predecessor; verify all seven tagged links and allow bounded plain owned links, separately reported. Never use for final release proof.')
+    parser.add_argument('--predecessor-allow-internal-autolinks',action='store_true',help='Only for exact already deployed predecessor; verify all seven tagged links and allow only the observed noncommercial autolink types, separately reported. Never use for final release proof.')
     args=parser.parse_args()
     if args.predecessor_allow_internal_autolinks and not args.public: parser.error('predecessor flag requires --public')
     print(json.dumps(check(args.public,args.fresh_readback,args.predecessor_allow_internal_autolinks),ensure_ascii=False,sort_keys=True))
