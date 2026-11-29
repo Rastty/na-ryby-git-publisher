@@ -1,7 +1,7 @@
 name: Na-Ryby Four Barrow Comparison Public Proof
 on:
   pull_request:
-    paths: ['barrow-buyer-trust-v1.php','assets/nry-barrow-buyer-v1.css','tests/test-barrow-buyer-trust-v1.php','scripts/verify-barrow-buyer-public.py','.github/workflows/barrow-comparison-public-v1.yml']
+    paths: ['barrow-buyer-trust-v1.php','assets/nry-barrow-buyer-v1.css','assets/nry-barrow-load-v1.js','tests/test-barrow-buyer-trust-v1.php','scripts/verify-barrow-buyer-public.py','.github/workflows/barrow-comparison-public-v1.yml']
   workflow_run:
     workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
     types: [completed]
@@ -22,6 +22,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           php tests/test-barrow-buyer-trust-v1.php
+          node tests/test-barrow-load-v1.mjs
           python3 scripts/verify-barrow-buyer-public.py
       - name: Exact production release
         if: github.event_name == 'workflow_run'
@@ -38,7 +39,7 @@ jobs:
         if: github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/scope-legacy-source-proof.py 'barrow-buyer-trust-v1.php' 'assets/nry-barrow-buyer-v1.css' 'scripts/verify-barrow-buyer-public.py' '.github/workflows/barrow-comparison-public-v1.yml'
+        run: python3 scripts/scope-legacy-source-proof.py 'barrow-buyer-trust-v1.php' 'assets/nry-barrow-buyer-v1.css' 'assets/nry-barrow-load-v1.js' 'scripts/verify-barrow-buyer-public.py' '.github/workflows/barrow-comparison-public-v1.yml'
       - name: Independently verify four public model comparisons
         if: github.event_name == 'workflow_run' && steps.scope.outputs.run == 'true'
         run: python3 scripts/verify-barrow-buyer-public.py --comparison

@@ -117,12 +117,13 @@ final class NRY_Barrow_Buyer_Trust_V1 {
         $links='';
         foreach(self::cohorts() as $id=>$other){
             $f=$facts[$id];$current=$id===$set['id'];
-            $links.='<li data-nry-barrow-model="'.$id.'"'.($current?' class="nry-barrow-buyer__current"':'').'>'
+            $limit=array(115565=>'',114330=>'120',107077=>'120',97537=>'25')[$id];
+            $links.='<li data-nry-barrow-model="'.$id.'" data-nry-barrow-limit="'.$limit.'"'.($current?' class="nry-barrow-buyer__current"':'').'>'
                 .'<h4>'.htmlspecialchars($other['name'],ENT_QUOTES,'UTF-8').'</h4>'
                 .($current?'<p class="nry-barrow-buyer__here">Právě prohlížíte</p>':'')
                 .'<dl><dt>Kola</dt><dd>'.$f[0].'</dd><dt>Hmotnost</dt><dd>'.$f[1].'</dd>'
                 .'<dt>Nosnost</dt><dd>'.$f[2].'</dd><dt>Ložná plocha / rozměr</dt><dd>'.$f[3].'</dd>'
-                .'<dt>Po složení</dt><dd>'.$f[4].'</dd></dl><p>'.$f[5].'</p>';
+                .'<dt>Po složení</dt><dd>'.$f[4] .'</dd></dl><p>'.$f[5].'</p><p data-nry-barrow-match hidden></p>';
             if(!$current)$links.='<a class="nry-barrow-buyer__compare" href="https://na-ryby.eu/produkt/'.$other['slug'].'/">Porovnat '.htmlspecialchars($other['name'],ENT_QUOTES,'UTF-8').'</a>';
             $links.='</li>';
         }
@@ -136,6 +137,14 @@ final class NRY_Barrow_Buyer_Trust_V1 {
             .'<li>Nosnost, dostupnost a cenu ověřte v aktuální nabídce prodejce; redakce vozík netestovala.</li></ul>'
             .'<h3>Porovnejte čtyři vozíky podle rozměrů a výbavy</h3>'
             .'<p>Údaje z produktových detailů výrobců, kontrola 29. 11. 2026 (Trakker, Mivardi a Delphin). Nejde o výsledky redakčního testu ani aktuální cenové srovnání. Rozměr celého vozíku není totéž co ložná plocha.</p>'
+            .'<div class="nry-barrow-load" data-nry-barrow-load="v1" hidden>'
+            .'<h4>Ověřte nosnost pro svou výbavu</h4>'
+            .'<form data-nry-barrow-form><div class="nry-barrow-load__fields">'
+            .'<label>Celková hmotnost výbavy (kg)<input name="cargo" type="text" inputmode="decimal" maxlength="7" placeholder="např. 32" required></label>'
+            .'<label>Vlastní rezerva nosnosti (kg, volitelně)<input name="reserve" type="text" inputmode="decimal" maxlength="7" placeholder="0"></label></div>'
+            .'<div class="nry-barrow-load__actions"><button type="submit">Porovnat nosnost</button><button type="reset">Vymazat</button></div>'
+            .'<p role="status" aria-live="polite" data-nry-barrow-result>Zadejte hmotnost veškeré přepravované výbavy.</p></form>'
+            .'<p>Výpočet kontroluje pouze deklarovanou nosnost, nikoli stabilitu, rozměry ani bezpečnost terénu. Hodnoty před použitím ověřte v návodu výrobce.</p></div>'
             .'<ul class="nry-barrow-buyer__links" data-nry-barrow-comparison="v1" aria-label="Srovnání čtyř vozíků">'.$links.'</ul>'
             .'<details class="nry-barrow-buyer__planning"><summary>Jak zjistit potřebnou nosnost a rozměry</summary>'
             .'<ol><li>Zvažte naložené zavazadlo, bivak, lehátko, krmení, vodu a ostatní výbavu. Sečtěte skutečné hmotnosti; litr vody přidá přibližně kilogram.</li>'
@@ -200,7 +209,8 @@ final class NRY_Barrow_Buyer_Trust_V1 {
 
     public static function enqueue() {
         if (self::selected() && function_exists('wp_enqueue_style') && function_exists('plugins_url')) {
-            wp_enqueue_style('nry-barrow-buyer-v1',plugins_url('assets/nry-barrow-buyer-v1.css',__FILE__),array(),'1.1.0');
+            wp_enqueue_style('nry-barrow-buyer-v1',plugins_url('assets/nry-barrow-buyer-v1.css',__FILE__),array(),'1.2.0');
+            if(function_exists('wp_enqueue_script')) wp_enqueue_script('nry-barrow-load-v1',plugins_url('assets/nry-barrow-load-v1.js',__FILE__),array(),'1.0.0',true);
         }
     }
 

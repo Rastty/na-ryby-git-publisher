@@ -22,3 +22,19 @@
 .nry-barrow-buyer__planning summary{cursor:pointer;min-height:44px;display:list-item;padding:8px 0;font-weight:700}
 .nry-barrow-buyer__planning summary:focus-visible{outline:3px solid #146c46;outline-offset:3px}
 @media(max-width:600px){.nry-barrow-buyer__links{grid-template-columns:1fr}}
+
+/* Optional local payload check. All comparison cards remain accessible. */
+.nry-barrow-buyer [hidden]{display:none!important}
+.nry-barrow-load{padding:14px;margin:12px 0;background:#fff;border:1px solid #b8d8ca;border-radius:10px}
+.nry-barrow-load h4{margin:0 0 8px;color:#193d2c;font-size:1.05rem}
+.nry-barrow-load__fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.nry-barrow-load label{display:block;font-weight:650;font-size:.95rem}
+.nry-barrow-load input{box-sizing:border-box;display:block;width:100%;margin-top:5px;min-height:44px;padding:8px;border:1px solid #759b86;border-radius:6px;color:#193d2c;background:#fff;font:inherit}
+.nry-barrow-load__actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.nry-barrow-load button{min-height:44px;padding:8px 12px;border:1px solid #2d7252;border-radius:8px;background:#fff;color:#193d2c;font:inherit;font-weight:700;cursor:pointer}
+.nry-barrow-load button[type=submit]{background:#17674a;color:#fff}
+.nry-barrow-load :is(input,button):focus-visible{outline:3px solid #146c46;outline-offset:3px}
+.nry-barrow-buyer [data-nry-barrow-match]{font-size:.92rem;padding:9px;background:#f3f5f4;border-left:3px solid #718477;line-height:1.45}
+.nry-barrow-buyer [data-nry-barrow-match][data-match=within]{border-color:#2d7252}
+.nry-barrow-buyer [data-nry-barrow-match][data-match=over]{border-color:#a33828}
+@media(max-width:600px){.nry-barrow-load__actions{flex-direction:column}}

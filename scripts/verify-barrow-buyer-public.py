@@ -45,6 +45,10 @@ class Probe(HTMLParser):
         self.models = []
         self.current = []
         self.comparison = 0
+        self.load=0
+        self.notes=0
+        self.limits=[]
+        self.scripts=[]
         self.markers = 0
         self.panel_links = []
         self.panel = False
@@ -58,8 +62,12 @@ class Probe(HTMLParser):
             self.style |= 'nry-barrow-buyer-v1.css' in attrs.get('href', '')
             if 'nry-barrow-buyer-v1.css' in attrs.get('href',''): self.styles.append(attrs['href'])
         if attrs.get('data-nry-barrow-comparison')=='v1': self.comparison+=1
+        if attrs.get('data-nry-barrow-load')=='v1' and 'hidden' in attrs: self.load+=1
+        if 'data-nry-barrow-match' in attrs and 'hidden' in attrs: self.notes+=1
+        if tag=='script' and 'nry-barrow-load-v1.js' in (attrs.get('src') or ''): self.scripts.append(attrs['src'])
         if tag=='li' and 'data-nry-barrow-model' in attrs:
             self.models.append(attrs['data-nry-barrow-model'])
+            self.limits.append(attrs.get('data-nry-barrow-limit'))
             if 'nry-barrow-buyer__current' in attrs.get('class','').split(): self.current.append(attrs['data-nry-barrow-model'])
         if tag == 'aside' and attrs.get('data-nry-barrow-buyer') == 'v1':
             self.markers += 1
@@ -112,7 +120,7 @@ def verify(slug, source, strict=False):
             raise RuntimeError(f'BUYER_GUIDANCE_NOT_VISIBLE {slug}: {concept}')
     if strict:
         models=['115565','114330','107077','97537']
-        if p.comparison!=1 or p.models!=models or p.current!=[models[list(PAGES).index(slug)]] or p.styles!=['https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-barrow-buyer-v1.css?ver=1.1.0'] or 'Jak zjistit potřebnou nosnost a rozměry' not in source:
+        if p.comparison!=1 or p.models!=models or p.current!=[models[list(PAGES).index(slug)]] or p.styles!=['https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-barrow-buyer-v1.css?ver=1.2.0'] or 'Jak zjistit potřebnou nosnost a rozměry' not in source or p.load!=1 or p.notes!=4 or p.limits!=['','120','120','25'] or p.scripts!=['https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-barrow-load-v1.js?ver=1.0.0']:
             raise RuntimeError('BARROW_COMPARISON_DRIFT '+slug)
     return dict(url=url, result='PUBLIC_BARROW_COMPARISON_VERIFIED' if strict else 'PUBLIC_BARROW_BUYER_TRUST_VERIFIED', models=len(p.models),
                 panel_count=p.markers, linked_comparisons=len(p.panel_links),
@@ -138,9 +146,14 @@ if __name__ == '__main__':
     for slug in PAGES:
         print(json.dumps(verify(slug,fetch(slug),args.comparison),ensure_ascii=False))
     if args.comparison:
-        url='https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-barrow-buyer-v1.css?ver=1.1.0'
+        url='https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-barrow-buyer-v1.css?ver=1.2.0'
         with guarded_urlopen(Request(url,headers={'User-Agent':'NaRybyPublicBarrowAudit/1.0'}),timeout=25) as response:
             if response.status!=200 or response.geturl()!=url: raise RuntimeError('CSS_RESPONSE_DRIFT')
             data=response.read(50001)
         if data!=(Path(__file__).resolve().parents[1]/'assets/nry-barrow-buyer-v1.css').read_bytes(): raise RuntimeError('CSS_BYTES_DRIFT')
-        print('BARROW_FOUR_PAGES_SIXTEEN_CARDS_EXACT_CSS_PUBLIC_VERIFIED')
+        url='https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/assets/nry-barrow-load-v1.js?ver=1.0.0'
+        with guarded_urlopen(Request(url,headers={'User-Agent':'NaRybyPublicBarrowAudit/1.0'}),timeout=25) as response:
+            if response.status!=200 or response.geturl()!=url: raise RuntimeError('JS_RESPONSE_DRIFT')
+            data=response.read(50001)
+        if data!=(Path(__file__).resolve().parents[1]/'assets/nry-barrow-load-v1.js').read_bytes(): raise RuntimeError('JS_BYTES_DRIFT')
+        print('BARROW_FOUR_PAGES_SIXTEEN_CARDS_LOCAL_LOAD_CHECK_EXACT_ASSETS_PUBLIC_VERIFIED')
