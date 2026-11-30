@@ -71,3 +71,23 @@ verify_old(substr_count($changed,$C::MARKER)===1,'single new panel');
 verify_old(substr_count($changed,'data-nry-legacy-guide=')===3,'three guide buttons visible');
 verify_old($C::render($original)===$original,'no duplicate render');
 echo "LEGACY_2023_SIX_BUYER_RESCUES_EIGHTEEN_PATHS_OFFLINE_PASS\n";
+
+
+// Landing-net successor is separate: source drift and attribute changes must fail closed.
+$N='NRY_Carp_Net_Legacy_Decision_V1';
+$sample='<h2>Kapři a podběráky</h2><h2>Rybářský podběrák na kapry: jak ho správně používat</h2><a href="https://example.invalid/legacy">Rybářské podběráky v AKCI</a>';
+foreach($N::corrections() as $old=>$new)$sample.='<p>'.$old.'</p>';
+$sample.=str_repeat('<p>Původní obsah.</p>',100);
+$net=$N::transform($sample);
+verify_old(substr_count($net,$N::MARKER)===1,'carp net panel');
+verify_old(substr_count($net,'data-nry-carp-net-card=')===3,'three scenarios');
+verify_old(substr_count($net,'data-nry-carp-net-next=')===2,'two internal routes');
+verify_old(substr_count($net,'href="https://example.invalid/legacy"')===1,'preserved legacy link');
+foreach($N::corrections() as $old=>$new)verify_old(strpos($net,$old)===false && strpos($net,$new)!==false,'correct exact statement');
+verify_old($N::transform($net)===$net,'idempotence');
+$old=array_key_first($N::corrections());
+$drift=str_replace($old,'Changed sentence.',$sample);
+verify_old($N::transform($drift)===$drift,'drift fail closed');
+$attribute=str_replace('<p>'.$old.'</p>','<p title="'.$old.'">Other text</p>',$sample);
+verify_old($N::transform($attribute)===$attribute,'attribute fail closed');
+echo "CARP_NET_LEGACY_DECISION_OFFLINE_PASS\n";
