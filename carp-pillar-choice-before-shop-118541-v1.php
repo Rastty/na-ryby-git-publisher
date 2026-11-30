@@ -190,6 +190,7 @@ final class NRY_Feeder_Budget_Model_119714_V1 {
     const SLUG='nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika';
     const TITLE='Nejlepší feederové pruty do 2 000 Kč pro začátečníka';
     const ANCHOR='Dvě reálně dohledatelné cesty v rozpočtu';
+    const TOP_ANCHOR='Rychlé shrnutí rozdílu a stručný verdikt';
     const INNER_H1='Nejlepší feederové pruty do 2 000 Kč pro začátečníka: lehčí univerzál vs silovější jistota';
     const MARKER='data-nry-feeder-budget-model="v1"';
     private static function plain($s){return trim(preg_replace('~\s+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
@@ -210,9 +211,34 @@ final class NRY_Feeder_Budget_Model_119714_V1 {
 <p>Modelový rozpočet 3 000 Kč: například prut 1 400 Kč, naviják 1 000 Kč, vlasec a krmítka s montáží 500 Kč, doprava 100 Kč. Pokud za prut dáte 2 000 Kč, zůstane 1 000 Kč na všechno ostatní. Nejde o ceny uvedených modelů. Při výběru navijáku ověřte vyvážení se skutečným prutem.</p>
 <p><strong>Máte pouzdro dlouhé 120 cm?</strong> Obě varianty 3,3 m mají nominálně 4 cm rezervy, Rubicon 360H je o 8 cm delší než uvedený limit. Přeměřte využitelný vnitřní prostor i samostatné špičky.</p>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><a data-nry-feeder-budget-next="reels" href="https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/" style="display:inline-block;padding:12px 14px;background:#176a57;color:white;border-radius:7px;font-weight:700;text-decoration:underline">Porovnat feederové navijáky →</a><a data-nry-feeder-budget-next="advisor" href="https://na-ryby.eu/poradce-vybavy/" style="display:inline-block;padding:12px 14px;border:1px solid #8da49b;color:#203a32;border-radius:7px;font-weight:700;text-decoration:underline">Vybrat celou sestavu →</a></div>
+<p><strong>Potřebujete větší zátěž nebo vybíráte přímo na method feeder?</strong> <a data-nry-feeder-budget-next="method" href="https://na-ryby.eu/nejlepsi-method-feeder-pruty-do-3-500-kc/">Porovnejte tři method feederové pruty do 3 500 Kč →</a></p>
 <p style="font-size:.9em">Technické zdroje, nikoli ověřené partnerské nabídky: Mivardi <a href="https://www.mivardi.cz/prut-rubicon-feeder-330m">330M</a> a <a href="https://www.mivardi.cz/prut-rubicon-feeder-360h">360H</a>; DAM 70395 – katalogová tabulka prodejce Zvejys.lt (DAM Base-X Feeder). Kontrola 30. 11. 2026. Údaje o skutečné dostupnosti a záruce vždy ověřte u konkrétního prodejce.</p>
 </section>
 HTML;
+    }
+    public static function replace_unique_plain_claims($html,$pairs){
+        foreach($pairs as $old=>$new){
+            if(substr_count($html,$old)!==1)continue;
+            $html=preg_replace_callback('~<(p|li|td)\b[^>]*>.*?</\1\s*>~isu',function($m)use($old,$new){
+                // Edit only a unique literal inside a plain text node; never markup or hrefs.
+                if(substr_count($m[0],$old)!==1||preg_match('~<a\b~i',$m[0]))return $m[0];
+                $parts=preg_split('~(<[^>]+>)~s',$m[0],-1,PREG_SPLIT_DELIM_CAPTURE);
+                if(!is_array($parts))return $m[0];
+                foreach($parts as $k=>$part)if($k%2===0&&strpos($part,$old)!==false)$parts[$k]=str_replace($old,$new,$part);
+                return implode('',$parts);
+            },$html);
+        }
+        return $html;
+    }
+    public static function correct_beginner_claims($html){
+        return self::replace_unique_plain_claims($html,array(
+            'bez strachu, že prut přetížíš při každé chybě'=>'pouze při respektování vrhací zátěže konkrétního prutu',
+            'protože víc odpustí technické chyby, snese širší rozsah použití a nezačne tě limitovat hned po pár vycházkách'=>'pokud jeho vrhací zátěž odpovídá naplněnému krmítku a vyhovuje ti jeho akce',
+            'lepší rezerva při těžším košíku a silovějším náhozu'=>'vyšší jmenovitá zátěž podle modelu; nepřetěžovat',
+            'Pokud jsi úplný začátečník a máš tendenci to rvát silou, odolnější varianta bývá bezpečnější.'=>'Jako začátečník trénuj plynulý nához a zvaž naplněné krmítko; silnější prut nenahrazuje správnou techniku.',
+            'Důvod je prostý: začátečník zpravidla ještě přesně neví, kde bude chytat, občas přetíží košík, ne vždy nahazuje čistě a často chce jeden prut na všechno. A právě tady širší rezerva dává větší smysl než jemnější charakter.'=>'Začátečník často neví, kde bude chytat. Proto nejprve zvaž naplněné krmítko, ověř limit prutu a nacvič plynulý nához. Větší jmenovitá zátěž není povolením k přetěžování.',
+            'Ano, ale bez přehánění. Důležité je hlavně to, jak těžká krmítka budeš reálně používat a na jaké vodě. Samotné číslo na blanku není všechno.'=>'Ano. Zvaž celé naplněné krmítko s montáží a respektuj jmenovitou vrhací zátěž i pokyny výrobce. Akci, délku a vyvážení posuzuj samostatně.'
+        ));
     }
     public static function transform($html){
         if(!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false)return $html;
@@ -222,7 +248,10 @@ HTML;
         $hits=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::ANCHOR;}));
         preg_match_all('~<a\b[^>]*\bhref\s*=\s*(["\x27])(https://www\.tkqlhce\.com/[^"\x27]+)\1~i',$html,$links);
         if(count($hits)!==1||count($links[2])!==1)return $html;
-        $out=substr_replace($html,self::panel()."\n",$hits[0][1],0);
+        $top=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::TOP_ANCHOR;}));
+        if(count($top)>1)return $html;
+        $offset=count($top)===1?$top[0][1]:$hits[0][1];
+        $out=substr_replace($html,self::panel()."\n",$offset,0);
         // Only demote the exact duplicate in-content heading; preserve its attributes and body.
         preg_match_all('~<h1\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h1\s*>~iu',$out,$headings,PREG_OFFSET_CAPTURE);
         $duplicate=array_values(array_filter($headings[0],function($m){return self::plain($m[0])===self::INNER_H1;}));
@@ -231,7 +260,7 @@ HTML;
             $new=preg_replace('~</h1\s*>$~i','</h2>',$new,1);
             $out=substr_replace($out,$new,$duplicate[0][1],strlen($old));
         }
-        return $out;
+        return self::correct_beginner_claims($out);
     }
     public static function render($html){
         if(!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'||rtrim(home_url('/'),'/')!=='https://na-ryby.eu'||(int)get_queried_object_id()!==self::ID||!is_single(self::ID))return $html;
@@ -291,18 +320,7 @@ HTML;
             'Kdybych měl poradit jednou větou: pokud přesně nevíš, co chceš, vezmi method feeder prut 3,6 m. V běžné praxi je to rozumnější a univerzálnější cesta.'=>'Nejdřív zvaž naplněné krmítko a změř pouzdro, potom vybírej mezi 3,3 a 3,6 m. Na větší vodě může delší prut dávat smysl, na stísněném břehu často kratší.',
             'Pokud nevíš úplně přesně, kam budeš jezdit a co od prutu čekáš, vezmi 3,6 m.'=>'Pokud zatím nevíš, kam budeš jezdit, začni typickou hmotností naplněného krmítka a místem pro nához.'
         );
-        foreach($pairs as $old=>$new){
-            if(substr_count($html,$old)!==1)continue;
-            $html=preg_replace_callback('~<(p|li|td)\b[^>]*>.*?</\1\s*>~isu',function($m)use($old,$new){
-                // Edit only a unique literal inside a plain text node; never markup or hrefs.
-                if(substr_count($m[0],$old)!==1||preg_match('~<a\b~i',$m[0]))return $m[0];
-                $parts=preg_split('~(<[^>]+>)~s',$m[0],-1,PREG_SPLIT_DELIM_CAPTURE);
-                if(!is_array($parts))return $m[0];
-                foreach($parts as $k=>$part)if($k%2===0&&strpos($part,$old)!==false)$parts[$k]=str_replace($old,$new,$part);
-                return implode('',$parts);
-            },$html);
-        }
-        return $html;
+        return NRY_Feeder_Budget_Model_119714_V1::replace_unique_plain_claims($html,$pairs);
     }
     public static function transform($html){
         if(!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false)return $html;
