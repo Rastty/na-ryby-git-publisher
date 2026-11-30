@@ -111,3 +111,10 @@ check(strpos($corrected,'<td>Pouze při odpovídající vrhací zátěži</td>')
 check(strpos($corrected,'<a href="https://example.test/keep">Původní odkaz</a>')!==false,'original link preserved');
 check($mf::correct_length_claims('<p>Obvykle jistější cesta</p><p>Obvykle jistější cesta</p>')==='<p>Obvykle jistější cesta</p><p>Obvykle jistější cesta</p>','ambiguous phrase unchanged');
 check($mf::correct_length_claims('<p><a href="https://example.test/">Obvykle jistější cesta</a></p>')==='<p><a href="https://example.test/">Obvykle jistější cesta</a></p>','linked text unchanged');
+
+
+$top='<h2>'.$mf::TOP_ANCHOR.'</h2><p>Verdikt.</p>';
+$with_top=str_replace('<h2>'.$mf::ANCHOR.'</h2>',$top.'<h2>'.$mf::ANCHOR.'</h2>',$source);
+$with_panel=$mf::transform($with_top);
+check(strpos($with_panel,$mf::MARKER)!==false && strpos($with_panel,$mf::MARKER)<strpos($with_panel,$top),'concrete cards precede the verdict');
+check(str_replace(array($mf::panel()."\n",'<h2 id="method">'.$mf::INNER_H1.'</h2>'),array('',$heading),$with_panel)===$with_top,'top placement preserves original markup and links');
