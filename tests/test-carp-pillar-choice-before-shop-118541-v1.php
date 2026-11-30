@@ -23,7 +23,7 @@ function get_post($id){return (object)array('ID'=>$id,
 function check($ok,$name){if(!$ok){fwrite(STDERR,"FAILED: $name\n");exit(1);}}
 require dirname(__DIR__).'/carp-pillar-choice-before-shop-118541-v1.php';
 $c='NRY_Carp_Pillar_Choice_118541_V1';
-check(count($GLOBALS['filters'])===2,'two independent scoped filters');
+check(count($GLOBALS['filters'])===3,'three independent scoped filters');
 check($GLOBALS['filters'][0][2]===52,'late scoped filter');
 $merchant='<a href="https://www.chytapust.cz/kaprove-pruty/?campaign=KEEP&amp;sku=KEEP">Prověřit nabídku</a>';
 $anchor='<h2>Výběr</h2><span '. $c::SOURCE_MARKER .'></span>';
@@ -68,3 +68,15 @@ check($d::transform($enhanced)===$enhanced,'budget overlay idempotent');
 $drift=str_replace('click-test-4','click-test-3',$budget);
 check($d::transform($drift)===$drift,'unique merchant count drift fails closed');
 echo "PASS carp-budget-pair: practical comparison, original HTML preserved\n";
+
+
+$e='NRY_Carp_5000_Variant_V1';
+$premium='<h2>'.$e::ANCHOR.'</h2><p>Delphin ETNA E3 Mivardi G50 MK2 Okuma 8K</p><h2>Srovnávací tabulka parametrů</h2><h2>Časté chyby při výběru prutu do 5 000 Kč</h2>'.str_repeat('<a href="https://www.jdoqocy.com/click-test">Nabídka</a>',4).str_repeat('<p>Informace pro výběr prutu.</p>',60);
+$result=$e::transform($premium);
+check($result!==$premium,'premium variant panel inserted');
+check(substr_count($result,'data-nry-carp-5000-card=')===3,'three premium cards');
+check(str_replace($e::panel()."\n",'',$result)===$premium,'original source and four merchant occurrences unchanged');
+check($e::transform($result)===$result,'premium idempotence');
+check($e::transform($premium.'<a href="https://www.jdoqocy.com/click-other">other</a>')===$premium.'<a href="https://www.jdoqocy.com/click-other">other</a>','merchant drift blocked');
+check($e::transform(str_replace($e::ANCHOR,'Editor changed anchor',$premium))===str_replace($e::ANCHOR,'Editor changed anchor',$premium),'source drift blocked');
+echo "PASS carp-5000 variant: three evidence cards and unchanged original source\n";
