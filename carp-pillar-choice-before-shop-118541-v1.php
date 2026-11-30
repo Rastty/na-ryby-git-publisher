@@ -81,3 +81,53 @@ final class NRY_Carp_Pillar_Choice_118541_V1 {
     }
 }
 NRY_Carp_Pillar_Choice_118541_V1::boot();
+
+/** Existing budget guide: decision panel, independent of the pillar and spinning writer. */
+final class NRY_Carp_Budget_Pair_V1 {
+    const URL='https://na-ryby.eu/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/';
+    const SLUG='nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber';
+    const TITLE='Nejlepší kaprové pruty do 3 000 Kč: Srovnání a výběr';
+    const ANCHOR='Pro koho mají kaprové pruty do 3 000 Kč největší smysl';
+    const MARKER='data-nry-carp-budget-pair="v1"';
+    private static function plain($s) {return trim(preg_replace('~\s+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
+    public static function panel() {
+        return <<<'HTML'
+<section data-nry-carp-budget-pair="v1" aria-labelledby="nry-carp-budget-heading" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
+<h2 id="nry-carp-budget-heading" style="margin-top:0">Rozpočet 3 000 Kč: jeden prut, nebo dvojice do auta?</h2>
+<p>Nejdřív si ujasněte, zda je 3 000 Kč limit za jeden prut, nebo za oba. Stejná cena na štítku neznamená stejnou cenu za kus. U historických akcí 1+1 ověřte, zda skutečně dostanete dva pruty a zda akce stále platí.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+<div data-nry-carp-budget-card="pair" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Chci dva pruty</h3><p>DAM Iconic a Mivardi Alcon jsou v původním výběru uvedeny jako 1+1. U DAM ověřte přesnou generaci, u obou počet kusů a celkovou cenu. Mivardi má katalogové balení po dvou; to nepotvrzuje dostupnost konkrétní obchodní akce.</p></div>
+<div data-nry-carp-budget-card="transport" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Mám krátké pouzdro</h3><p>Prologic 72810 má podle prodejce 126 cm, Mivardi 360H podle výrobce 127 cm. Shimano TX2A12300 má 187 cm. Délku DAM Iconic v přesné původní variantě ověřte; nezaměňujte s Iconic2.</p></div>
+<div data-nry-carp-budget-card="single" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Chci jeden dvoudíl</h3><p>Shimano TX2A12300: 3,66 m, 3 lb, 346 g, dva díly. Výrobce potvrzuje transport 187 cm. Porovnejte jej s DAM v ruce; značka ani počet dílů samy o sobě nezaručují lepší odhoz.</p></div>
+</div>
+<h3>Kolik zaplatíte za oba pruty?</h3>
+<p>Modelový rozpočet, nikoli aktuální ceny uvedených výrobků:</p>
+<div role="region" aria-label="Srovnání ceny dvojice prutů" tabindex="0" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:420px"><thead><tr><th scope="col">Nabídka</th><th scope="col">Cena dvojice</th><th scope="col">Včetně dopravy 100 Kč</th></tr></thead><tbody><tr><th scope="row">Sada 1+1 za 2 800 Kč</th><td>2 800 Kč</td><td>2 900 Kč</td></tr><tr><th scope="row">Dva kusy po 1 400 Kč</th><td>2 800 Kč</td><td>2 900 Kč</td></tr><tr><th scope="row">Dva kusy po 1 600 Kč</th><td>3 200 Kč</td><td>3 300 Kč</td></tr></tbody></table></div>
+<p>Při limitu 3 000 Kč včetně dopravy 100 Kč je strop 1 450 Kč za jeden samostatně kupovaný prut. Pokud potřebujete i dva navijáky, vlasec, pouzdro nebo koncovou montáž, jejich výdaje odečtěte předem. Přepočítejte podle skutečné ceny v košíku.</p>
+<h3>Kontrola transportu před objednáním</h3>
+<p>Při využitelné vnitřní délce pouzdra 130 cm vychází nominální rezerva 4 cm u Prologic a 3 cm u Mivardi. Shimano přesahuje limit o 57 cm. U DAM bez potvrzené délky nelze shodu vyhodnotit. Přeměřte vnitřní prostor, polstrování a šířku u oček; nominální rezerva není zárukou bezpečného uložení.</p>
+<p><strong>Libráž není vrhací zátěž v gramech.</strong> 3 lb a 3,25 lb jsou testovací křivky. Nepřevádějte je mechanicky na maximální hmotnost olova. Dodržujte pokyny výrobce pro konkrétní prut a celou odhazovanou sestavu.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><a data-nry-carp-budget-next="reels" href="https://na-ryby.eu/nejlepsi-kaprove-navijaky/" style="display:inline-block;padding:12px 14px;min-height:24px;background:#176a57;color:#fff;border-radius:7px;font-weight:700;text-decoration:underline">Porovnat kaprové navijáky →</a><a data-nry-carp-budget-next="advisor" href="https://na-ryby.eu/poradce-vybavy/" style="display:inline-block;padding:12px 14px;min-height:24px;color:#203a32;border:1px solid #8da49b;border-radius:7px;font-weight:700;text-decoration:underline">Vybrat celou sestavu →</a></div>
+<p style="font-size:.9em">Podklady k přesným variantám: <a href="https://fish.shimano.com/en-GB/product/rods/carp/carp/p-tribal-tx-2a-carp.html">Shimano TX-2A</a>, <a href="https://www.mivardi.cz/prut-alcon-carp-mk2-360h-sada-1-1">Mivardi Alcon 360H</a>, <a href="https://www.rybashop.com/en/prologic-c-series-sc-ar-360m-325lbs-3-sec">Prologic 72810 (údaj prodejce)</a>. Ověřeno 30. 11. 2026; nikoli vlastní test ani kontrola affiliate dostupnosti.</p>
+</section>
+HTML;
+    }
+    public static function transform($html) {
+        if(!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false)return $html;
+        foreach(array('DAM Iconic Carp','Shimano TX-2A','Prologic C-Series','Mivardi Alcon Carp MK2','Porovnávací tabulka: kaprové pruty do 3 000 Kč z Chyť a pusť') as $n)
+            if(strpos(self::plain($html),$n)===false)return $html;
+        preg_match_all('~<h2\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h2\s*>~iu',$html,$matches,PREG_OFFSET_CAPTURE);
+        $hits=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::ANCHOR;}));
+        preg_match_all('~<a\b[^>]*\bhref\s*=\s*(["\x27])(https://www\.tkqlhce\.com/[^"\x27]+)\1~i',$html,$links);
+        if(count($hits)!==1||count(array_unique($links[2]))!==5)return $html;
+        return substr_replace($html,self::panel()."\n",$hits[0][1],0);
+    }
+    public static function render($html) {
+        if(!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'||rtrim(home_url('/'),'/')!=='https://na-ryby.eu')return $html;
+        $id=(int)get_queried_object_id();$p=get_post($id);
+        if(!$p||$id<=0||!is_single($id)||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'||$p->post_name!==self::SLUG||get_permalink($id)!==self::URL||substr($p->post_date,0,10)!=='2026-03-21'||self::plain($p->post_title)!==self::TITLE||strpos(self::plain($p->post_content),self::ANCHOR)===false)return $html;
+        return self::transform($html);
+    }
+    public static function boot(){if(function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);}
+}
+NRY_Carp_Budget_Pair_V1::boot();

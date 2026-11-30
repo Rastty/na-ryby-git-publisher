@@ -23,7 +23,7 @@ function get_post($id){return (object)array('ID'=>$id,
 function check($ok,$name){if(!$ok){fwrite(STDERR,"FAILED: $name\n");exit(1);}}
 require dirname(__DIR__).'/carp-pillar-choice-before-shop-118541-v1.php';
 $c='NRY_Carp_Pillar_Choice_118541_V1';
-check(count($GLOBALS['filters'])===1,'one filter');
+check(count($GLOBALS['filters'])===2,'two independent scoped filters');
 check($GLOBALS['filters'][0][2]===52,'late scoped filter');
 $merchant='<a href="https://www.chytapust.cz/kaprove-pruty/?campaign=KEEP&amp;sku=KEEP">Prověřit nabídku</a>';
 $anchor='<h2>Výběr</h2><span '. $c::SOURCE_MARKER .'></span>';
@@ -55,3 +55,16 @@ foreach (array('id'=>118542,'admin'=>true,'preview'=>true,'loop'=>false,
     $GLOBALS['ctx'][$key]=$old;
 }
 echo "PASS carp-pillar-choice-before-shop: exact public context, immutable merchant link, fail closed\n";
+
+$d='NRY_Carp_Budget_Pair_V1';
+$budget='<h2>'.$d::ANCHOR.'</h2><p>DAM Iconic Carp Shimano TX-2A Prologic C-Series Mivardi Alcon Carp MK2</p><h2>Porovnávací tabulka: kaprové pruty do 3 000 Kč z Chyť a pusť</h2>';
+for($i=0;$i<5;$i++)$budget.='<a href="https://www.tkqlhce.com/click-test-'.$i.'">Nabídka</a>';
+$budget.=str_repeat('<p>Informace pro výběr prutu.</p>',120);
+$enhanced=$d::transform($budget);
+check($enhanced!==$budget,'budget panel inserted');
+check(substr_count($enhanced,'data-nry-carp-budget-card=')===3,'three budget decisions');
+check(str_replace($d::panel()."\n",'',$enhanced)===$budget,'all original HTML and merchant hrefs unchanged');
+check($d::transform($enhanced)===$enhanced,'budget overlay idempotent');
+$drift=str_replace('click-test-4','click-test-3',$budget);
+check($d::transform($drift)===$drift,'unique merchant count drift fails closed');
+echo "PASS carp-budget-pair: practical comparison, original HTML preserved\n";
