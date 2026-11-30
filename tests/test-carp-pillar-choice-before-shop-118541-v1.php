@@ -118,3 +118,11 @@ $with_top=str_replace('<h2>'.$mf::ANCHOR.'</h2>',$top.'<h2>'.$mf::ANCHOR.'</h2>'
 $with_panel=$mf::transform($with_top);
 check(strpos($with_panel,$mf::MARKER)!==false && strpos($with_panel,$mf::MARKER)<strpos($with_panel,$top),'concrete cards precede the verdict');
 check(str_replace(array($mf::panel()."\n",'<h2 id="method">'.$mf::INNER_H1.'</h2>'),array('',$heading),$with_panel)===$with_top,'top placement preserves original markup and links');
+
+
+$beginner_claim='<p>Dává smysl bez strachu, že prut přetížíš při každé chybě.</p><table><tr><td>lepší rezerva při těžším košíku a silovějším náhozu</td></tr></table><a href="https://example.test/keep">Původní odkaz</a>';
+$beginner_corrected=$ff::correct_beginner_claims($beginner_claim);
+check(strpos($beginner_corrected,'pouze při respektování vrhací zátěže konkrétního prutu')!==false,'beginner verdict no longer promises overload protection');
+check(strpos($beginner_corrected,'vyšší jmenovitá zátěž podle modelu; nepřetěžovat')!==false,'beginner table corrected');
+check(strpos($beginner_corrected,'<a href="https://example.test/keep">Původní odkaz</a>')!==false,'beginner correction preserves links');
+check(strpos($ff::panel(),'data-nry-feeder-budget-next="method"')!==false,'reciprocal method route');
