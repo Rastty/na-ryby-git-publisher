@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-11-30.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 30. 11. 2026 — kaprové pruty do 5 000 Kč: varianty, rozpočet a důvěryhodnost (branch / release pending)
+
+- Existující /nejlepsi-kaprove-pruty-pod-5000-kc/ doplněn o tři responzivní modelové karty: ETNA E3 360/3 lb 334 g/187 cm (2 díly) a 348 g/126 cm (3 díly) dle výrobce; Okuma 8K-CA-1202MH 300 g, 2 díly, medium fast dle výrobce, transport UNKNOWN; Mivardi G50 MIV-G502390SH 202 cm dle prodejce, cenový limit 5 000 Kč není potvrzen (srovnávač uvádí vyšší cenu). Přiznáno, že čtyři stávající obchodní odkazy používají jediný historický cíl; žádné nové affiliate URL, žádné merchant GETs, žádné WP DB writes. Dva modelové rozpočty kompletní sestavy a tři interní cesty. Reuse existujícího modulu a proof, bez nového workflow. Public source načten, CI/přesné public proof nové změny a ekonomika pending. Merge až po potvrzení předchozího release a vyřešení samostatného spinning writeru. 
+- #443 MERGED 0dc6eaf31cbb250dc06d56fbda7c90065c9b6ba1; anonymní veřejné čtení 30.11. potvrzuje nové karty a rozpočet na /nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/. Přesný GitHub protected deploy/public proof receipt v tomto běhu nezískán. Další obchodní priorita: schválené konkrétní produktové cíle místo společného historického odkazu, bez obcházení CJ entitlement.
+
 ## TURBO 30. 11. 2026 — kaprové pruty do 3 000 Kč: cena dvojice a transport (branch / release pending)
 
 - Existující článek /nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/ rozšířen o tři rozhodovací karty, modelové náklady dvojice vs 1+1, limit 1 450 Kč/kus při dopravě 100 Kč, transportní kontrolu 130 cm, zdrojované Shimano 187 cm a Mivardi 127 cm, Prologic 126 cm dle prodejce. DAM Iconic bez doložené přesné transportní délky, nezaměňovat s Iconic2. Dvě interní cesty na navijáky a poradce; 5 původních unikátních merchant cílů beze změny. Bez nových cen konkrétních produktů, JS, tracking či WP writes. Public proof po exact protected deploy. Mobilní browser a ekonomika UNKNOWN.

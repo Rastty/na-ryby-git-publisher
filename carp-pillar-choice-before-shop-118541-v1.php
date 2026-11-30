@@ -131,3 +131,53 @@ HTML;
     public static function boot(){if(function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);}
 }
 NRY_Carp_Budget_Pair_V1::boot();
+
+
+/** Existing premium-budget guide; no stored edits or new affiliate destinations. */
+final class NRY_Carp_5000_Variant_V1 {
+    const URL='https://na-ryby.eu/nejlepsi-kaprove-pruty-pod-5000-kc/';
+    const SLUG='nejlepsi-kaprove-pruty-pod-5000-kc';
+    const TITLE='Nejlepší kaprové pruty pod 5000 Kč: Srovnání a tipy (2026)';
+    const ANCHOR='TOP 3 výběr: Kaprové pruty do 5 000 Kč';
+    const MARKER='data-nry-carp-5000-variant="v1"';
+    private static function plain($s){return trim(preg_replace('~\s+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
+    public static function panel(){return <<<'HTML'
+<section data-nry-carp-5000-variant="v1" aria-labelledby="nry-carp-5000-title" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
+<h2 id="nry-carp-5000-title" style="margin-top:0">Který prut do 5 000 Kč opravdu dává smysl?</h2>
+<p>Rozhodujte podle přesné varianty a celého košíku. Původní trojice níže je seznam kandidátů, nikoli potvrzený aktuální žebříček pod 5 000 Kč. Uvedené odkazy vedou na stejný historický obchodní odkaz, nikoli na tři samostatně ověřené produktové nabídky.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+<div data-nry-carp-5000-card="etna" style="background:white;border:1px solid #c5d6d1;border-radius:9px;padding:14px"><h3 style="margin-top:0">Delphin ETNA E3: běžná voda</h3><p><strong>360 cm / 3 lb</strong>. Výrobce uvádí u dvoudílu 334 g a 187 cm ve složeném stavu; u třídílu 348 g a 126 cm. Stejné označení délky a libráže tedy nestačí. Třídíl ušetří 61 cm přepravní délky za rozdíl 14 g.</p></div>
+<div data-nry-carp-5000-card="okuma" style="background:white;border:1px solid #c5d6d1;border-radius:9px;padding:14px"><h3 style="margin-top:0">Okuma 8K: lehčí dvoudíl</h3><p><strong>8K-CA-1202MH, 360 cm / 3 lb</strong>. Evropský katalog uvádí 300 g, dva díly a akci medium fast. Přepravní délka v této tabulce chybí: vyžádejte si ji před koupí. O 34 g lehčí než uvedený dvoudíl Etna, nikoli automaticky lepší při zdolávání.</p></div>
+<div data-nry-carp-5000-card="mivardi" style="background:white;border:1px solid #c5d6d1;border-radius:9px;padding:14px"><h3 style="margin-top:0">Mivardi G50 MK2: až po kontrole ceny</h3><p><strong>MIV-G502390SH, 3,9 m / 3,5 lb</strong>. Prodejní specifikace uvádí dva díly a transport 202 cm. Cenová srovnání tuto variantu uvádějí i nad 5 000 Kč; proto ji nepovažujte za potvrzenou rozpočtovou volbu. Nezaměňujte s G50 SHX, FC ani spodovou verzí.</p></div>
+</div>
+<h3>Kolik zbude na naviják a zbytek sestavy?</h3>
+<p>Ilustrační rozdělení celkového rozpočtu 5 000 Kč na jednu sestavu, nikoli skutečné ceny produktů:</p>
+<div role="region" aria-label="Modelové rozpočty kompletní sestavy" tabindex="0" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:380px"><thead><tr><th scope="col">Položka</th><th scope="col">Vyvážená sestava</th><th scope="col">Dražší prut</th></tr></thead><tbody><tr><th scope="row">Prut</th><td>2 000 Kč</td><td>3 500 Kč</td></tr><tr><th scope="row">Naviják</th><td>2 100 Kč</td><td>900 Kč</td></tr><tr><th scope="row">Vlasec, montáž, doprava</th><td>900 Kč</td><td>600 Kč</td></tr><tr><th scope="row">Celkem</th><td>5 000 Kč</td><td>5 000 Kč</td></tr></tbody></table></div>
+<p>U vlastní sestavy odečtěte nejprve cenu chybějícího navijáku, vlasce, montáže a dopravy. Jestli už naviják máte, můžete větší část rozpočtu přesunout do prutu. Z uvedených příkladů nelze odvodit dostupnost ani kvalitu konkrétního navijáku.</p>
+<h3>Co si ověřit před objednáním</h3>
+<ul><li>Máte pouzdro s využitelnou délkou 130 cm? Etna třídíl má nominálně 4 cm rezervy, dvoudíl přesahuje o 57 cm. G50 přesahuje o 72 cm; u Okumy zatím výsledek neznáme. Změřte i prostor pro očka a polstrování.</li><li>Lovíte převážně blízko, nebo skutečně potřebujete delší odhoz? Vyšší libráž ani větší první očko samy nezaručují vzdálenost hodu. Libráž není maximální vrhací zátěž.</li><li>Ověřte konkrétní objednací kód, počet dílů, cenu jednoho kusu, dodání, servis a dostupnost náhradní špičky. Přesná varianta musí souhlasit s objednávkou.</li></ul>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><a data-nry-carp-5000-next="budget" href="https://na-ryby.eu/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/" style="display:inline-block;padding:12px 14px;background:#176a57;color:white;border-radius:7px;font-weight:700;text-decoration:underline">Levnější pruty do 3 000 Kč →</a><a data-nry-carp-5000-next="reels" href="https://na-ryby.eu/nejlepsi-kaprove-navijaky/" style="display:inline-block;padding:12px 14px;border:1px solid #8da49b;color:#203a32;border-radius:7px;font-weight:700;text-decoration:underline">Porovnat navijáky →</a><a data-nry-carp-5000-next="advisor" href="https://na-ryby.eu/poradce-vybavy/" style="display:inline-block;padding:12px 14px;border:1px solid #8da49b;color:#203a32;border-radius:7px;font-weight:700;text-decoration:underline">Vybrat celou výbavu →</a></div>
+<p style="font-size:.9em">Podklady: <a href="https://delphin.sk/delphin-etna-e3-2-parts">Delphin – technické varianty</a>, <a href="https://okumafishing.eu/product/8k-carp/">Okuma – evropská specifikace</a>, <a href="https://www.modernirybar.cz/p/mivardi-prut-g50-carp-mk2-39m-35lb/56447">G50 – prodejní parametry</a> a <a href="https://www.zbozi.cz/vyrobek/mivardi-g50-carp-mk2-390-cm-3-5-lb/">cenové srovnání G50</a>. Kontrola 30. 11. 2026; nejde o vlastní test, garanci skladovosti ani ověřenou partnerskou cenu.</p>
+</section>
+HTML;
+    }
+    public static function transform($html){
+        if(!is_string($html)||strlen($html)<1000||strlen($html)>300000||strpos($html,self::MARKER)!==false)return $html;
+        foreach(array('Delphin ETNA E3','Mivardi G50 MK2','Okuma 8K','Srovnávací tabulka parametrů','Časté chyby při výběru prutu do 5 000 Kč') as $n)
+            if(stripos(self::plain($html),$n)===false)return $html;
+        preg_match_all('~<h2\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h2\s*>~iu',$html,$matches,PREG_OFFSET_CAPTURE);
+        $hits=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::ANCHOR;}));
+        preg_match_all('~<a\b[^>]*\bhref\s*=\s*(["\x27])(https://www\.jdoqocy\.com/[^"\x27]+)\1~i',$html,$links);
+        if(count($hits)!==1||count($links[2])!==4||count(array_unique($links[2]))!==1)return $html;
+        return substr_replace($html,self::panel()."\n",$hits[0][1],0);
+    }
+    public static function render($html){
+        if(!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'||rtrim(home_url('/'),'/')!=='https://na-ryby.eu')return $html;
+        $id=(int)get_queried_object_id();if($id<=0||in_array($id,array(38064,42671),true))return $html;
+        $p=get_post($id);
+        if(!$p||!is_single($id)||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'||$p->post_name!==self::SLUG||get_permalink($id)!==self::URL||substr($p->post_date,0,10)!=='2026-03-12'||self::plain($p->post_title)!==self::TITLE||strpos(self::plain($p->post_content),self::ANCHOR)===false)return $html;
+        return self::transform($html);
+    }
+    public static function boot(){if(function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);}
+}
+NRY_Carp_5000_Variant_V1::boot();
