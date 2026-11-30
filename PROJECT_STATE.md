@@ -1,6 +1,11 @@
 # Na-Ryby.eu — PROJECT_STATE
 
-**Aktualizováno: 2026-11-29.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+**Aktualizováno: 2026-11-30.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+
+## TURBO 30. 11. 2026 — kaprové pruty do 3 000 Kč: cena dvojice a transport (branch / release pending)
+
+- Existující článek /nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/ rozšířen o tři rozhodovací karty, modelové náklady dvojice vs 1+1, limit 1 450 Kč/kus při dopravě 100 Kč, transportní kontrolu 130 cm, zdrojované Shimano 187 cm a Mivardi 127 cm, Prologic 126 cm dle prodejce. DAM Iconic bez doložené přesné transportní délky, nezaměňovat s Iconic2. Dvě interní cesty na navijáky a poradce; 5 původních unikátních merchant cílů beze změny. Bez nových cen konkrétních produktů, JS, tracking či WP writes. Public proof po exact protected deploy. Mobilní browser a ekonomika UNKNOWN.
+- #442 LIVE: [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46378122271) SUCCESS, [public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46379645405) SUCCESS pro pruty i tři navijákové průvodce. Aktivní samostatná větev growth/spinning-rod-fit-20261130 s poradcem přívlačových prutů; nezasahovat, koordinovat merge a případný konflikt PROJECT_STATE.
 
 ## TURBO 29. 11. 2026 — přívlačové pruty do 3 000 Kč: skutečné parametry a sestava (branch / release pending)
 
