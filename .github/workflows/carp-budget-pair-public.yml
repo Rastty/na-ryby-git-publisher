@@ -124,7 +124,10 @@ jobs:
           h=raw.decode('utf-8');p=Feeder();p.feed(h)
           assert p.canonical==[URL3] and p.panels==1 and p.cards==['dam','rubicon330','rubicon360'] and p.h1==1
           assert len([x for x in p.links if x.startswith('https://www.tkqlhce.com/')])==1
-          assert p.paths==[('reels','https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/'),('advisor','https://na-ryby.eu/poradce-vybavy/')]
+          assert p.paths==[('reels','https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/'),('advisor','https://na-ryby.eu/poradce-vybavy/'),('method','https://na-ryby.eu/nejlepsi-method-feeder-pruty-do-3-500-kc/')]
+          assert 'bez strachu, že prut přetížíš při každé chybě' not in h
+          assert 'pouze při respektování vrhací zátěže konkrétního prutu' in h
+          assert 'Rychlé shrnutí rozdílu a stručný verdikt' in h and h.index('data-nry-feeder-budget-model="v1"') < h.rindex('Rychlé shrnutí rozdílu a stručný verdikt')
           for n in ('350 g','218 g','231 g','116 cm','128 cm','110 g','132 g'):
               assert n in h,n
           print('FEEDER_BUDGET_MODELS_PUBLIC_VERIFIED three cards, one historic merchant occurrence, one H1, two relevant paths; economics UNKNOWN')
