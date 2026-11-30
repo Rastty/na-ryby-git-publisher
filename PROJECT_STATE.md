@@ -2,6 +2,12 @@
 
 **Aktualizováno: 2026-11-30.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## TURBO 30. 11. 2026 — historický kaprový podběrák (candidate, release pending)
+
+- Existující /jak-vybrat-ten-nejlepsi-rybarsky-podberak-na-kapry/ (29.4.2023) doplněn v samostatné větvi o tři responzivní scénáře, vysvětlení 42/50 palců, modelové celkové náklady, metodiku šetrného podebrání a dvě first-party cesty. Čtyři přesné textové korekce pouze při shodě textu; žádné nové affiliate cíle, telemetry, JS, WP DB writes či paralelní workflow. Zdroj veřejně indexovaný, čerstvé raw REST/source ID není dostupné; při jakémkoli driftu transformace fail closed. Exact CI a public proof pending, browser a ekonomika UNKNOWN.
+- #445 MERGED 81fe7681f3aa0bed5511abc66d3e367cacdd5207; při nezávislém čtení v tomto běhu starý veřejný obsah, přesný public proof zatím nepotvrzen. #446 otevřená samostatná větev method feederu, netknuta. Tento kandidát nesmí být sloučen před dokončením předchozího release a koordinací jednoho writeru, ověřením čerstvého zdroje a CI. #240/Core #1943 nadále blokuje neověřené affiliate přesměrování.
+- Obchodní priorita: konkrétní autorizované obchodní cíle a real-user/affiliate evidence, nikoli odhad výnosu z existence panelů.
+
 ## TURBO 30. 11. 2026 — první feeder do 2 000 Kč: konkrétní modely a zatížení (branch / release pending)
 
 - Existující #119714 /nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/ doplněn o tři responzivní modelové karty (DAM 70395 350 g/116 cm/90 g dle prodejce; Rubicon 330M 218 g/116 cm/80 g a 360H 231 g/128 cm/100 g dle výrobce), čtyři příklady plné hmotnosti krmítka včetně 110 g nad všemi štítky, modelový rozpočet celé sestavy a dvě interní cesty. Explicitně neslibuje bezpečnost ani toleranci přetížení; původní přesný duplicitní obsahový H1 demotován, atributy zachovány. Jediný historický affiliate href nezměněn; #240/Core #1943 nadále blokuje neověřené affiliate přesměrování. Bez nových affiliate URL, JS, telemetry a WP DB writes. Reuse existujícího rod modulu a proof, bez nového workflow. Public source a zdroje parametrů načteny, CI a nové public proof pending; browser/ekonomika UNKNOWN. Merge až po #444 exact public proof a koordinaci one-writer.
