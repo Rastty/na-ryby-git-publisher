@@ -77,4 +77,30 @@ jobs:
           for n in ('1 450 Kč','187 cm','127 cm','126 cm','57 cm','346 g'):
               assert n in h,n
           print('CARP_BUDGET_PAIR_PUBLIC_VERIFIED three cards, five historic merchant targets, two relevant paths; economics UNKNOWN')
+          import time
+          time.sleep(2)
+          URL2='https://na-ryby.eu/nejlepsi-kaprove-pruty-pod-5000-kc/'
+          class Premium(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.canonical=[];self.cards=[];self.panels=0;self.links=[];self.paths=[]
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t=='link' and 'canonical' in (a.get('rel') or '').split():self.canonical.append(a.get('href'))
+                  if t=='section' and a.get('data-nry-carp-5000-variant')=='v1':self.panels+=1
+                  if t=='div' and 'data-nry-carp-5000-card' in a:self.cards.append(a['data-nry-carp-5000-card'])
+                  if t=='a':
+                      self.links.append(a.get('href',''))
+                      if 'data-nry-carp-5000-next' in a:self.paths.append((a['data-nry-carp-5000-next'],a.get('href')))
+          with guarded_urlopen(Request(URL2+'?nry_release_readback=20261130',headers={'User-Agent':'NaRybyEditorialProof/1.0','Cache-Control':'no-cache'}),timeout=25) as r:
+              assert r.status==200 and r.geturl().split('?')[0]==URL2
+              raw=r.read(1500001)
+          assert len(raw)<=1500000
+          h=raw.decode('utf-8');p=Premium();p.feed(h)
+          assert p.canonical==[URL2] and p.panels==1 and p.cards==['etna','okuma','mivardi']
+          merchant=[x for x in p.links if x.startswith('https://www.jdoqocy.com/')]
+          assert len(merchant)==4 and len(set(merchant))==1
+          assert p.paths==[('budget',URL),('reels','https://na-ryby.eu/nejlepsi-kaprove-navijaky/'),('advisor','https://na-ryby.eu/poradce-vybavy/')]
+          for n in ('334 g','348 g','300 g','187 cm','126 cm','202 cm','61 cm'):
+              assert n in h,n
+          print('CARP_5000_VARIANT_PUBLIC_VERIFIED three cards, four historic merchant occurrences, three relevant paths; economics UNKNOWN')
           PY
