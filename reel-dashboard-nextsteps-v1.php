@@ -452,9 +452,19 @@ final class NRY_Spinning_Rods_Pairing_V1 {
 <section data-nry-spinning-rod-pairing="v1" aria-labelledby="nry-spin-rods-specs" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
 <h2 id="nry-spin-rods-specs" style="margin-top:0">SEMA Zuul 5–25 g vs ZFISH Skynet 5–35 g: skutečné parametry</h2>
 <p><strong>Překvapivý rozdíl:</strong> Skynet má vyšší horní vrhací zátěž, ale je podle katalogu o 21 g lehčí než delší Zuul. Vyšší gramáž tedy sama o sobě neznamená těžší prut. Oba modely už mají v článku vlastní obchodní nabídky; aktuální cenu a dostupnost ověřte před nákupem.</p>
+<div data-nry-rod-fit-tool hidden style="display:none;padding:14px;margin:16px 0;background:#fff;border:1px solid #c5d6d1;border-radius:10px">
+<h3 style="margin-top:0">Který prut odpovídá vaší nástraze a přepravě?</h3>
+<p>Zadejte skutečnou hmotnost celé odhazované sestavy, nikoli jen jigové hlavičky. Délka obalu je využitelný vnitřní rozměr. Výsledek porovnává katalogové údaje; nezaručuje bezpečnost náhozu ani fyzické uložení.</p>
+<form data-nry-rod-fit-form>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"><button type="button" data-nry-rod-preset="12:130" style="min-height:44px;padding:8px 12px;border:1px solid #8da49b;border-radius:7px;background:#fff;color:#203a32">Lehčí nástraha: 12 g / 130 cm</button><button type="button" data-nry-rod-preset="23:125" style="min-height:44px;padding:8px 12px;border:1px solid #8da49b;border-radius:7px;background:#fff;color:#203a32">Kratší obal: 23 g / 125 cm</button><button type="button" data-nry-rod-preset="31:" style="min-height:44px;padding:8px 12px;border:1px solid #8da49b;border-radius:7px;background:#fff;color:#203a32">Těžší nástraha: 31 g</button></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">
+<label for="nry-rod-lure" style="font-weight:600">Celková hmotnost nástrahy (g)<input id="nry-rod-lure" data-nry-rod-lure type="number" min="0.1" max="200" step="0.1" inputmode="decimal" placeholder="např. 23" style="display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:8px"></label>
+<label for="nry-rod-case" style="font-weight:600">Vnitřní délka obalu (cm)<input id="nry-rod-case" data-nry-rod-case type="number" min="1" max="300" step="1" inputmode="numeric" placeholder="např. 125" style="display:block;width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:8px"></label>
+</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><button type="submit" style="min-height:44px;padding:10px 18px;background:#176a57;color:#fff;border:1px solid #176a57;border-radius:7px;font-size:16px;font-weight:700">Porovnat pruty</button><button type="reset" style="min-height:44px;padding:10px 18px;background:#fff;color:#203a32;border:1px solid #8da49b;border-radius:7px">Vymazat</button></div>
+<p role="status" aria-live="polite" data-nry-rod-summary style="margin:0">Vyberte příklad nebo zadejte vlastní hodnoty. Oba modely zůstávají viditelné.</p></form></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
-<div data-nry-spinning-rod-card="zuul" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">SEMA Zuul Spinning L 240</h3><p><strong>2,40 m · 5–25 g</strong></p><p>145 g · 2 díly · transport 126 cm.</p><p>Delší kandidát na běžnou přívlač s menšími až středními nástrahami. Přesná varianta 1751240ES. Pokud máte krátký obal, změřte jeho využitelný vnitřek.</p></div>
-<div data-nry-spinning-rod-card="skynet" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">ZFISH Skynet 228</h3><p><strong>2,28 m · 5–35 g</strong></p><p>124 g · 2 díly · transport 119 cm.</p><p>Kandidát pro širší hmotnostní rozsah nástrah. Výrobce uvádí rychlou akci; kód ZF-8576. Nezaměňujte s modelem Skynet 2,10 m / 2–10 g.</p></div>
+<div data-nry-spinning-rod-card="zuul" data-min-cast="5" data-max-cast="25" data-transport="126" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">SEMA Zuul Spinning L 240</h3><p><strong>2,40 m · 5–25 g</strong></p><p>145 g · 2 díly · transport 126 cm.</p><p>Delší kandidát na běžnou přívlač s menšími až středními nástrahami. Přesná varianta 1751240ES. Pokud máte krátký obal, změřte jeho využitelný vnitřek.</p><p data-nry-rod-result hidden style="display:none;margin:12px 0 0;padding:10px;border:1px solid #c5d6d1;border-radius:7px;font-weight:600"></p></div>
+<div data-nry-spinning-rod-card="skynet" data-min-cast="5" data-max-cast="35" data-transport="119" style="padding:14px;background:#fff;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">ZFISH Skynet 228</h3><p><strong>2,28 m · 5–35 g</strong></p><p>124 g · 2 díly · transport 119 cm.</p><p>Kandidát pro širší hmotnostní rozsah nástrah. Výrobce uvádí rychlou akci; kód ZF-8576. Nezaměňujte s modelem Skynet 2,10 m / 2–10 g.</p><p data-nry-rod-result hidden style="display:none;margin:12px 0 0;padding:10px;border:1px solid #c5d6d1;border-radius:7px;font-weight:600"></p></div>
 </div>
 <h3>Kolik opravdu váží vaše nástraha?</h3>
 <p>Vrhací zátěž se posuzuje podle celé odhazované sestavy, ne jen čísla na jigové hlavičce. Zvažte gumu, háček, zátěž a další připojené části dohromady. Příklady níže jsou ilustrativní, nikoli naměřené vlastnosti konkrétních nástrah.</p>
@@ -491,20 +501,27 @@ HTML;
         }
         return $html;
     }
-    public static function render($html) {
-        if (!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()
+    private static function eligible($loop=false) {
+        if (!is_singular('post')||is_admin()||is_preview()||($loop&&(!is_main_query()||!in_the_loop()))
             ||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'
-            ||rtrim(home_url('/'),'/')!=='https://na-ryby.eu') return $html;
+            ||rtrim(home_url('/'),'/')!=='https://na-ryby.eu') return false;
         $id=(int)get_queried_object_id();$p=get_post($id);
         if (!$p||$id<=0||!is_single($id)||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'
             ||$p->post_name!==self::SLUG||get_permalink($id)!==self::URL
             ||substr($p->post_date,0,10)!=='2026-05-30'||self::plain($p->post_title)!==self::TITLE
-            ||strpos(self::plain($p->post_content),self::ANCHOR)===false) return $html;
-        return self::transform($html);
+            ||strpos(self::plain($p->post_content),self::ANCHOR)===false) return false;
+        return true;
+    }
+    public static function render($html) { return self::eligible(true)?self::transform($html):$html; }
+    public static function enqueue() {
+        if (self::eligible()&&function_exists('wp_enqueue_script')&&function_exists('plugins_url'))
+            wp_enqueue_script('nry-spinning-rod-fit-v1',plugins_url('assets/nry-spinning-rod-fit-v1.js',__FILE__),array(),'1.0.0',true);
     }
     public static function boot() {
         if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))
             add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);
+        if (function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_action'))
+            add_action('wp_enqueue_scripts',array(__CLASS__,'enqueue'),27);
     }
 }
 NRY_Spinning_Rods_Pairing_V1::boot();
