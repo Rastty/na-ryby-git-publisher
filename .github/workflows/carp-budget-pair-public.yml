@@ -1,0 +1,80 @@
+name: Na-Ryby Carp Budget Pair Public Proof
+on:
+  pull_request:
+    paths:
+      - 'carp-pillar-choice-before-shop-118541-v1.php'
+      - 'tests/test-carp-pillar-choice-before-shop-118541-v1.php'
+      - '.github/workflows/carp-budget-pair-public.yml'
+  workflow_run:
+    workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  offline:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          php -l carp-pillar-choice-before-shop-118541-v1.php
+          php tests/test-carp-pillar-choice-before-shop-118541-v1.php
+  public:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == 'Rastty/na-ryby-git-publisher'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Require actual production deployment
+        id: deployed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_RUN: ${{ github.event.workflow_run.id }}
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$RELEASE_SHA" = "$(git rev-parse HEAD)"
+          result="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RELEASE_RUN}/jobs?per_page=100" --jq '.jobs[] | select(.name=="deploy") | .conclusion')"
+          if [ "$result" = success ]; then echo 'live=true' >> "$GITHUB_OUTPUT"; else echo 'live=false' >> "$GITHUB_OUTPUT"; fi
+      - name: Scope to relevant release
+        id: scope
+        if: steps.deployed.outputs.live == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/scope-legacy-source-proof.py 'carp-pillar-choice-before-shop-118541-v1.php' '.github/workflows/carp-budget-pair-public.yml'
+      - name: Independent public GET of pair-cost panel and original shopping routes
+        if: steps.deployed.outputs.live == 'true' && steps.scope.outputs.run == 'true'
+        run: |
+          python3 - <<'PY'
+          from urllib.request import Request
+          from html.parser import HTMLParser
+          from scripts.readonly_urlopen_retry import guarded_urlopen
+          URL='https://na-ryby.eu/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/'
+          class Probe(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.canonical=[];self.cards=[];self.panels=0;self.links=[];self.paths=[]
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t=='link' and 'canonical' in (a.get('rel') or '').split():self.canonical.append(a.get('href'))
+                  if t=='section' and a.get('data-nry-carp-budget-pair')=='v1':self.panels+=1
+                  if t=='div' and 'data-nry-carp-budget-card' in a:self.cards.append(a['data-nry-carp-budget-card'])
+                  if t=='a':
+                      self.links.append(a.get('href',''))
+                      if 'data-nry-carp-budget-next' in a:self.paths.append((a['data-nry-carp-budget-next'],a.get('href')))
+          with guarded_urlopen(Request(URL+'?nry_release_readback=20261130',headers={'User-Agent':'NaRybyEditorialProof/1.0','Cache-Control':'no-cache'}),timeout=25) as r:
+              assert r.status==200 and r.geturl().split('?')[0]==URL
+              raw=r.read(1500001)
+          assert len(raw)<=1500000
+          h=raw.decode('utf-8');p=Probe();p.feed(h)
+          assert p.canonical==[URL] and p.panels==1 and p.cards==['pair','transport','single']
+          assert len({x for x in p.links if x.startswith('https://www.tkqlhce.com/')})==5
+          assert p.paths==[('reels','https://na-ryby.eu/nejlepsi-kaprove-navijaky/'),('advisor','https://na-ryby.eu/poradce-vybavy/')]
+          for n in ('1 450 Kč','187 cm','127 cm','126 cm','57 cm','346 g'):
+              assert n in h,n
+          print('CARP_BUDGET_PAIR_PUBLIC_VERIFIED three cards, five historic merchant targets, two relevant paths; economics UNKNOWN')
+          PY
