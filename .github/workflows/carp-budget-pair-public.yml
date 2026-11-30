@@ -149,5 +149,8 @@ jobs:
           assert p.paths==[('beginner',URL3),('reels','https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/'),('advisor','https://na-ryby.eu/poradce-vybavy/')]
           for n in ('186 g','220 g','295 g','126,5 cm','150 g','65 g','10,5 cm'):
               assert n in h,n
-          print('METHOD_FEEDER_MODELS_PUBLIC_VERIFIED three cards, one H1, three relevant paths; economics UNKNOWN')
+          assert 'u těžšího krmítka však rozhoduje vrhací zátěž konkrétního modelu' in h
+          assert 'Pouze při odpovídající vrhací zátěži' in h
+          assert 'má větší rezervu při těžším krmítku' not in h
+          print('METHOD_FEEDER_MODELS_PUBLIC_VERIFIED three cards, one H1, three relevant paths, corrected verdict and table; economics UNKNOWN')
           PY
