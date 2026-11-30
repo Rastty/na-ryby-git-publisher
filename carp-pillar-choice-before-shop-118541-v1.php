@@ -250,6 +250,7 @@ final class NRY_Method_Feeder_3500_V1 {
     const SLUG='nejlepsi-method-feeder-pruty-do-3-500-kc';
     const TITLE='Nejlepší method feeder pruty do 3 500 Kč';
     const ANCHOR='Rychlé srovnání: 3,3 m vs 3,6 m';
+    const TOP_ANCHOR='Rychlý verdikt bez omáčky';
     const INNER_H1='Nejlepší method feeder pruty do 3 500 Kč: kratší 3,3 m vs delší 3,6 m – co dává u vody větší smysl';
     const MARKER='data-nry-method-feeder-model="v1"';
     private static function plain($s){return trim(preg_replace('~[\s\x{00a0}\x{202f}]+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
@@ -257,6 +258,7 @@ final class NRY_Method_Feeder_3500_V1 {
 <section data-nry-method-feeder-model="v1" aria-labelledby="nry-method-feeder-model-title" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
 <h2 id="nry-method-feeder-model-title" style="margin-top:0">Tři konkrétní varianty: stejná délka neznamená stejnou zátěž</h2>
 <p>Pokud máte 3 500 Kč na prut, nezačínejte nejdražším modelem. Nejprve zvažte naplněné krmítko a změřte místo v pouzdře. Dvě varianty ze stejné řady Delphin umožňují oddělit délku od jmenovité vrhací zátěže; třetí prut je příkladem výrazně silnější konstrukce. Jde o katalogové srovnání, nikoli vlastní test ani garanci aktuální ceny.</p>
+<p style="padding:12px;background:#fff;border-left:4px solid #176a57"><strong>Rychlá orientace:</strong> krátké pouzdro a lehká montáž → CONXEPT 330; delší prut při stejné zátěži → CONXEPT 360; těžší naplněné krmítko → ověřte Ranger 360SH. Nejdříve vylučte nevyhovující modely podle údajů výrobce.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
 <div data-nry-method-feeder-card="conxept330" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Delphin Method CONXEPT 330</h3><p><strong>3,3 m / 60 g</strong><br>186 g · transport 116 cm</p><p>Kód 101003236, 3 díly, 3 dodávané špičky. Kandidát pro lehčí montáže a omezený prostor. Z těchto tří modelů nejnižší katalogová hmotnost.</p></div>
 <div data-nry-method-feeder-card="conxept360" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Delphin Method CONXEPT 360</h3><p><strong>3,6 m / 60 g</strong><br>220 g · transport 126,5 cm</p><p>Kód 101003237, 3 díly, 3 dodávané špičky. O 30 cm delší, o 34 g těžší, v pouzdře potřebuje o 10,5 cm více. Údaj o vrhací zátěži zůstává stejný.</p></div>
@@ -281,6 +283,14 @@ HTML;
             'Jen se dostaneš na jeho limit dřív.'=>'Samotná délka neurčuje limit vrhací zátěže; porovnej údaj výrobce.',
             'Delší délka ti tak v praxi částečně pomůže získat rezervu, kterou by u kratšího modelu musela dohánět vyšší kvalita blanku.'=>'Délka sama nenahrazuje konstrukci blanku ani jeho jmenovitou vrhací zátěž.'
         );
+        $pairs+=array(
+            'chceš větší rezervu pro těžší krmítka,'=>'potřebuješ delší prut, jehož vrhací zátěž odpovídá naplněnému krmítku,',
+            'Ve chvíli, kdy potřebuješ pravidelně nahazovat dál a mít jistotu i s těžší náplní v krmítku, je delší prut rozumnější.'=>'Při pravidelném lovu dál od břehu může být delší prut praktický; pro těžší náplň ale vyber model s odpovídající vrhací zátěží.',
+            'Pokud chceš jeden prut na víc situací, nejbezpečnější volba bývá 3,6 m. Začátečníkovi odpustí víc při změně revíru a nabídne širší použití.'=>'Pro více revírů zvaž 3,6 m, pokud máš prostor pro nához. Začátečník ale potřebuje především odpovídající vrhací zátěž, vhodnou akci a pohodlnou manipulaci.',
+            'Když chceš univerzálnější volbu, lovíš i na větších vodách, občas potřebuješ delší hod nebo pracuješ s těžším method krmítkem.'=>'Delší prut zvaž na větší vodě a tam, kde potřebuješ delší hody. Pro těžší krmítko je rozhodující vrhací zátěž konkrétního modelu.',
+            'Kdybych měl poradit jednou větou: pokud přesně nevíš, co chceš, vezmi method feeder prut 3,6 m. V běžné praxi je to rozumnější a univerzálnější cesta.'=>'Nejdřív zvaž naplněné krmítko a změř pouzdro, potom vybírej mezi 3,3 a 3,6 m. Na větší vodě může delší prut dávat smysl, na stísněném břehu často kratší.',
+            'Pokud nevíš úplně přesně, kam budeš jezdit a co od prutu čekáš, vezmi 3,6 m.'=>'Pokud zatím nevíš, kam budeš jezdit, začni typickou hmotností naplněného krmítka a místem pro nához.'
+        );
         foreach($pairs as $old=>$new){
             if(substr_count($html,$old)!==1)continue;
             $html=preg_replace_callback('~<(p|li|td)\b[^>]*>.*?</\1\s*>~isu',function($m)use($old,$new){
@@ -301,7 +311,11 @@ HTML;
         preg_match_all('~<h2\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h2\s*>~iu',$html,$matches,PREG_OFFSET_CAPTURE);
         $hits=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::ANCHOR;}));
         if(count($hits)!==1)return $html;
-        $out=substr_replace($html,self::panel()."\n",$hits[0][1],0);
+        $top=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::TOP_ANCHOR;}));
+        if(count($top)>1)return $html;
+        // Put the decision cards before the old verdict when its exact heading is present.
+        $offset=count($top)===1?$top[0][1]:$hits[0][1];
+        $out=substr_replace($html,self::panel()."\n",$offset,0);
         preg_match_all('~<h1\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h1\s*>~iu',$out,$headings,PREG_OFFSET_CAPTURE);
         $duplicate=array_values(array_filter($headings[0],function($m){return self::plain($m[0])===self::INNER_H1;}));
         if(count($duplicate)===1){
