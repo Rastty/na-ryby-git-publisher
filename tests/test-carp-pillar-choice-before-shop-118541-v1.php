@@ -102,3 +102,12 @@ check(str_replace(array($mf::panel()."\n",'<h2 id="method">'.$mf::INNER_H1.'</h2
 check($mf::transform($result)===$result,'method panel idempotent');
 check($mf::transform(str_replace($mf::ANCHOR,'Changed source',$source))===str_replace($mf::ANCHOR,'Changed source',$source),'method anchor guard');
 echo "PASS method feeder: three source-backed variants and original links preserved\n";
+
+
+$claim='<p>Delší prut má větší rezervu při těžším krmítku.</p><table><tr><td>Obvykle jistější cesta</td></tr></table><a href="https://example.test/keep">Původní odkaz</a>';
+$corrected=$mf::correct_length_claims($claim);
+check(strpos($corrected,'u těžšího krmítka však rozhoduje vrhací zátěž konkrétního modelu')!==false,'exact misleading length claim corrected');
+check(strpos($corrected,'<td>Pouze při odpovídající vrhací zátěži</td>')!==false,'comparison table corrected');
+check(strpos($corrected,'<a href="https://example.test/keep">Původní odkaz</a>')!==false,'original link preserved');
+check($mf::correct_length_claims('<p>Obvykle jistější cesta</p><p>Obvykle jistější cesta</p>')==='<p>Obvykle jistější cesta</p><p>Obvykle jistější cesta</p>','ambiguous phrase unchanged');
+check($mf::correct_length_claims('<p><a href="https://example.test/">Obvykle jistější cesta</a></p>')==='<p><a href="https://example.test/">Obvykle jistější cesta</a></p>','linked text unchanged');
