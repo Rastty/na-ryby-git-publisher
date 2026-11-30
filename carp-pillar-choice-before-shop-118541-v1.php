@@ -181,3 +181,64 @@ HTML;
     public static function boot(){if(function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);}
 }
 NRY_Carp_5000_Variant_V1::boot();
+
+
+/** Exact beginner feeder article: compare actual variants without changing historic affiliate targets. */
+final class NRY_Feeder_Budget_Model_119714_V1 {
+    const ID=119714;
+    const URL='https://na-ryby.eu/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/';
+    const SLUG='nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika';
+    const TITLE='Nejlepší feederové pruty do 2 000 Kč pro začátečníka';
+    const ANCHOR='Dvě reálně dohledatelné cesty v rozpočtu';
+    const INNER_H1='Nejlepší feederové pruty do 2 000 Kč pro začátečníka: lehčí univerzál vs silovější jistota';
+    const MARKER='data-nry-feeder-budget-model="v1"';
+    private static function plain($s){return trim(preg_replace('~\s+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
+    public static function panel(){return <<<'HTML'
+<section data-nry-feeder-budget-model="v1" aria-labelledby="nry-feeder-budget-title" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
+<h2 id="nry-feeder-budget-title" style="margin-top:0">Tři konkrétní feedery: hmotnost, krmítko a přeprava</h2>
+<p>Pokud začínáte, vybírejte podle hmotnosti skutečně naplněného krmítka, místa pro nahazování a rozpočtu na celou výbavu. Níže jsou tři katalogové varianty, nikoli výsledek vlastního testu. U každé ověřte současnou cenu a dostupnost; označení do 2 000 Kč není cenová garance.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+<div data-nry-feeder-budget-card="dam" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">DAM Base-X 330/90</h3><p><strong>3,3 m / do 90 g</strong><br>350 g • transport 116 cm • 3+2</p><p>Původní model článku, kód 70395. Údaje z katalogu prodejce. Počítejte s vyšší hmotností; při občasném lovu může být rozhodující pořizovací cena, při častém přehazování i vyvážení v ruce.</p></div>
+<div data-nry-feeder-budget-card="rubicon330" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Mivardi Rubicon 330M</h3><p><strong>3,3 m / 80 g</strong><br>218 g • transport 116 cm • 3+2</p><p>Kód M-RORUF330M. Výrobce uvádí stejnou přepravní délku jako u DAM v tomto srovnání, ale samotný prut je o 132 g lehčí. Kandidát pro běžnou stojatou vodu, pokud vyhoví celková zátěž.</p></div>
+<div data-nry-feeder-budget-card="rubicon360" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Mivardi Rubicon 360H</h3><p><strong>3,6 m / 100 g</strong><br>231 g • transport 128 cm • 3+2</p><p>Kód M-RORUF360H. Proti variantě 330M přidává 30 cm délky prutu a 20 g jmenovité zátěže, za cenu 12 cm navíc při přepravě. Ani 100 g nemusí stačit do silného proudu.</p></div>
+</div>
+<h3>Prázdné krmítko 60 g neznamená nához 60 g</h3>
+<p>Zvažte krmítko připravené k náhozu, tedy i vlhké krmení, nástrahu, návazec a další části sestavy. Následující příklady jsou ilustrace aritmetiky, nikoli doporučené zátěže:</p>
+<div role="region" aria-label="Příklady celkové vrhací zátěže" tabindex="0" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:420px"><thead><tr><th scope="col">Krmítko</th><th scope="col">Krmení a zbytek</th><th scope="col">Celkem</th><th scope="col">Porovnání s označením prutu</th></tr></thead><tbody><tr><td>30 g</td><td>20 g</td><td>50 g</td><td>Pod všemi třemi údaji</td></tr><tr><td>50 g</td><td>25 g</td><td>75 g</td><td>Jen 5 g pod údajem 80 g</td></tr><tr><td>60 g</td><td>30 g</td><td>90 g</td><td>Na hranici 90 g, nad 80 g</td></tr><tr><td>80 g</td><td>30 g</td><td>110 g</td><td>Nad všemi třemi údaji</td></tr></tbody></table></div>
+<p><strong>Nenahazujte nad mez určenou výrobcem.</strong> Pouhé aritmetické splnění štítku není zárukou bezpečného náhozu; zohledněte doporučení výrobce, techniku a stav prutu. Tvrdost výměnné špičky a maximální vrhací zátěž nejsou totéž. Silnější prut nepoužívejte jako omluvu k přetěžování.</p>
+<h3>Celá první sestava místo samotného prutu</h3>
+<p>Modelový rozpočet 3 000 Kč: například prut 1 400 Kč, naviják 1 000 Kč, vlasec a krmítka s montáží 500 Kč, doprava 100 Kč. Pokud za prut dáte 2 000 Kč, zůstane 1 000 Kč na všechno ostatní. Nejde o ceny uvedených modelů. Při výběru navijáku ověřte vyvážení se skutečným prutem.</p>
+<p><strong>Máte pouzdro dlouhé 120 cm?</strong> Obě varianty 3,3 m mají nominálně 4 cm rezervy, Rubicon 360H je o 8 cm delší než uvedený limit. Přeměřte využitelný vnitřní prostor i samostatné špičky.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><a data-nry-feeder-budget-next="reels" href="https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/" style="display:inline-block;padding:12px 14px;background:#176a57;color:white;border-radius:7px;font-weight:700;text-decoration:underline">Porovnat feederové navijáky →</a><a data-nry-feeder-budget-next="advisor" href="https://na-ryby.eu/poradce-vybavy/" style="display:inline-block;padding:12px 14px;border:1px solid #8da49b;color:#203a32;border-radius:7px;font-weight:700;text-decoration:underline">Vybrat celou sestavu →</a></div>
+<p style="font-size:.9em">Technické zdroje, nikoli ověřené partnerské nabídky: Mivardi <a href="https://www.mivardi.cz/prut-rubicon-feeder-330m">330M</a> a <a href="https://www.mivardi.cz/prut-rubicon-feeder-360h">360H</a>; DAM 70395 – katalogová tabulka prodejce Zvejys.lt (DAM Base-X Feeder). Kontrola 30. 11. 2026. Údaje o skutečné dostupnosti a záruce vždy ověřte u konkrétního prodejce.</p>
+</section>
+HTML;
+    }
+    public static function transform($html){
+        if(!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false)return $html;
+        foreach(array('DAM Base-X Feeder 3,3 m 90 g','Co si pohlídat ještě před koupí','Přímé srovnání: lehčí univerzál vs silovější začátečnický feeder') as $n)
+            if(strpos(self::plain($html),$n)===false)return $html;
+        preg_match_all('~<h2\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h2\s*>~iu',$html,$matches,PREG_OFFSET_CAPTURE);
+        $hits=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::ANCHOR;}));
+        preg_match_all('~<a\b[^>]*\bhref\s*=\s*(["\x27])(https://www\.tkqlhce\.com/[^"\x27]+)\1~i',$html,$links);
+        if(count($hits)!==1||count($links[2])!==1)return $html;
+        $out=substr_replace($html,self::panel()."\n",$hits[0][1],0);
+        // Only demote the exact duplicate in-content heading; preserve its attributes and body.
+        preg_match_all('~<h1\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h1\s*>~iu',$out,$headings,PREG_OFFSET_CAPTURE);
+        $duplicate=array_values(array_filter($headings[0],function($m){return self::plain($m[0])===self::INNER_H1;}));
+        if(count($duplicate)===1){
+            $old=$duplicate[0][0];$new=preg_replace('~^<h1\b~i','<h2',$old,1);
+            $new=preg_replace('~</h1\s*>$~i','</h2>',$new,1);
+            $out=substr_replace($out,$new,$duplicate[0][1],strlen($old));
+        }
+        return $out;
+    }
+    public static function render($html){
+        if(!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'||rtrim(home_url('/'),'/')!=='https://na-ryby.eu'||(int)get_queried_object_id()!==self::ID||!is_single(self::ID))return $html;
+        $p=get_post(self::ID);
+        if(!$p||(int)$p->ID!==self::ID||$p->post_type!=='post'||$p->post_status!=='publish'||$p->post_name!==self::SLUG||get_permalink(self::ID)!==self::URL||substr($p->post_date,0,10)!=='2026-05-27'||self::plain($p->post_title)!==self::TITLE||strpos(self::plain($p->post_content),self::ANCHOR)===false)return $html;
+        return self::transform($html);
+    }
+    public static function boot(){if(function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);}
+}
+NRY_Feeder_Budget_Model_119714_V1::boot();

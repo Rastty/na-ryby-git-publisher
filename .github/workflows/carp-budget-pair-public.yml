@@ -103,4 +103,29 @@ jobs:
           for n in ('334 g','348 g','300 g','187 cm','126 cm','202 cm','61 cm'):
               assert n in h,n
           print('CARP_5000_VARIANT_PUBLIC_VERIFIED three cards, four historic merchant occurrences, three relevant paths; economics UNKNOWN')
+          time.sleep(2)
+          URL3='https://na-ryby.eu/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/'
+          class Feeder(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.canonical=[];self.cards=[];self.panels=0;self.links=[];self.paths=[];self.h1=0
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t=='link' and 'canonical' in (a.get('rel') or '').split():self.canonical.append(a.get('href'))
+                  if t=='section' and a.get('data-nry-feeder-budget-model')=='v1':self.panels+=1
+                  if t=='div' and 'data-nry-feeder-budget-card' in a:self.cards.append(a['data-nry-feeder-budget-card'])
+                  if t=='h1':self.h1+=1
+                  if t=='a':
+                      self.links.append(a.get('href',''))
+                      if 'data-nry-feeder-budget-next' in a:self.paths.append((a['data-nry-feeder-budget-next'],a.get('href')))
+          with guarded_urlopen(Request(URL3+'?nry_release_readback=20261130',headers={'User-Agent':'NaRybyEditorialProof/1.0','Cache-Control':'no-cache'}),timeout=25) as r:
+              assert r.status==200 and r.geturl().split('?')[0]==URL3
+              raw=r.read(1500001)
+          assert len(raw)<=1500000
+          h=raw.decode('utf-8');p=Feeder();p.feed(h)
+          assert p.canonical==[URL3] and p.panels==1 and p.cards==['dam','rubicon330','rubicon360'] and p.h1==1
+          assert len([x for x in p.links if x.startswith('https://www.tkqlhce.com/')])==1
+          assert p.paths==[('reels','https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/'),('advisor','https://na-ryby.eu/poradce-vybavy/')]
+          for n in ('350 g','218 g','231 g','116 cm','128 cm','110 g','132 g'):
+              assert n in h,n
+          print('FEEDER_BUDGET_MODELS_PUBLIC_VERIFIED three cards, one historic merchant occurrence, one H1, two relevant paths; economics UNKNOWN')
           PY
