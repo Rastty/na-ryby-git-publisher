@@ -242,3 +242,60 @@ HTML;
     public static function boot(){if(function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);}
 }
 NRY_Feeder_Budget_Model_119714_V1::boot();
+
+
+/** Existing method feeder article: same-series length comparison and heavy alternative. */
+final class NRY_Method_Feeder_3500_V1 {
+    const URL='https://na-ryby.eu/nejlepsi-method-feeder-pruty-do-3-500-kc/';
+    const SLUG='nejlepsi-method-feeder-pruty-do-3-500-kc';
+    const TITLE='Nejlepší method feeder pruty do 3 500 Kč';
+    const ANCHOR='Rychlé srovnání: 3,3 m vs 3,6 m';
+    const INNER_H1='Nejlepší method feeder pruty do 3 500 Kč: kratší 3,3 m vs delší 3,6 m – co dává u vody větší smysl';
+    const MARKER='data-nry-method-feeder-model="v1"';
+    private static function plain($s){return trim(preg_replace('~[\s\x{00a0}\x{202f}]+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
+    public static function panel(){return <<<'HTML'
+<section data-nry-method-feeder-model="v1" aria-labelledby="nry-method-feeder-model-title" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
+<h2 id="nry-method-feeder-model-title" style="margin-top:0">Tři konkrétní varianty: stejná délka neznamená stejnou zátěž</h2>
+<p>Pokud máte 3 500 Kč na prut, nezačínejte nejdražším modelem. Nejprve zvažte naplněné krmítko a změřte místo v pouzdře. Dvě varianty ze stejné řady Delphin umožňují oddělit délku od jmenovité vrhací zátěže; třetí prut je příkladem výrazně silnější konstrukce. Jde o katalogové srovnání, nikoli vlastní test ani garanci aktuální ceny.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+<div data-nry-method-feeder-card="conxept330" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Delphin Method CONXEPT 330</h3><p><strong>3,3 m / 60 g</strong><br>186 g · transport 116 cm</p><p>Kód 101003236, 3 díly, 3 dodávané špičky. Kandidát pro lehčí montáže a omezený prostor. Z těchto tří modelů nejnižší katalogová hmotnost.</p></div>
+<div data-nry-method-feeder-card="conxept360" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Delphin Method CONXEPT 360</h3><p><strong>3,6 m / 60 g</strong><br>220 g · transport 126,5 cm</p><p>Kód 101003237, 3 díly, 3 dodávané špičky. O 30 cm delší, o 34 g těžší, v pouzdře potřebuje o 10,5 cm více. Údaj o vrhací zátěži zůstává stejný.</p></div>
+<div data-nry-method-feeder-card="ranger360" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Mivardi Ranger Method 360SH</h3><p><strong>3,6 m / 150 g</strong><br>295 g · transport 128 cm</p><p>Kód M-RORAME360SH, 3+3 díly. Výrobce jej určuje pro těžší method krmítka. Přestože má stejnou délku jako CONXEPT 360, jeho jmenovitá zátěž je o 90 g vyšší. Na lehké sestavy nemusí být nejvhodnější.</p></div>
+</div>
+<h3>Rozhodnutí podle skutečné hmotnosti montáže</h3>
+<p>Modelový příklad: krmítko 40 g a dalších 25 g krmení a montáže znamená celkem 65 g. To je nad údajem 60 g obou CONXEPT, nikoli nad údajem 150 g Rangeru. Nenahazujte nad mez výrobce. Aritmetické splnění limitu samo o sobě neprokazuje bezpečnost ani vhodnou akci; zohledněte techniku náhozu, stav prutu a návod výrobce. Tvrdší výměnná špička nezvyšuje jmenovitý limit prutu.</p>
+<h3>Výběr podle pouzdra a rozpočtu</h3>
+<p>Máte využitelných 125 cm? CONXEPT 330 má nominální rezervu 9 cm, CONXEPT 360 limit přesahuje o 1,5 cm a Ranger o 3 cm. Změřte i prostor pro očka, polstrování a samostatné špičky.</p>
+<p>Jestli je 3 500 Kč limit na celou sestavu, ilustrační rozdělení může být 2 000 Kč na prut, 1 000 Kč na naviják a 500 Kč na vlasec, montáže a dopravu. Nejde o ceny modelů. Při limitu pouze na prut porovnejte přesný kód, balení špiček, servis a konečnou cenu v košíku. Dražší prut neznamená automaticky lepší výsledek.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><a data-nry-method-feeder-next="beginner" href="https://na-ryby.eu/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/" style="display:inline-block;padding:12px 14px;background:#176a57;color:white;border-radius:7px;font-weight:700;text-decoration:underline">Levnější pruty do 2 000 Kč →</a><a data-nry-method-feeder-next="reels" href="https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/" style="display:inline-block;padding:12px 14px;border:1px solid #8da49b;color:#203a32;border-radius:7px;font-weight:700;text-decoration:underline">Porovnat navijáky →</a><a data-nry-method-feeder-next="advisor" href="https://na-ryby.eu/poradce-vybavy/" style="display:inline-block;padding:12px 14px;border:1px solid #8da49b;color:#203a32;border-radius:7px;font-weight:700;text-decoration:underline">Vybrat celou sestavu →</a></div>
+<p style="font-size:.9em">Katalogové zdroje: <a href="https://delphin.sk/delphin-method-conxept-3-spicky">Delphin Method CONXEPT</a>, <a href="https://www.mivardi.cz/ranger-method-360sh">Mivardi Ranger 360SH</a>. Podklady kontrolovány 30. 11. 2026. Nejde o partnerské nabídky ani potvrzení skladovosti.</p>
+</section>
+HTML;
+    }
+    public static function transform($html){
+        if(!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false)return $html;
+        foreach(array('Co přesně se tady porovnává a proč','Jasný rozhodovací rámec','FAQ: nejčastější otázky kolem method feeder prutů do 3 500 Kč') as $n)
+            if(strpos(self::plain($html),$n)===false)return $html;
+        preg_match_all('~<h2\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h2\s*>~iu',$html,$matches,PREG_OFFSET_CAPTURE);
+        $hits=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::ANCHOR;}));
+        if(count($hits)!==1)return $html;
+        $out=substr_replace($html,self::panel()."\n",$hits[0][1],0);
+        preg_match_all('~<h1\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h1\s*>~iu',$out,$headings,PREG_OFFSET_CAPTURE);
+        $duplicate=array_values(array_filter($headings[0],function($m){return self::plain($m[0])===self::INNER_H1;}));
+        if(count($duplicate)===1){
+            $old=$duplicate[0][0];$new=preg_replace('~^<h1\b~i','<h2',$old,1);
+            $new=preg_replace('~</h1\s*>$~i','</h2>',$new,1);
+            $out=substr_replace($out,$new,$duplicate[0][1],strlen($old));
+        }
+        return $out;
+    }
+    public static function render($html){
+        if(!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'||rtrim(home_url('/'),'/')!=='https://na-ryby.eu')return $html;
+        $id=(int)get_queried_object_id();if($id<=0||in_array($id,array(38064,42671),true)||!is_single($id))return $html;
+        $p=get_post($id);
+        if(!$p||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'||$p->post_name!==self::SLUG||get_permalink($id)!==self::URL||substr($p->post_date,0,10)!=='2026-05-27'||self::plain($p->post_title)!==self::TITLE||strpos(self::plain($p->post_content),self::ANCHOR)===false)return $html;
+        return self::transform($html);
+    }
+    public static function boot(){if(function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);}
+}
+NRY_Method_Feeder_3500_V1::boot();
