@@ -109,6 +109,35 @@ def get(url,cap):
     if len(raw)>cap:raise AssertionError('PUBLIC_BODY_OVER_LIMIT')
     return raw
 
+
+NET_SLUG='jak-vybrat-ten-nejlepsi-rybarsky-podberak-na-kapry'
+NET_ROUTES=[('guide',ORIGIN+'/jak-vybrat-nejlepsi-rybarsky-podberak-na-kapry/'),('kit',ORIGIN+'/povinna-vybava-rybare-co-musis-mit-u-vody-pri-kontrole/')]
+
+class NetPanel(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.depth=0; self.panels=0; self.cards=[]; self.routes=[]
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=='section' and a.get('data-nry-carp-net-decision')=='v1':
+            self.panels+=1; self.depth+=1
+        elif tag=='section' and self.depth:self.depth+=1
+        if self.depth and a.get('data-nry-carp-net-card'):
+            self.cards.append(a['data-nry-carp-net-card'])
+        if self.depth and tag=='a' and a.get('data-nry-carp-net-next'):
+            self.routes.append((a['data-nry-carp-net-next'],a.get('href')))
+    def handle_endtag(self,tag):
+        if tag=='section' and self.depth:self.depth-=1
+
+def verify_net():
+    body=get(ORIGIN+'/'+NET_SLUG+'/',1500000).decode('utf-8','replace')
+    p=NetPanel();p.feed(body);p.close()
+    if p.panels!=1 or p.cards!=['bank','reach','mobile'] or p.routes!=NET_ROUTES:
+        raise AssertionError('CARP_NET_PANEL_NOT_VERIFIED')
+    if 'Univerzální minimální rozměr nelze doporučit' not in body or 'Rozměry by měly být minimálně 60×80 cm.' in body:
+        raise AssertionError('CARP_NET_CORRECTION_NOT_VERIFIED')
+    return {'status':'CARP_NET_LEGACY_DECISION_PUBLIC_VERIFIED','slug':NET_SLUG,'cards':3,'firstPartyRoutes':2}
+
 def live():
     pages=[]
     for slug in ROUTES:
@@ -122,7 +151,7 @@ def live():
             raise AssertionError('SERVING_OUTDATED_ASSET')
         digest[name]=hashlib.sha256(served).hexdigest()
     return {'status':'NRY_LEGACY_2023_SIX_BUYER_CARDS_PUBLIC_VERIFIED',
-        'posts':6,'firstPartyGuides':sum(x['guides'] for x in pages),'pages':pages,'servedAssetSha256':digest,
+        'carpNet':verify_net(),'posts':6,'firstPartyGuides':sum(x['guides'] for x in pages),'pages':pages,'servedAssetSha256':digest,
         'storedWordpressWrites':0,'merchantGETs':0,'syntheticClicks':0,
         'realClicks':'UNKNOWN','approvedOrPaidCommissions':'UNKNOWN'}
 
@@ -141,7 +170,7 @@ if __name__=='__main__':
         allowed={'EXACT_PANEL_REQUIRED','THREE_FIRST_PARTY_GUIDES_REQUIRED',
                  'EXPECTED_ASSETS_MISSING','HISTORICAL_OFFER_WARNING_MISSING','SETUP_CHECKLIST_MISSING',
                  'EXACT_200_NONREDIRECT_REQUIRED','PUBLIC_BODY_OVER_LIMIT',
-                 'SERVING_OUTDATED_ASSET'}
+                 'SERVING_OUTDATED_ASSET','CARP_NET_PANEL_NOT_VERIFIED','CARP_NET_CORRECTION_NOT_VERIFIED'}
         reason=str(e) if isinstance(e,AssertionError) and str(e) in allowed else 'READONLY_PROOF_UNAVAILABLE'
         print(json.dumps({'status':'NRY_LEGACY_2023_PUBLIC_NOT_VERIFIED',
                           'reason':reason,'exceptionClass':type(e).__name__}))
