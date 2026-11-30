@@ -272,6 +272,28 @@ final class NRY_Method_Feeder_3500_V1 {
 </section>
 HTML;
     }
+    public static function correct_length_claims($html){
+        $pairs=array(
+            'má větší rezervu při těžším krmítku'=>'u těžšího krmítka však rozhoduje vrhací zátěž konkrétního modelu',
+            's větší rezervou na dálku, těžší krmítka a širší použití'=>'pro delší hody a širší použití; těžší krmítko vyžaduje odpovídající vrhací zátěž',
+            'Obvykle jistější cesta'=>'Pouze při odpovídající vrhací zátěži',
+            'jistější práce s těžším method krmítkem'=>'práce s těžším method krmítkem pouze v mezích konkrétního modelu',
+            'Jen se dostaneš na jeho limit dřív.'=>'Samotná délka neurčuje limit vrhací zátěže; porovnej údaj výrobce.',
+            'Delší délka ti tak v praxi částečně pomůže získat rezervu, kterou by u kratšího modelu musela dohánět vyšší kvalita blanku.'=>'Délka sama nenahrazuje konstrukci blanku ani jeho jmenovitou vrhací zátěž.'
+        );
+        foreach($pairs as $old=>$new){
+            if(substr_count($html,$old)!==1)continue;
+            $html=preg_replace_callback('~<(p|li|td)\b[^>]*>.*?</\1\s*>~isu',function($m)use($old,$new){
+                // Edit only a unique literal inside a plain text node; never markup or hrefs.
+                if(substr_count($m[0],$old)!==1||preg_match('~<a\b~i',$m[0]))return $m[0];
+                $parts=preg_split('~(<[^>]+>)~s',$m[0],-1,PREG_SPLIT_DELIM_CAPTURE);
+                if(!is_array($parts))return $m[0];
+                foreach($parts as $k=>$part)if($k%2===0&&strpos($part,$old)!==false)$parts[$k]=str_replace($old,$new,$part);
+                return implode('',$parts);
+            },$html);
+        }
+        return $html;
+    }
     public static function transform($html){
         if(!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false)return $html;
         foreach(array('Co přesně se tady porovnává a proč','Jasný rozhodovací rámec','FAQ: nejčastější otázky kolem method feeder prutů do 3 500 Kč') as $n)
@@ -287,7 +309,7 @@ HTML;
             $new=preg_replace('~</h1\s*>$~i','</h2>',$new,1);
             $out=substr_replace($out,$new,$duplicate[0][1],strlen($old));
         }
-        return $out;
+        return self::correct_length_claims($out);
     }
     public static function render($html){
         if(!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'||rtrim(home_url('/'),'/')!=='https://na-ryby.eu')return $html;
