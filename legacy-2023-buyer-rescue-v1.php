@@ -186,3 +186,72 @@ final class NRY_Legacy_2023_Buyer_Rescue_V1 {
     }
 }
 NRY_Legacy_2023_Buyer_Rescue_V1::boot();
+
+
+/** Exact historical carp-net buying page: correct unsupported rules, preserve links and stored body. */
+final class NRY_Carp_Net_Legacy_Decision_V1 {
+    const SLUG='jak-vybrat-ten-nejlepsi-rybarsky-podberak-na-kapry';
+    const TITLE='Jak vybrat ten nejlepší rybářský podběrák na kapry?';
+    const MARKER='data-nry-carp-net-decision="v1"';
+    private static function plain($s){return trim(preg_replace('~\s+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
+    public static function corrections(){return array(
+        'Rozměry by měly být minimálně 60×80 cm.'=>'Univerzální minimální rozměr nelze doporučit bez znalosti velikosti ryb a pravidel revíru.',
+        'Doporučuje se volit podběrák minimálně o 20 cm větší než je'=>'Samotný rozdíl 20 cm nezaručuje vhodnou velikost pro rybu, jako je',
+        'Nejčastěji se používá materiál sítě ze skelných vláken.'=>'U sítě ověřte jemnost a konstrukci ok; laminát se může používat u nosných částí, nikoli jako obecné označení vhodné sítě.',
+        'Existují dva typy podběráků – plavoucí a potápivé. Potápivé podběráky jsou určené pro hlubší vody. Pokud se chystáte lovit spíše v mělkých vodách, volte plavoucí podběrák.'=>'Plovák může pomoci s manipulací, ale hloubka vody sama neurčuje vhodný typ podběráku. Důležitější je bezpečný dosah, dostatečná hlava a ovladatelnost.',
+    );}
+    public static function panel(){return <<<'HTML'
+<section data-nry-carp-net-decision="v1" aria-labelledby="nry-carp-net-title" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:18px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
+<h2 id="nry-carp-net-title" style="margin-top:0">Jaký podběrák potřebujete? Tři situace u vody</h2>
+<p>Nejdřív posuďte velikost očekávaných ryb, přístup k hladině a způsob lovu. Neexistuje jedna univerzální velikost hlavy ani ideální násada pro každého kapraře. Před nákupem zkontrolujte také podmínky konkrétního revíru.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+<div data-nry-carp-net-card="bank" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Běžný lov ze břehu</h3><p>Prostor pro celou rybu, jemná síť bez uzlů a násada, s níž pohodlně dosáhnete na vodu. Ověřte vnitřní rozměry otvoru i hloubku sítě, ne jen číslo v názvu.</p></div>
+<div data-nry-carp-net-card="reach" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Vyšší břeh a překážky</h3><p>Porovnejte skutečnou délku sestavené násady a její ovladatelnost. Pokud na vodu bezpečně nedosáhnete ze stabilního místa, změňte místo podebrání; neřešte problém nebezpečným natahováním.</p></div>
+<div data-nry-carp-net-card="mobile" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Mobilní kaprařina</h3><p>Kontrolujte složenou délku, hmotnost mokré sítě, snadné sestavení a dostupnost náhradní sítě. Skladnost nesmí být na úkor prostoru pro očekávanou rybu.</p></div>
+</div>
+<h3>Porovnejte skutečné rozměry, ne jen palce</h3>
+<p>Označení 42 palců odpovídá přibližně 107 cm, 50 palců 127 cm. U trojúhelníkového podběráku může tento údaj označovat délku ramene, nikoli šířku vstupního otvoru. Z údajů různých výrobců proto bez výkresu neodvozujte, do které sítě se konkrétní ryba vejde. Před nákupem si nechte potvrdit rozměry hlavy, hloubku, transport a obsah balení.</p>
+<h3>Kolik zaplatíte za použitelný komplet?</h3>
+<p>Ilustrační rozpočet: hlava se sítí 750 Kč + kompatibilní násada 450 Kč + přepravní obal 150 Kč + doprava 100 Kč = 1 450 Kč. Kompletní sada za 1 300 Kč s dopravou 100 Kč by vyšla na 1 400 Kč, pokud obsahuje vše potřebné. Jde o výpočet, ne nabídky obchodů. Ověřte spoj a kompatibilitu; nepředpokládejte, že každý závit nebo rozpěrný blok pasuje.</p>
+<h3>Podběrák a podložka patří k sobě</h3>
+<p>Připravte je ještě před nahozením. Velkou rybu nepřenášejte zavěšenou pouze v síti ani na dlouhé násadě. Použijte vhodnou mokrou oporu těla při přenosu, navlhčete podložku, manipulujte nízko nad ní a dobu mimo vodu omezte na minimum. Při pouštění nechte rybu odplavat vlastní silou.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">
+<a data-nry-carp-net-next="guide" href="https://na-ryby.eu/jak-vybrat-nejlepsi-rybarsky-podberak-na-kapry/" style="display:inline-block;padding:12px 14px;background:#176a57;color:white;border-radius:7px;font-weight:700;text-decoration:underline">Podrobný průvodce podběráky →</a>
+<a data-nry-carp-net-next="kit" href="https://na-ryby.eu/povinna-vybava-rybare-co-musis-mit-u-vody-pri-kontrole/" style="display:inline-block;padding:12px 14px;border:1px solid #8da49b;color:#203a32;border-radius:7px;font-weight:700;text-decoration:underline">Zkontrolovat další výbavu →</a>
+</div>
+<p style="font-size:.9em">Metodika manipulace: <a href="https://www.carpanglersgroup.com/main/carp-welfare/">Carp Anglers Group – Carp Welfare</a> a <a href="https://kordatackle.com/knowledge/carp-care-a-step-by-step-guide-to-landing-weighing-using-carp-care-kits-and-returning-your-catch">Korda – Carp Care</a> (výrobce). Nejde o vlastní produktový test ani potvrzení současných cen či dostupnosti historických nabídek níže.</p>
+</section>
+HTML;
+    }
+    public static function transform($html){
+        if(!is_string($html)||strlen($html)<1500||strlen($html)>300000||strpos($html,self::MARKER)!==false)return $html;
+        foreach(array('Kapři a podběráky','Rybářský podběrák na kapry: jak ho správně používat','Rybářské podběráky v AKCI') as $n)
+            if(strpos(self::plain($html),$n)===false)return $html;
+        // Exact text-only replacements; skip ambiguous or changed text, never touch hrefs.
+        foreach(self::corrections() as $old=>$new){
+            if(substr_count($html,$old)!==1)return $html;
+        }
+        // Refuse to modify any exact phrase occurring inside a tag or attribute.
+        $parts=preg_split('~(<[^>]+>)~s',$html,-1,PREG_SPLIT_DELIM_CAPTURE);
+        if(!is_array($parts))return $html;
+        foreach(self::corrections() as $old=>$new){
+            $hits=0;
+            foreach($parts as $i=>$part)if($i%2===0)$hits+=substr_count($part,$old);
+            if($hits!==1)return $html;
+        }
+        foreach($parts as $i=>$part)if($i%2===0)$parts[$i]=strtr($part,self::corrections());
+        return self::panel().implode('',$parts);
+    }
+    public static function render($html){
+        if(!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()||(function_exists('is_feed')&&is_feed())||(function_exists('is_customize_preview')&&is_customize_preview())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'||rtrim(home_url('/'),'/')!=='https://na-ryby.eu')return $html;
+        $id=(int)get_queried_object_id();
+        if($id<=0||in_array($id,array(38064,42671),true)||!is_single($id))return $html;
+        $p=get_post($id);
+        if(!$p||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'||$p->post_name!==self::SLUG||get_permalink($id)!=='https://na-ryby.eu/'.self::SLUG.'/'||substr($p->post_date_gmt,0,10)!=='2023-04-29'||self::plain($p->post_title)!==self::TITLE||!is_string($p->post_content))return $html;
+        foreach(array('Kapři a podběráky','Rybářský podběrák na kapry: jak ho správně používat') as $n)
+            if(strpos(self::plain($p->post_content),$n)===false)return $html;
+        return self::transform($html);
+    }
+    public static function boot(){if(function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);}
+}
+NRY_Carp_Net_Legacy_Decision_V1::boot();
