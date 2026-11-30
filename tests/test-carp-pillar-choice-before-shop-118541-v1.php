@@ -23,7 +23,7 @@ function get_post($id){return (object)array('ID'=>$id,
 function check($ok,$name){if(!$ok){fwrite(STDERR,"FAILED: $name\n");exit(1);}}
 require dirname(__DIR__).'/carp-pillar-choice-before-shop-118541-v1.php';
 $c='NRY_Carp_Pillar_Choice_118541_V1';
-check(count($GLOBALS['filters'])===3,'three independent scoped filters');
+check(count($GLOBALS['filters'])===4,'four independent scoped filters');
 check($GLOBALS['filters'][0][2]===52,'late scoped filter');
 $merchant='<a href="https://www.chytapust.cz/kaprove-pruty/?campaign=KEEP&amp;sku=KEEP">Prověřit nabídku</a>';
 $anchor='<h2>Výběr</h2><span '. $c::SOURCE_MARKER .'></span>';
@@ -80,3 +80,14 @@ check($e::transform($result)===$result,'premium idempotence');
 check($e::transform($premium.'<a href="https://www.jdoqocy.com/click-other">other</a>')===$premium.'<a href="https://www.jdoqocy.com/click-other">other</a>','merchant drift blocked');
 check($e::transform(str_replace($e::ANCHOR,'Editor changed anchor',$premium))===str_replace($e::ANCHOR,'Editor changed anchor',$premium),'source drift blocked');
 echo "PASS carp-5000 variant: three evidence cards and unchanged original source\n";
+
+
+$ff='NRY_Feeder_Budget_Model_119714_V1';
+$heading='<h1 id="beginner">'.$ff::INNER_H1.'</h1>';
+$source=$heading.'<h2>'.$ff::ANCHOR.'</h2><h3>DAM Base-X Feeder 3,3 m 90 g</h3><h2>Co si pohlídat ještě před koupí</h2><h2>Přímé srovnání: lehčí univerzál vs silovější začátečnický feeder</h2><a href="https://www.tkqlhce.com/click-test">Nabídka</a>'.str_repeat('<p>Informace pro výběr prutu.</p>',120);
+$result=$ff::transform($source);
+check(substr_count($result,'data-nry-feeder-budget-card=')===3,'three feeder model cards');
+check(str_replace(array($ff::panel()."\n",'<h2 id="beginner">'.$ff::INNER_H1.'</h2>'),array('',$heading),$result)===$source,'only panel and exact H1 level changed');
+check($ff::transform($result)===$result,'feeder panel idempotent');
+check($ff::transform($source.'<a href="https://www.tkqlhce.com/click-other">other</a>')===$source.'<a href="https://www.tkqlhce.com/click-other">other</a>','merchant count drift blocked');
+echo "PASS feeder budget: original merchant href and source preserved, exact H1 demoted\n";
