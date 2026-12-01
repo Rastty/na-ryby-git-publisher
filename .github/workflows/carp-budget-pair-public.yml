@@ -127,5 +127,9 @@ jobs:
           assert p.paths==[('reels','https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/'),('advisor','https://na-ryby.eu/poradce-vybavy/')]
           for n in ('350 g','218 g','231 g','116 cm','128 cm','110 g','132 g'):
               assert n in h,n
+          assert h.count('data-nry-feeder-decision-first="20261201"')==1
+          assert h.index('data-nry-feeder-decision-first="20261201"') < h.index('Dvě reálně dohledatelné cesty v rozpočtu')
+          assert 'Rychlá volba:' in h
+          print('FEEDER_DECISION_FIRST_PUBLIC_VERIFIED new panel and preserved commercial route; economics UNKNOWN')
           print('FEEDER_BUDGET_MODELS_PUBLIC_VERIFIED three cards, one historic merchant occurrence, one H1, two relevant paths; economics UNKNOWN')
           PY
