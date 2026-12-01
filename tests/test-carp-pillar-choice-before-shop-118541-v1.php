@@ -91,3 +91,24 @@ check(str_replace(array($ff::panel()."\n",'<h2 id="beginner">'.$ff::INNER_H1.'</
 check($ff::transform($result)===$result,'feeder panel idempotent');
 check($ff::transform($source.'<a href="https://www.tkqlhce.com/click-other">other</a>')===$source.'<a href="https://www.tkqlhce.com/click-other">other</a>','merchant count drift blocked');
 echo "PASS feeder budget: original merchant href and source preserved, exact H1 demoted\n";
+
+
+// Decision-first successor: preserve the old placement on heading drift and
+// correct only unique literal text, never an attribute or split markup.
+$early='<h2 id="contents">Obsah článku</h2>';
+$earlySource=str_replace($heading,$heading.$early,$source);
+$earlyResult=$ff::transform($earlySource);
+check(strpos($earlyResult,$ff::MARKER)<strpos($earlyResult,$early),'models before contents');
+check(substr_count($earlyResult,$ff::MARKER)===1,'only one decision panel');
+check(strpos($earlyResult,'data-nry-feeder-decision-first="20261201"')!==false,'successor marker');
+check(str_replace(array($ff::panel()."\n",'<h2 id="beginner">'.$ff::INNER_H1.'</h2>'),array('',$heading),$earlyResult)===$earlySource,'earlier placement preserves other bytes');
+foreach($ff::corrections() as $old=>$new){
+    $with=$earlySource.'<p>'.$old.'</p>';
+    $fixed=$ff::transform($with);
+    check(strpos($fixed,$old)===false&&strpos($fixed,$new)!==false,'literal correction applied');
+    $attr=$earlySource.'<p title="'.$old.'">Unchanged</p>';
+    check(strpos($ff::transform($attr),'<p title="'.$old.'">Unchanged</p>')!==false,'attribute preserved');
+    $dupe=$earlySource.'<p>'.$old.'</p><p>'.$old.'</p>';
+    check(substr_count($ff::transform($dupe),$old)===2,'ambiguous text preserved');
+}
+echo "PASS feeder decision-first: earlier cards and bounded text corrections\n";
