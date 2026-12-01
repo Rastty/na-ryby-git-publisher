@@ -124,8 +124,38 @@ jobs:
           h=raw.decode('utf-8');p=Feeder();p.feed(h)
           assert p.canonical==[URL3] and p.panels==1 and p.cards==['dam','rubicon330','rubicon360'] and p.h1==1
           assert len([x for x in p.links if x.startswith('https://www.tkqlhce.com/')])==1
-          assert p.paths==[('reels','https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/'),('advisor','https://na-ryby.eu/poradce-vybavy/')]
+          assert p.paths==[('reels','https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/'),('advisor','https://na-ryby.eu/poradce-vybavy/'),('method','https://na-ryby.eu/nejlepsi-method-feeder-pruty-do-3-500-kc/')]
+          assert 'bez strachu, že prut přetížíš při každé chybě' not in h
+          assert 'pouze při respektování vrhací zátěže konkrétního prutu' in h
+          assert 'Rychlé shrnutí rozdílu a stručný verdikt' in h and h.index('data-nry-feeder-budget-model="v1"') < h.rindex('Rychlé shrnutí rozdílu a stručný verdikt')
           for n in ('350 g','218 g','231 g','116 cm','128 cm','110 g','132 g'):
               assert n in h,n
           print('FEEDER_BUDGET_MODELS_PUBLIC_VERIFIED three cards, one historic merchant occurrence, one H1, two relevant paths; economics UNKNOWN')
+          time.sleep(2)
+          URL4='https://na-ryby.eu/nejlepsi-method-feeder-pruty-do-3-500-kc/'
+          class Method(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.canonical=[];self.cards=[];self.panels=0;self.paths=[];self.h1=0
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t=='link' and 'canonical' in (a.get('rel') or '').split():self.canonical.append(a.get('href'))
+                  if t=='section' and a.get('data-nry-method-feeder-model')=='v1':self.panels+=1
+                  if t=='div' and 'data-nry-method-feeder-card' in a:self.cards.append(a['data-nry-method-feeder-card'])
+                  if t=='h1':self.h1+=1
+                  if t=='a' and 'data-nry-method-feeder-next' in a:self.paths.append((a['data-nry-method-feeder-next'],a.get('href')))
+          with guarded_urlopen(Request(URL4+'?nry_release_readback=20261130',headers={'User-Agent':'NaRybyEditorialProof/1.0','Cache-Control':'no-cache'}),timeout=25) as r:
+              assert r.status==200 and r.geturl().split('?')[0]==URL4
+              raw=r.read(1500001)
+          assert len(raw)<=1500000
+          h=raw.decode('utf-8');p=Method();p.feed(h)
+          assert p.canonical==[URL4] and p.panels==1 and p.cards==['conxept330','conxept360','ranger360'] and p.h1==1
+          assert p.paths==[('beginner',URL3),('reels','https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/'),('advisor','https://na-ryby.eu/poradce-vybavy/')]
+          for n in ('186 g','220 g','295 g','126,5 cm','150 g','65 g','10,5 cm'):
+              assert n in h,n
+          assert 'Rychlá orientace:' in h and 'Rychlý verdikt bez omáčky' in h
+          assert h.index('data-nry-method-feeder-model="v1"') < h.rindex('Rychlý verdikt bez omáčky')
+          assert 'u těžšího krmítka však rozhoduje vrhací zátěž konkrétního modelu' in h
+          assert 'Pouze při odpovídající vrhací zátěži' in h
+          assert 'má větší rezervu při těžším krmítku' not in h
+          print('METHOD_FEEDER_MODELS_PUBLIC_VERIFIED three cards, one H1, three relevant paths, corrected verdict and table; economics UNKNOWN')
           PY

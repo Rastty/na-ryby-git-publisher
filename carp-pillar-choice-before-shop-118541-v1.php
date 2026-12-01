@@ -190,6 +190,7 @@ final class NRY_Feeder_Budget_Model_119714_V1 {
     const SLUG='nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika';
     const TITLE='Nejlepší feederové pruty do 2 000 Kč pro začátečníka';
     const ANCHOR='Dvě reálně dohledatelné cesty v rozpočtu';
+    const TOP_ANCHOR='Rychlé shrnutí rozdílu a stručný verdikt';
     const INNER_H1='Nejlepší feederové pruty do 2 000 Kč pro začátečníka: lehčí univerzál vs silovější jistota';
     const MARKER='data-nry-feeder-budget-model="v1"';
     private static function plain($s){return trim(preg_replace('~\s+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
@@ -210,9 +211,34 @@ final class NRY_Feeder_Budget_Model_119714_V1 {
 <p>Modelový rozpočet 3 000 Kč: například prut 1 400 Kč, naviják 1 000 Kč, vlasec a krmítka s montáží 500 Kč, doprava 100 Kč. Pokud za prut dáte 2 000 Kč, zůstane 1 000 Kč na všechno ostatní. Nejde o ceny uvedených modelů. Při výběru navijáku ověřte vyvážení se skutečným prutem.</p>
 <p><strong>Máte pouzdro dlouhé 120 cm?</strong> Obě varianty 3,3 m mají nominálně 4 cm rezervy, Rubicon 360H je o 8 cm delší než uvedený limit. Přeměřte využitelný vnitřní prostor i samostatné špičky.</p>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><a data-nry-feeder-budget-next="reels" href="https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/" style="display:inline-block;padding:12px 14px;background:#176a57;color:white;border-radius:7px;font-weight:700;text-decoration:underline">Porovnat feederové navijáky →</a><a data-nry-feeder-budget-next="advisor" href="https://na-ryby.eu/poradce-vybavy/" style="display:inline-block;padding:12px 14px;border:1px solid #8da49b;color:#203a32;border-radius:7px;font-weight:700;text-decoration:underline">Vybrat celou sestavu →</a></div>
+<p><strong>Potřebujete větší zátěž nebo vybíráte přímo na method feeder?</strong> <a data-nry-feeder-budget-next="method" href="https://na-ryby.eu/nejlepsi-method-feeder-pruty-do-3-500-kc/">Porovnejte tři method feederové pruty do 3 500 Kč →</a></p>
 <p style="font-size:.9em">Technické zdroje, nikoli ověřené partnerské nabídky: Mivardi <a href="https://www.mivardi.cz/prut-rubicon-feeder-330m">330M</a> a <a href="https://www.mivardi.cz/prut-rubicon-feeder-360h">360H</a>; DAM 70395 – katalogová tabulka prodejce Zvejys.lt (DAM Base-X Feeder). Kontrola 30. 11. 2026. Údaje o skutečné dostupnosti a záruce vždy ověřte u konkrétního prodejce.</p>
 </section>
 HTML;
+    }
+    public static function replace_unique_plain_claims($html,$pairs){
+        foreach($pairs as $old=>$new){
+            if(substr_count($html,$old)!==1)continue;
+            $html=preg_replace_callback('~<(p|li|td)\b[^>]*>.*?</\1\s*>~isu',function($m)use($old,$new){
+                // Edit only a unique literal inside a plain text node; never markup or hrefs.
+                if(substr_count($m[0],$old)!==1||preg_match('~<a\b~i',$m[0]))return $m[0];
+                $parts=preg_split('~(<[^>]+>)~s',$m[0],-1,PREG_SPLIT_DELIM_CAPTURE);
+                if(!is_array($parts))return $m[0];
+                foreach($parts as $k=>$part)if($k%2===0&&strpos($part,$old)!==false)$parts[$k]=str_replace($old,$new,$part);
+                return implode('',$parts);
+            },$html);
+        }
+        return $html;
+    }
+    public static function correct_beginner_claims($html){
+        return self::replace_unique_plain_claims($html,array(
+            'bez strachu, že prut přetížíš při každé chybě'=>'pouze při respektování vrhací zátěže konkrétního prutu',
+            'protože víc odpustí technické chyby, snese širší rozsah použití a nezačne tě limitovat hned po pár vycházkách'=>'pokud jeho vrhací zátěž odpovídá naplněnému krmítku a vyhovuje ti jeho akce',
+            'lepší rezerva při těžším košíku a silovějším náhozu'=>'vyšší jmenovitá zátěž podle modelu; nepřetěžovat',
+            'Pokud jsi úplný začátečník a máš tendenci to rvát silou, odolnější varianta bývá bezpečnější.'=>'Jako začátečník trénuj plynulý nához a zvaž naplněné krmítko; silnější prut nenahrazuje správnou techniku.',
+            'Důvod je prostý: začátečník zpravidla ještě přesně neví, kde bude chytat, občas přetíží košík, ne vždy nahazuje čistě a často chce jeden prut na všechno. A právě tady širší rezerva dává větší smysl než jemnější charakter.'=>'Začátečník často neví, kde bude chytat. Proto nejprve zvaž naplněné krmítko, ověř limit prutu a nacvič plynulý nához. Větší jmenovitá zátěž není povolením k přetěžování.',
+            'Ano, ale bez přehánění. Důležité je hlavně to, jak těžká krmítka budeš reálně používat a na jaké vodě. Samotné číslo na blanku není všechno.'=>'Ano. Zvaž celé naplněné krmítko s montáží a respektuj jmenovitou vrhací zátěž i pokyny výrobce. Akci, délku a vyvážení posuzuj samostatně.'
+        ));
     }
     public static function transform($html){
         if(!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false)return $html;
@@ -222,7 +248,10 @@ HTML;
         $hits=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::ANCHOR;}));
         preg_match_all('~<a\b[^>]*\bhref\s*=\s*(["\x27])(https://www\.tkqlhce\.com/[^"\x27]+)\1~i',$html,$links);
         if(count($hits)!==1||count($links[2])!==1)return $html;
-        $out=substr_replace($html,self::panel()."\n",$hits[0][1],0);
+        $top=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::TOP_ANCHOR;}));
+        if(count($top)>1)return $html;
+        $offset=count($top)===1?$top[0][1]:$hits[0][1];
+        $out=substr_replace($html,self::panel()."\n",$offset,0);
         // Only demote the exact duplicate in-content heading; preserve its attributes and body.
         preg_match_all('~<h1\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h1\s*>~iu',$out,$headings,PREG_OFFSET_CAPTURE);
         $duplicate=array_values(array_filter($headings[0],function($m){return self::plain($m[0])===self::INNER_H1;}));
@@ -231,7 +260,7 @@ HTML;
             $new=preg_replace('~</h1\s*>$~i','</h2>',$new,1);
             $out=substr_replace($out,$new,$duplicate[0][1],strlen($old));
         }
-        return $out;
+        return self::correct_beginner_claims($out);
     }
     public static function render($html){
         if(!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'||rtrim(home_url('/'),'/')!=='https://na-ryby.eu'||(int)get_queried_object_id()!==self::ID||!is_single(self::ID))return $html;
@@ -242,3 +271,85 @@ HTML;
     public static function boot(){if(function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);}
 }
 NRY_Feeder_Budget_Model_119714_V1::boot();
+
+
+/** Existing method feeder article: same-series length comparison and heavy alternative. */
+final class NRY_Method_Feeder_3500_V1 {
+    const URL='https://na-ryby.eu/nejlepsi-method-feeder-pruty-do-3-500-kc/';
+    const SLUG='nejlepsi-method-feeder-pruty-do-3-500-kc';
+    const TITLE='Nejlepší method feeder pruty do 3 500 Kč';
+    const ANCHOR='Rychlé srovnání: 3,3 m vs 3,6 m';
+    const TOP_ANCHOR='Rychlý verdikt bez omáčky';
+    const INNER_H1='Nejlepší method feeder pruty do 3 500 Kč: kratší 3,3 m vs delší 3,6 m – co dává u vody větší smysl';
+    const MARKER='data-nry-method-feeder-model="v1"';
+    private static function plain($s){return trim(preg_replace('~[\s\x{00a0}\x{202f}]+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
+    public static function panel(){return <<<'HTML'
+<section data-nry-method-feeder-model="v1" aria-labelledby="nry-method-feeder-model-title" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
+<h2 id="nry-method-feeder-model-title" style="margin-top:0">Tři konkrétní varianty: stejná délka neznamená stejnou zátěž</h2>
+<p>Pokud máte 3 500 Kč na prut, nezačínejte nejdražším modelem. Nejprve zvažte naplněné krmítko a změřte místo v pouzdře. Dvě varianty ze stejné řady Delphin umožňují oddělit délku od jmenovité vrhací zátěže; třetí prut je příkladem výrazně silnější konstrukce. Jde o katalogové srovnání, nikoli vlastní test ani garanci aktuální ceny.</p>
+<p style="padding:12px;background:#fff;border-left:4px solid #176a57"><strong>Rychlá orientace:</strong> krátké pouzdro a lehká montáž → CONXEPT 330; delší prut při stejné zátěži → CONXEPT 360; těžší naplněné krmítko → ověřte Ranger 360SH. Nejdříve vylučte nevyhovující modely podle údajů výrobce.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
+<div data-nry-method-feeder-card="conxept330" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Delphin Method CONXEPT 330</h3><p><strong>3,3 m / 60 g</strong><br>186 g · transport 116 cm</p><p>Kód 101003236, 3 díly, 3 dodávané špičky. Kandidát pro lehčí montáže a omezený prostor. Z těchto tří modelů nejnižší katalogová hmotnost.</p></div>
+<div data-nry-method-feeder-card="conxept360" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Delphin Method CONXEPT 360</h3><p><strong>3,6 m / 60 g</strong><br>220 g · transport 126,5 cm</p><p>Kód 101003237, 3 díly, 3 dodávané špičky. O 30 cm delší, o 34 g těžší, v pouzdře potřebuje o 10,5 cm více. Údaj o vrhací zátěži zůstává stejný.</p></div>
+<div data-nry-method-feeder-card="ranger360" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Mivardi Ranger Method 360SH</h3><p><strong>3,6 m / 150 g</strong><br>295 g · transport 128 cm</p><p>Kód M-RORAME360SH, 3+3 díly. Výrobce jej určuje pro těžší method krmítka. Přestože má stejnou délku jako CONXEPT 360, jeho jmenovitá zátěž je o 90 g vyšší. Na lehké sestavy nemusí být nejvhodnější.</p></div>
+</div>
+<h3>Rozhodnutí podle skutečné hmotnosti montáže</h3>
+<p>Modelový příklad: krmítko 40 g a dalších 25 g krmení a montáže znamená celkem 65 g. To je nad údajem 60 g obou CONXEPT, nikoli nad údajem 150 g Rangeru. Nenahazujte nad mez výrobce. Aritmetické splnění limitu samo o sobě neprokazuje bezpečnost ani vhodnou akci; zohledněte techniku náhozu, stav prutu a návod výrobce. Tvrdší výměnná špička nezvyšuje jmenovitý limit prutu.</p>
+<h3>Výběr podle pouzdra a rozpočtu</h3>
+<p>Máte využitelných 125 cm? CONXEPT 330 má nominální rezervu 9 cm, CONXEPT 360 limit přesahuje o 1,5 cm a Ranger o 3 cm. Změřte i prostor pro očka, polstrování a samostatné špičky.</p>
+<p>Jestli je 3 500 Kč limit na celou sestavu, ilustrační rozdělení může být 2 000 Kč na prut, 1 000 Kč na naviják a 500 Kč na vlasec, montáže a dopravu. Nejde o ceny modelů. Při limitu pouze na prut porovnejte přesný kód, balení špiček, servis a konečnou cenu v košíku. Dražší prut neznamená automaticky lepší výsledek.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"><a data-nry-method-feeder-next="beginner" href="https://na-ryby.eu/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/" style="display:inline-block;padding:12px 14px;background:#176a57;color:white;border-radius:7px;font-weight:700;text-decoration:underline">Levnější pruty do 2 000 Kč →</a><a data-nry-method-feeder-next="reels" href="https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/" style="display:inline-block;padding:12px 14px;border:1px solid #8da49b;color:#203a32;border-radius:7px;font-weight:700;text-decoration:underline">Porovnat navijáky →</a><a data-nry-method-feeder-next="advisor" href="https://na-ryby.eu/poradce-vybavy/" style="display:inline-block;padding:12px 14px;border:1px solid #8da49b;color:#203a32;border-radius:7px;font-weight:700;text-decoration:underline">Vybrat celou sestavu →</a></div>
+<p style="font-size:.9em">Katalogové zdroje: <a href="https://delphin.sk/delphin-method-conxept-3-spicky">Delphin Method CONXEPT</a>, <a href="https://www.mivardi.cz/ranger-method-360sh">Mivardi Ranger 360SH</a>. Podklady kontrolovány 30. 11. 2026. Nejde o partnerské nabídky ani potvrzení skladovosti.</p>
+</section>
+HTML;
+    }
+    public static function correct_length_claims($html){
+        $pairs=array(
+            'má větší rezervu při těžším krmítku'=>'u těžšího krmítka však rozhoduje vrhací zátěž konkrétního modelu',
+            's větší rezervou na dálku, těžší krmítka a širší použití'=>'pro delší hody a širší použití; těžší krmítko vyžaduje odpovídající vrhací zátěž',
+            'Obvykle jistější cesta'=>'Pouze při odpovídající vrhací zátěži',
+            'jistější práce s těžším method krmítkem'=>'práce s těžším method krmítkem pouze v mezích konkrétního modelu',
+            'Jen se dostaneš na jeho limit dřív.'=>'Samotná délka neurčuje limit vrhací zátěže; porovnej údaj výrobce.',
+            'Delší délka ti tak v praxi částečně pomůže získat rezervu, kterou by u kratšího modelu musela dohánět vyšší kvalita blanku.'=>'Délka sama nenahrazuje konstrukci blanku ani jeho jmenovitou vrhací zátěž.'
+        );
+        $pairs+=array(
+            'chceš větší rezervu pro těžší krmítka,'=>'potřebuješ delší prut, jehož vrhací zátěž odpovídá naplněnému krmítku,',
+            'Ve chvíli, kdy potřebuješ pravidelně nahazovat dál a mít jistotu i s těžší náplní v krmítku, je delší prut rozumnější.'=>'Při pravidelném lovu dál od břehu může být delší prut praktický; pro těžší náplň ale vyber model s odpovídající vrhací zátěží.',
+            'Pokud chceš jeden prut na víc situací, nejbezpečnější volba bývá 3,6 m. Začátečníkovi odpustí víc při změně revíru a nabídne širší použití.'=>'Pro více revírů zvaž 3,6 m, pokud máš prostor pro nához. Začátečník ale potřebuje především odpovídající vrhací zátěž, vhodnou akci a pohodlnou manipulaci.',
+            'Když chceš univerzálnější volbu, lovíš i na větších vodách, občas potřebuješ delší hod nebo pracuješ s těžším method krmítkem.'=>'Delší prut zvaž na větší vodě a tam, kde potřebuješ delší hody. Pro těžší krmítko je rozhodující vrhací zátěž konkrétního modelu.',
+            'Kdybych měl poradit jednou větou: pokud přesně nevíš, co chceš, vezmi method feeder prut 3,6 m. V běžné praxi je to rozumnější a univerzálnější cesta.'=>'Nejdřív zvaž naplněné krmítko a změř pouzdro, potom vybírej mezi 3,3 a 3,6 m. Na větší vodě může delší prut dávat smysl, na stísněném břehu často kratší.',
+            'Pokud nevíš úplně přesně, kam budeš jezdit a co od prutu čekáš, vezmi 3,6 m.'=>'Pokud zatím nevíš, kam budeš jezdit, začni typickou hmotností naplněného krmítka a místem pro nához.'
+        );
+        return NRY_Feeder_Budget_Model_119714_V1::replace_unique_plain_claims($html,$pairs);
+    }
+    public static function transform($html){
+        if(!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false)return $html;
+        foreach(array('Co přesně se tady porovnává a proč','Jasný rozhodovací rámec','FAQ: nejčastější otázky kolem method feeder prutů do 3 500 Kč') as $n)
+            if(strpos(self::plain($html),$n)===false)return $html;
+        preg_match_all('~<h2\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h2\s*>~iu',$html,$matches,PREG_OFFSET_CAPTURE);
+        $hits=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::ANCHOR;}));
+        if(count($hits)!==1)return $html;
+        $top=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::TOP_ANCHOR;}));
+        if(count($top)>1)return $html;
+        // Put the decision cards before the old verdict when its exact heading is present.
+        $offset=count($top)===1?$top[0][1]:$hits[0][1];
+        $out=substr_replace($html,self::panel()."\n",$offset,0);
+        preg_match_all('~<h1\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h1\s*>~iu',$out,$headings,PREG_OFFSET_CAPTURE);
+        $duplicate=array_values(array_filter($headings[0],function($m){return self::plain($m[0])===self::INNER_H1;}));
+        if(count($duplicate)===1){
+            $old=$duplicate[0][0];$new=preg_replace('~^<h1\b~i','<h2',$old,1);
+            $new=preg_replace('~</h1\s*>$~i','</h2>',$new,1);
+            $out=substr_replace($out,$new,$duplicate[0][1],strlen($old));
+        }
+        return self::correct_length_claims($out);
+    }
+    public static function render($html){
+        if(!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'||rtrim(home_url('/'),'/')!=='https://na-ryby.eu')return $html;
+        $id=(int)get_queried_object_id();if($id<=0||in_array($id,array(38064,42671),true)||!is_single($id))return $html;
+        $p=get_post($id);
+        if(!$p||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'||$p->post_name!==self::SLUG||get_permalink($id)!==self::URL||substr($p->post_date,0,10)!=='2026-05-27'||self::plain($p->post_title)!==self::TITLE||strpos(self::plain($p->post_content),self::ANCHOR)===false)return $html;
+        return self::transform($html);
+    }
+    public static function boot(){if(function_exists('is_single')&&function_exists('is_singular')&&function_exists('add_filter'))add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);}
+}
+NRY_Method_Feeder_3500_V1::boot();

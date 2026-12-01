@@ -258,10 +258,20 @@ def stage(ftp: FTP_TLS, vault: str, sha: str, files: dict[str, bytes]) -> str:
     folders = sorted(parents, key=lambda item: (item.count("/"), item))
     for folder in folders:
         ftp.mkd(remote_path(stage_dir, folder))
-    for name, data in files.items():
+    # Count only files whose remote size and SHA-256 have already matched.
+    # No extra FTP/HTTP requests, filenames, credentials or retries.
+    started = time.monotonic()
+    total = len(files)
+    verified_bytes = 0
+    for done, (name, data) in enumerate(files.items(), 1):
         path = remote_path(stage_dir, name)
         ftp.storbinary("STOR " + path, io.BytesIO(data))
         verify_remote_bytes(ftp, path, data)
+        verified_bytes += len(data)
+        if done % 20 == 0 or done == total:
+            print("FTPS_UPLOAD_VERIFIED_PROGRESS"
+                  f" files={done}/{total} bytes={verified_bytes}"
+                  f" elapsed_s={int(time.monotonic() - started)}", flush=True)
     return stage_dir
 
 
