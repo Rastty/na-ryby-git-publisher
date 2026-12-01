@@ -190,13 +190,15 @@ final class NRY_Feeder_Budget_Model_119714_V1 {
     const SLUG='nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika';
     const TITLE='Nejlepší feederové pruty do 2 000 Kč pro začátečníka';
     const ANCHOR='Dvě reálně dohledatelné cesty v rozpočtu';
+    const EARLY_ANCHOR='Obsah článku';
     const INNER_H1='Nejlepší feederové pruty do 2 000 Kč pro začátečníka: lehčí univerzál vs silovější jistota';
     const MARKER='data-nry-feeder-budget-model="v1"';
     private static function plain($s){return trim(preg_replace('~\s+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
     public static function panel(){return <<<'HTML'
-<section data-nry-feeder-budget-model="v1" aria-labelledby="nry-feeder-budget-title" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
+<section data-nry-feeder-budget-model="v1" data-nry-feeder-decision-first="20261201" aria-labelledby="nry-feeder-budget-title" style="border:1px solid #c5d6d1;border-radius:12px;padding:clamp(12px,3vw,20px);margin:24px 0;background:#f3f8f6;color:#203a32;line-height:1.55">
 <h2 id="nry-feeder-budget-title" style="margin-top:0">Tři konkrétní feedery: hmotnost, krmítko a přeprava</h2>
 <p>Pokud začínáte, vybírejte podle hmotnosti skutečně naplněného krmítka, místa pro nahazování a rozpočtu na celou výbavu. Níže jsou tři katalogové varianty, nikoli výsledek vlastního testu. U každé ověřte současnou cenu a dostupnost; označení do 2 000 Kč není cenová garance.</p>
+<p style="padding:12px;border-left:4px solid #176a57;background:white"><strong>Rychlá volba:</strong> Rubicon 330M je lehčí kandidát na klidnější vodu; Rubicon 360H má vyšší jmenovitou zátěž a delší blank; DAM 330/90 zvažte, pokud vyjde skutečně levněji a nevadí vám jeho hmotnost. Rozhodněte podle celkové hmotnosti náhozu, prostoru a ceny celé sestavy, ne podle samotného čísla na prutu.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">
 <div data-nry-feeder-budget-card="dam" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">DAM Base-X 330/90</h3><p><strong>3,3 m / do 90 g</strong><br>350 g • transport 116 cm • 3+2</p><p>Původní model článku, kód 70395. Údaje z katalogu prodejce. Počítejte s vyšší hmotností; při občasném lovu může být rozhodující pořizovací cena, při častém přehazování i vyvážení v ruce.</p></div>
 <div data-nry-feeder-budget-card="rubicon330" style="padding:14px;background:white;border:1px solid #c5d6d1;border-radius:9px"><h3 style="margin-top:0">Mivardi Rubicon 330M</h3><p><strong>3,3 m / 80 g</strong><br>218 g • transport 116 cm • 3+2</p><p>Kód M-RORUF330M. Výrobce uvádí stejnou přepravní délku jako u DAM v tomto srovnání, ale samotný prut je o 132 g lehčí. Kandidát pro běžnou stojatou vodu, pokud vyhoví celková zátěž.</p></div>
@@ -214,6 +216,25 @@ final class NRY_Feeder_Budget_Model_119714_V1 {
 </section>
 HTML;
     }
+    // Text-only corrections; never modify links, attributes, or uncertain split markup.
+    public static function corrections(){return array(
+        'bez strachu, že prut přetížíš při každé chybě.'=>'pokud celková zátěž náhozu zůstává v mezích výrobce.',
+        'protože víc odpustí technické chyby, snese širší rozsah použití a nezačne tě limitovat hned po pár vycházkách.'=>'pokud potřebuješ vyšší jmenovitou zátěž. Silnější prut nenahrazuje správnou techniku náhozu ani kontrolu naplněného krmítka.',
+        'Pokud jsi úplný začátečník a máš tendenci to rvát silou, odolnější varianta bývá bezpečnější.'=>'Pokud začínáš, uč se plynule nahazovat s přiměřenou zátěží. Silnější prut sám o sobě nezaručuje bezpečnost.',
+        'Důvod je prostý: začátečník zpravidla ještě přesně neví, kde bude chytat, občas přetíží košík, ne vždy nahazuje čistě a často chce jeden prut na všechno. A právě tady širší rezerva dává větší smysl než jemnější charakter.'=>'Začátečník často hledá jeden prut pro různé vody. Vyšší jmenovitá zátěž může rozšířit možnosti, ale naplněné krmítko je nutné zvážit a dodržet mez výrobce. Na klidné vodě může být lehčí prut vhodnější.',
+        'Ne proto, že by byla zábavnější, ale protože je praktičtější, univerzálnější a odpustí víc chyb.'=>'Ne kvůli domnělé odolnosti vůči chybám, ale pokud její jmenovitá zátěž a délka lépe odpovídají místu lovu.'
+    );}
+    private static function correct_text($html){
+        $parts=preg_split('~(<[^>]+>)~s',$html,-1,PREG_SPLIT_DELIM_CAPTURE);
+        if(!is_array($parts))return $html;
+        foreach(self::corrections() as $old=>$new){
+            if(substr_count($html,$old)!==1)continue;
+            $hits=0;$index=null;
+            foreach($parts as $i=>$part)if($i%2===0&&strpos($part,$old)!==false){$hits+=substr_count($part,$old);$index=$i;}
+            if($hits===1)$parts[$index]=str_replace($old,$new,$parts[$index]);
+        }
+        return implode('',$parts);
+    }
     public static function transform($html){
         if(!is_string($html)||strlen($html)<3000||strlen($html)>300000||strpos($html,self::MARKER)!==false)return $html;
         foreach(array('DAM Base-X Feeder 3,3 m 90 g','Co si pohlídat ještě před koupí','Přímé srovnání: lehčí univerzál vs silovější začátečnický feeder') as $n)
@@ -222,7 +243,10 @@ HTML;
         $hits=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::ANCHOR;}));
         preg_match_all('~<a\b[^>]*\bhref\s*=\s*(["\x27])(https://www\.tkqlhce\.com/[^"\x27]+)\1~i',$html,$links);
         if(count($hits)!==1||count($links[2])!==1)return $html;
-        $out=substr_replace($html,self::panel()."\n",$hits[0][1],0);
+        $early=array_values(array_filter($matches[0],function($m){return self::plain($m[0])===self::EARLY_ANCHOR;}));
+        // Preserve the published baseline if the earlier heading has drifted.
+        $offset=count($early)===1&&$early[0][1]<$hits[0][1]?$early[0][1]:$hits[0][1];
+        $out=substr_replace($html,self::panel()."\n",$offset,0);
         // Only demote the exact duplicate in-content heading; preserve its attributes and body.
         preg_match_all('~<h1\b[^>]*>[^<]*(?:<[^>]+>[^<]*)*?</h1\s*>~iu',$out,$headings,PREG_OFFSET_CAPTURE);
         $duplicate=array_values(array_filter($headings[0],function($m){return self::plain($m[0])===self::INNER_H1;}));
@@ -231,7 +255,7 @@ HTML;
             $new=preg_replace('~</h1\s*>$~i','</h2>',$new,1);
             $out=substr_replace($out,$new,$duplicate[0][1],strlen($old));
         }
-        return $out;
+        return self::correct_text($out);
     }
     public static function render($html){
         if(!is_singular('post')||is_admin()||is_preview()||!is_main_query()||!in_the_loop()||(function_exists('is_feed')&&is_feed())||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'||rtrim(home_url('/'),'/')!=='https://na-ryby.eu'||(int)get_queried_object_id()!==self::ID||!is_single(self::ID))return $html;
