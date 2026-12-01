@@ -1,6 +1,12 @@
 # Na-Ryby.eu — PROJECT_STATE
 
-**Aktualizováno: 2026-11-30.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+**Aktualizováno: 2026-12-01.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+
+## TURBO 1. 12. 2026 — feeder do 2 000 Kč: výběr před dlouhým obsahem (branch / release pending)
+
+- #445: anonymní veřejné čtení potvrdilo DAM 330/90, Rubicon 330M 218 g a 360H 231 g, čtyři příklady zátěže, rozpočet i dva interní odkazy; dřívější negativní čtení nebylo aktuální. Samostatný přesný receipt pro všechny podmínky, browser a ekonomika dosud UNKNOWN.
+- Nástupce: existující panel přemístěn před obsah článku při jedinečné shodě nadpisu (jinak původní pozice), přidána krátká volba tří modelů a pět přesných textových korekcí zavádějících slibů o toleranci přetížení/chyb. Nemění se žádné obchodní href, uložený WP obsah ani měření. Reuse existujícího modulu a proof, bez nového workflow. CI/publikace nové změny pending. Při shodě pouze v atributech či nejednoznačné formulaci se text nemění.
+- #446 a #447 mají vlastní rozpracované větve; bez přepisování, merge jen po koordinaci jediného writeru, předchozím scoped proof a aktuálním CI. #240/Core #1943 nadále brání neověřenému affiliate směrování.
 
 ## TURBO 30. 11. 2026 — první feeder do 2 000 Kč: konkrétní modely a zatížení (branch / release pending)
 
