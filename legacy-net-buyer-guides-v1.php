@@ -104,6 +104,49 @@ final class NRY_Legacy_Net_Buyer_Guides_V1 {
         return $m[2];
     }
 
+    // Optional literal corrections within the already source-pinned #42642.
+    // Do not change linked text, attributes or ambiguous phrases.
+    public static function practical_claims($html) {
+        $pairs=array(
+            'Doporučuje se volit podběrák minimálně o 20 cm větší než je'=>'Samotný rozdíl 20 cm neurčuje, zda se do sítě pohodlně vejde',
+            'Také by měl být dostatečně hluboký, aby kapr bez problému zabral.'=>'Síť musí mít dostatečnou hloubku, aby ryba zůstala při podebrání podepřená.',
+            'Podběrák pro lov kaprů by měl být co největší, ideálně s průměrem kolem 80 až 100 cm. Důležité je také zvolit si podběrák s co nejdelším držákem a s dostatečně pevnou konstrukcí.'=>'Rozměr hlavy volte podle velikosti ryb a hloubky sítě. Délku násady vybírejte podle bezpečného dosahu ze svého místa lovu; zbytečně dlouhá násada může zhoršit ovladatelnost.',
+            'Nejčastěji se používají podběráky z laminátu, ale i tyto podběráky mohou být poměrně těžké a mohou ublížit rybě. Pokud chcete být co nejšetrnější k rybě, zvolte si podběrák z pružného nebo pleteného materiálu. Tyto podběráky jsou lehké a lze je snadno skladovat.'=>'Materiál ramen a násady posuzujte odděleně od síťoviny. Hledejte jemnou síť bez uzlů a ověřte hloubku, hmotnost, pevnost spojů a dostupnost náhradní sítě.'
+        );
+        foreach($pairs as $old=>$new){
+            if(substr_count($html,$old)!==1)continue;
+            $parts=preg_split('~(<[^>]+>)~s',$html,-1,PREG_SPLIT_DELIM_CAPTURE);
+            if(!is_array($parts))continue;
+            $inside=false;
+            foreach($parts as $i=>$part){
+                if($i%2===1){
+                    if(preg_match('~^<a\b~i',$part))$inside=true;
+                    if(preg_match('~^</a\s*>~i',$part))$inside=false;
+                }elseif(!$inside&&strpos($part,$old)!==false){
+                    $parts[$i]=str_replace($old,$new,$part);
+                }
+            }
+            $html=implode('',$parts);
+        }
+        return $html;
+    }
+
+    private static function practical_panel(){
+        return <<<'HTML'
+<div data-nry-net-practical="20261202" style="margin:12px 0">
+<h4 style="margin:0 0 10px">Rychlý výběr podle místa lovu</h4>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px">
+<div data-nry-net-scenario="bank" style="padding:12px;border:1px solid #b8d2c2;border-radius:9px;background:#fff"><strong>Běžný břeh</strong><p>Ověřte vnitřní rozměry, hloubku sítě a dosah. Ryba musí mít prostor a síť by měla minimalizovat zachycení ploutví.</p></div>
+<div data-nry-net-scenario="reach" style="padding:12px;border:1px solid #b8d2c2;border-radius:9px;background:#fff"><strong>Vyšší břeh a překážky</strong><p>Změřte sestavenou násadu. Pokud nelze rybu podebrat ze stabilního místa, zvolte jiné místo podebrání.</p></div>
+<div data-nry-net-scenario="mobile" style="padding:12px;border:1px solid #b8d2c2;border-radius:9px;background:#fff"><strong>Mobilní kaprařina</strong><p>Srovnejte složenou délku, hmotnost mokré sítě, sestavení a dostupnost náhradní sítě. Nešetřete na prostoru pro rybu.</p></div>
+</div>
+<h4>42 nebo 50 palců?</h4><p>Jde přibližně o 107 a 127 cm. U trojúhelníkové hlavy může číslo označovat rameno, nikoli šířku vstupního otvoru. Porovnejte výkres, hloubku sítě a skutečný obsah balení.</p>
+<h4>Rozpočet na celý komplet</h4><p>Modelový nákup: hlava se sítí 750 Kč + kompatibilní násada 450 Kč + obal 150 Kč + doprava 100 Kč = 1 450 Kč. Kompletní sada za 1 300 Kč s dopravou 100 Kč vychází na 1 400 Kč, pokud obsahuje potřebné díly. Nejde o aktuální nabídky.</p>
+<p><strong>Před nahozením:</strong> připravte podběrák i mokrou podložku. Velkou rybu nepřenášejte zavěšenou na dlouhé násadě; podepřete tělo a zkraťte čas mimo vodu. Ověřte pravidla konkrétního revíru.</p>
+</div>
+HTML;
+    }
+
     public static function transform($html, $set) {
         if (!is_string($html) || strlen($html) < 6000 || !is_array($set)
             || strpos($html, self::MARKER) !== false
@@ -119,12 +162,15 @@ final class NRY_Legacy_Net_Buyer_Guides_V1 {
             if (substr_count($next, $old) !== 1) return $html;
             $next = str_replace($old, $new, $next);
         }
+        $practical = $set['slug']==='jak-vybrat-ten-nejlepsi-rybarsky-podberak-na-kapry';
+        if($practical)$next=self::practical_claims($next);
         $at = strpos($next, $set['intro']) + strlen($set['intro']);
         $banner = '<aside class="nry-legacy-net-buyer" '.self::MARKER
             .' aria-label="Pomoc s výběrem podběráku">'
             .'<p class="nry-legacy-net-buyer__tag">Aktuální praktický výběr</p>'
             .'<h3>Nejdřív vyberte vhodný podběrák pro své místo lovu</h3>'
             .'<p>'.$set['summary'].'</p>'
+            .($practical ? self::practical_panel() : '')
             .'<a href="'.self::GUIDE.'">Přejít na průvodce velikostí, sítí a rukojetí →</a>'
             .'</aside>';
         $next = substr_replace($next, "\n".$banner."\n", $at, 0);
