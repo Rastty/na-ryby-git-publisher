@@ -1,6 +1,12 @@
 # Na-Ryby.eu — PROJECT_STATE
 
-**Aktualizováno: 2026-11-30.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+**Aktualizováno: 2026-12-02.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+
+## TURBO 2. 12. 2026 — podběrák: jeden existující nákupní panel (candidate)
+
+- #446 MERGED 8f55da0e52e13a1a48794bb673103dca66eebe37; [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/46657121541) verify/inspect/deploy SUCCESS; [ledger](https://github.com/Rastty/na-ryby-git-publisher/issues/349#issuecomment-7312975322) obecné veřejné kontroly úspěšné. Webový náhled obou feederů obsahuje starší verzi; čerstvý scoped public proof pro oba články nezískán, proto neoznačovat za ověřené LIVE.
+- #447 odhaleno překrytí s již existujícím legacy-net-buyer-guides-v1.php (post #42642, přesná identita/modified/intro, tři historické hrefs). Nástupce z aktuálního main rozšiřuje jediný původní panel o tři responzivní scénáře, vysvětlení 42/50 palců, dva modelové rozpočty a přípravu k podebrání. Čtyři volitelné unikátní textové korekce mimo odkazy a atributy; druhý článek #39296 beze změny. Bez nových hrefs, JS, tracking, WP zápisů či změny affiliate identity. Reuse existujícího modulu, offline kontraktu a public proof. CI, exact public proof, mobilní UX a ekonomika pending. Merge až po potvrzení #446 scoped proof a koordinaci jednoho writeru. Starou větev #447 zachovat; nemergeovat souběžně.
+- Další priorita: schválené konkrétní obchodní cíle a dokončení produkčních vydání, ne další duplicity. #240/Core #1943 nadále blokuje neověřené affiliate přesměrování.
 
 ## TURBO 30. 11. 2026 — method feeder do 3 500 Kč (stacked candidate, release pending)
 
