@@ -32,6 +32,8 @@ class Probe(HTMLParser):
         self.in_notice=False
         self.notice_links=[]
         self.affiliate_links=0
+        self.practical=0
+        self.scenarios=[]
 
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
@@ -42,6 +44,9 @@ class Probe(HTMLParser):
         if tag=='aside' and a.get('data-nry-net-buyer-path')=='v1':
             self.in_notice=True
             self.notice+=1
+        if self.in_notice and tag=='div':
+            if a.get('data-nry-net-practical')=='20261202': self.practical+=1
+            if a.get('data-nry-net-scenario'): self.scenarios.append(a['data-nry-net-scenario'])
         if tag=='a':
             if self.in_notice:
                 self.notice_links.append(a.get('href'))
@@ -66,6 +71,13 @@ def verify(slug,source):
         raise RuntimeError('NOT_DEPLOYED: STYLING_MISSING '+slug)
     if p.affiliate_links!=3:
         raise RuntimeError('BLOCKED: ORIGINAL_AFFILIATE_LINKS_DRIFT '+slug)
+    if slug=='jak-vybrat-ten-nejlepsi-rybarsky-podberak-na-kapry':
+        if p.practical!=1 or p.scenarios!=['bank','reach','mobile']:
+            raise RuntimeError('NOT_DEPLOYED: PRACTICAL_SCENARIOS_MISSING '+slug)
+        if '1 450 Kč' not in source or '1 400 Kč' not in source:
+            raise RuntimeError('NOT_DEPLOYED: COMPLETE_KIT_EXAMPLES_MISSING '+slug)
+    elif p.practical or p.scenarios:
+        raise RuntimeError('BLOCKED: WRONG_COHORT '+slug)
     for token in expected['old']:
         if token in source:
             raise RuntimeError('NOT_DEPLOYED: WRONG_CLAIM '+token)
@@ -79,7 +91,7 @@ def verify(slug,source):
 
 def fetch(slug):
     url='https://na-ryby.eu/'+slug+'/'
-    req=Request(url+'?nry_net_buyer_probe=20261117',headers={
+    req=Request(url+'?nry_net_buyer_probe=20261202',headers={
         'User-Agent':'NaRybyNetBuyerReadOnly/1.0','Cache-Control':'no-cache'})
     with guarded_urlopen(req,timeout=25) as response:
         if response.status!=200 or response.geturl().split('?')[0]!=url:
