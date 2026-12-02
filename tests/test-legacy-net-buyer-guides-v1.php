@@ -42,6 +42,22 @@ foreach ($cohorts as $id=>$set) {
     $src.=str_repeat('<p>Praktická část původního starého rybářského textu.</p>',140);
     $fixed=$class::render($src);
     check($fixed!==$src,'cohort '.$id.' gets corrected and linked');
+
+    if($id===42642){
+        check(substr_count($fixed,'data-nry-net-practical="20261202"')===1,'existing notice contains new practical guide');
+        check(substr_count($fixed,'data-nry-net-scenario=')===3,'three scenarios');
+        check(strpos($fixed,'1 450 Kč')!==false,'complete kit arithmetic');
+        $claim='<p>Doporučuje se volit podběrák minimálně o 20 cm větší než je <a href="https://example.test/keep">kapr</a>.</p>';
+        $corrected=$class::practical_claims($claim);
+        check(strpos($corrected,'Samotný rozdíl 20 cm neurčuje')!==false,'correct old size rule');
+        check(strpos($corrected,'<a href="https://example.test/keep">kapr</a>')!==false,'linked noun unchanged');
+        $linked='<a href="https://example.test/keep">Doporučuje se volit podběrák minimálně o 20 cm větší než je</a>';
+        check($class::practical_claims($linked)===$linked,'linked text untouched');
+        check($class::practical_claims($claim.$claim)===$claim.$claim,'ambiguous text untouched');
+    }else{
+        check(strpos($fixed,'data-nry-net-practical=')===false,'90x90 guide unchanged');
+    }
+
     check(substr_count($fixed,$class::MARKER)===1, 'one buyer notice '.$id);
     check(substr_count($fixed,'href="'.$class::GUIDE.'"')===1,'guide link once '.$id);
     check(strpos($fixed,$class::GUIDE)<strpos($fixed,'Praktická část původního'),
