@@ -1,0 +1,23 @@
+name: Gift guide 45602 contract
+on:
+  pull_request:
+    paths:
+      - 'gift-guide-45602-v1.php'
+      - 'editorial/gift-guide-45602-20261203.html'
+      - 'assets/nry-gift-guide-45602-v1.*'
+      - 'tests/test-gift-guide-45602-v1.php'
+      - '.github/workflows/gift-guide-45602-v1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          php -l gift-guide-45602-v1.php
+          php tests/test-gift-guide-45602-v1.php
+          node --check assets/nry-gift-guide-45602-v1.js
