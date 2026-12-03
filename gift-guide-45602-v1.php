@@ -1,0 +1,35 @@
+<?php
+/** Exact legacy gift page replacement, render-only, rollback by removing require.
+ * Affiliate evidence: Core run 47104382835, merchant source run 47104321746.
+ * No database writes; preserves original source and existing admin/FTPS gates.
+ */
+if (!defined('ABSPATH')) exit;
+final class NRY_Gift_Guide_45602_V1 {
+    const ID=45602;
+    const SLUG='vanocni-darky-pro-rybare-mate-nejake-napady';
+    const URL='https://na-ryby.eu/'.self::SLUG.'/';
+    const MODIFIED='2023-05-09 02:35:11';
+    const SOURCE_SHA='a50ff28d979fb92c32fec612ce646f84929c478193f3b6ae259a36cf4acb1e26';
+    const MARKER='data-nry-gift-guide="45602-v1"';
+    private static function eligible($loop=false){
+        if(!is_singular('post')||is_admin()||is_preview()||is_feed()||($_SERVER['REQUEST_METHOD']??'GET')!=='GET'||rtrim(home_url('/'),'/')!=='https://na-ryby.eu'||($loop&&(!in_the_loop()||!is_main_query())))return false;
+        $id=(int)get_queried_object_id();$p=get_post($id);
+        return $id===self::ID&&is_object($p)&&(int)$p->ID===self::ID&&$p->post_type==='post'&&$p->post_status==='publish'&&$p->post_name===self::SLUG&&$p->post_modified_gmt===self::MODIFIED&&get_permalink($id)===self::URL;
+    }
+    public static function transform($html){
+        if(!is_string($html)||!hash_equals(self::SOURCE_SHA,hash('sha256',$html))||strpos($html,self::MARKER)!==false)return $html;
+        $new=file_get_contents(__DIR__.'/editorial/gift-guide-45602-20261203.html');
+        if(!is_string($new)||substr_count($new,self::MARKER)!==1||substr_count($new,'data-price=')!==11||substr_count($new,'click-8287231-15734253')!==10||strpos($new,'click-101949383-')!==false||stripos($new,'<script')!==false)return $html;
+        return $new;
+    }
+    public static function render($html){return self::eligible(true)?self::transform($html):$html;}
+    public static function enqueue(){if(!self::eligible()||!function_exists('plugins_url'))return;
+      wp_enqueue_style('nry-gift-guide-45602-v1',plugins_url('assets/nry-gift-guide-45602-v1.css',__FILE__),array(),'1.0.0');
+      wp_enqueue_script('nry-gift-guide-45602-v1',plugins_url('assets/nry-gift-guide-45602-v1.js',__FILE__),array(),'1.0.0',true);
+    }
+    public static function boot(){if(function_exists('add_filter')&&function_exists('add_action')){
+       add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);
+       add_action('wp_enqueue_scripts',array(__CLASS__,'enqueue'),32);
+    }}
+}
+NRY_Gift_Guide_45602_V1::boot();

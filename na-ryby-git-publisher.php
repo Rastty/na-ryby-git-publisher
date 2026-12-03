@@ -70,6 +70,7 @@ require_once __DIR__ . '/motor-battery-capacity-119594-v1.php';
 require_once __DIR__ . '/boat-load-check-119598-v1.php';
 require_once __DIR__ . '/boat-motor-click-observation-v1.php';
 require_once __DIR__ . '/gift-buyer-paths-v1.php';
+require_once __DIR__ . '/gift-guide-45602-v1.php';
 require_once __DIR__ . '/line-bible-fast-choice-115678-v1.php';
 require_once __DIR__ . '/guarded-auto-publisher.php';
 require_once __DIR__ . '/advisor-existing-page-release-v1.php';
