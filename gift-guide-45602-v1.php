@@ -27,7 +27,7 @@ final class NRY_Gift_Guide_45602_V1 {
       wp_enqueue_style('nry-gift-guide-45602-v1',plugins_url('assets/nry-gift-guide-45602-v1.css',__FILE__),array(),'1.0.0');
       wp_enqueue_script('nry-gift-guide-45602-v1',plugins_url('assets/nry-gift-guide-45602-v1.js',__FILE__),array(),'1.0.0',true);
     }
-    public static function boot(){if(function_exists('add_filter')&&function_exists('add_action')){
+    public static function boot(){if(function_exists('is_singular')&&function_exists('add_filter')&&function_exists('add_action')){
        add_filter('the_content',array(__CLASS__,'render'),PHP_INT_MAX);
        add_action('wp_enqueue_scripts',array(__CLASS__,'enqueue'),32);
     }}
