@@ -1,0 +1,393 @@
+{
+  "evidence_run": 47132621961,
+  "products": [
+    {
+      "id": "terma",
+      "type": "Termoska",
+      "name": "Delphin Terma 600 ml",
+      "price": 366,
+      "category": "https://www.chytapust.cz/Hrnky-termosky/",
+      "match": "Delphin-Termoska-Terma-600ml",
+      "tags": [
+        "unknown",
+        "carp",
+        "feeder",
+        "mobile",
+        "senior",
+        "beginner",
+        "catfish"
+      ],
+      "why": "Teplý nápoj i mimo ryby.",
+      "caution": "Pro celodenní výpravy může být 600 ml málo.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Termosky/Delphin-Termoska-Terma-600ml",
+      "image": "https://i00.eu/img/202/1600x1600u/bhsqb7dg/656829.jpg",
+      "merchant_title": "Delphin Termoska Terma 600ml"
+    },
+    {
+      "id": "neonix",
+      "type": "Čelovka",
+      "name": "Zfish Neonix",
+      "price": 369,
+      "category": "https://www.chytapust.cz/Celovky/",
+      "match": "Zfish-Celovka-Neonix",
+      "tags": [
+        "unknown",
+        "carp",
+        "feeder",
+        "mobile",
+        "senior",
+        "beginner",
+        "catfish"
+      ],
+      "why": "Levný zdroj světla pro ranní a večerní výpravy.",
+      "caution": "Zkontrolujte napájení a výdrž.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Celovky/Zfish-Celovka-Neonix",
+      "image": "https://i00.eu/img/202/1600x1600/6zswux8d/552223.jpg",
+      "merchant_title": "Zfish Čelovka Neonix"
+    },
+    {
+      "id": "headlamp",
+      "type": "Čelovka",
+      "name": "Zfish Photonix",
+      "price": 549,
+      "url": "https://www.chytapust.cz/Celovky/Zfish-Celovka-Photonix",
+      "tags": [
+        "unknown",
+        "carp",
+        "feeder",
+        "mobile",
+        "beginner",
+        "catfish",
+        "senior"
+      ],
+      "why": "Volné ruce při vázání, balení a nočním lovu.",
+      "caution": "Pokud už má kvalitní čelovku, vyberte jinou věc.",
+      "evidence": "exact merchant product page and category listing",
+      "affiliate": true,
+      "match": "Zfish-Celovka-Photonix",
+      "image": "https://i00.eu/img/202/1600x1600/5n7dbm8h/552211.jpg",
+      "merchant_title": "Zfish Čelovka Photonix"
+    },
+    {
+      "id": "glasses",
+      "type": "Polarizační brýle",
+      "name": "Delphin SG Eso",
+      "price": 458,
+      "url": "https://www.chytapust.cz/Polarizacni-bryle-6562/Delphin-Polarizacni-bryle-SG-Eso",
+      "tags": [
+        "unknown",
+        "mobile",
+        "feeder",
+        "beginner"
+      ],
+      "why": "Omezují odlesky hladiny, praktické zejména při aktivním lovu.",
+      "caution": "Ověřte tvar a dioptrické potřeby.",
+      "evidence": "product and category",
+      "affiliate": true,
+      "match": "Delphin-Polarizacni-bryle-SG-Eso",
+      "image": "https://i00.eu/img/202/1600x1600u/ar8cz28x/461182.jpg",
+      "merchant_title": "Delphin Polarizační brýle SG Eso"
+    },
+    {
+      "id": "chair",
+      "type": "Pohodlné křeslo",
+      "name": "Mivardi Comfort Quattro",
+      "price": 2069,
+      "url": "https://www.chytapust.cz/Rybarske-sedacky-a-kresla/Mivardi-Kreslo-Comfort-Quattro",
+      "tags": [
+        "carp",
+        "feeder",
+        "senior",
+        "catfish"
+      ],
+      "why": "Polohování, područky a nastavitelné nohy; nosnost 160 kg podle prodejce.",
+      "caution": "5,1 kg; ne pro rybáře, který celý den chodí.",
+      "evidence": "product and category",
+      "affiliate": true,
+      "match": "Mivardi-Kreslo-Comfort-Quattro",
+      "image": "https://i00.eu/img/202/1600x1600/61k3p7g5/493185.jpg",
+      "merchant_title": "Mivardi Křeslo Comfort Quattro"
+    },
+    {
+      "id": "game",
+      "type": "Desková hra",
+      "name": "Herklas Rybník",
+      "price": 399,
+      "category": "https://www.chytapust.cz/Pro-deti/",
+      "match": "Herklas-Deskova-hra-pro-rybare-Rybnik",
+      "tags": [
+        "child",
+        "fun",
+        "unknown"
+      ],
+      "why": "Společná zábava doma, i mimo sezónu.",
+      "caution": "Ověřte doporučený věk na krabici.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Knihy-Kalendare-Hry-a-DVD/Herklas-Deskova-hra-pro-rybare-Rybnik",
+      "image": "https://i00.eu/img/202/1600x1600/f3muyits/577455.jpg",
+      "merchant_title": "Herklas Desková hra pro rybáře Rybník"
+    },
+    {
+      "id": "pillow",
+      "type": "Vtipný dárek",
+      "name": "Gaby Kapr šupináč 64 cm",
+      "price": 418,
+      "category": "https://www.chytapust.cz/Pro-deti/",
+      "match": "Gaby-Polstar-Kapr-supinac-64-cm",
+      "tags": [
+        "child",
+        "fun",
+        "unknown",
+        "senior",
+        "carp"
+      ],
+      "why": "Kapr, kterého lze darovat i bez úlovku.",
+      "caution": "Dekorace, nikoli rybářská výbava.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Polstare-Plysove-ryby/Gaby-Polstar-Kapr-supinac-64-cm",
+      "image": "https://i00.eu/img/202/1600x1600/eomwcfru/120462.jpg",
+      "merchant_title": "Gaby Polštář Kapr šupináč 64 cm"
+    },
+    {
+      "id": "journal",
+      "type": "Deník kapraře",
+      "name": "Carp Time Carp Book",
+      "price": 269,
+      "url": "https://www.chytapust.cz/Knihy-Kalendare-a-DVD/Carp-Time-Denik-kaprare-Carp-Book",
+      "tags": [
+        "carp"
+      ],
+      "why": "Zápisky o vodě, podmínkách a úlovcích.",
+      "caution": "Pro rybáře, který si rád vede záznamy.",
+      "evidence": "product and merchant guide",
+      "affiliate": true,
+      "match": "Carp-Time-Denik-kaprare-Carp-Book",
+      "image": "https://i00.eu/img/202/1600x1600/748nq1jv/423818.jpg",
+      "merchant_title": "Carp Time Deník kapraře Carp Book"
+    },
+    {
+      "id": "book",
+      "type": "Kniha pro malého rybáře",
+      "name": "Jak Jakub potkal ryby I.",
+      "price": 399,
+      "url": "https://www.chytapust.cz/Knihy-Kalendare-a-DVD/Vagner-Kniha-Jak-Jakub-potkal-ryby-I",
+      "tags": [
+        "child",
+        "beginner"
+      ],
+      "why": "Dobrodružné čtení a inspirace k výpravám.",
+      "caution": "Zkontrolujte, zda už knihu nemá.",
+      "evidence": "product and category",
+      "affiliate": true,
+      "match": "Vagner-Kniha-Jak-Jakub-potkal-ryby-I",
+      "image": "https://i00.eu/img/202/1600x1600/5bg1xbug/686720.jpg",
+      "merchant_title": "Vagner Kniha Jak Jakub potkal ryby I."
+    },
+    {
+      "id": "mug",
+      "type": "Termohrnek",
+      "name": "Holdcarp Thermo Inox LED Mug",
+      "price": 449,
+      "category": "https://www.chytapust.cz/Hrnky-termosky/",
+      "match": "Holdcarp-Thermo-hrnek-Thermo-Inox-LED-Mug",
+      "tags": [
+        "unknown",
+        "carp",
+        "feeder",
+        "senior",
+        "beginner"
+      ],
+      "why": "Drobný praktický dárek pro ranní kávu.",
+      "caution": "Ověřte těsnost uzávěru.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Termohrnky/Holdcarp-Thermo-hrnek-Thermo-Inox-LED-Mug",
+      "image": "https://i00.eu/img/202/1600x1600/bw2aynac/477354.jpg",
+      "merchant_title": "Holdcarp Thermo hrnek Thermo Inox LED Mug"
+    },
+    {
+      "id": "mixing",
+      "type": "Míchací taška",
+      "name": "Mivardi TMX s víkem",
+      "price": 359,
+      "category": "https://www.chytapust.cz/Feederove-kyble/",
+      "match": "Mivardi-Taska-na-michani-krmeni-TMX",
+      "tags": [
+        "feeder",
+        "carp",
+        "beginner"
+      ],
+      "why": "Míchání a přeprava krmení.",
+      "caution": "Ověřte potřebný objem.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Kbeliky-michacky/Mivardi-Taska-na-michani-krmeni-TMX-s-vikem",
+      "image": "https://i00.eu/img/202/1600x1600/3mi5bqeq/558075.jpg",
+      "merchant_title": "Mivardi Taška na míchání krmení TMX s víkem"
+    },
+    {
+      "id": "lamp",
+      "type": "Kempingová lampa",
+      "name": "Delphin Multix",
+      "price": 480,
+      "category": "https://www.chytapust.cz/",
+      "match": "Delphin-Kempingova-lampa-Multix",
+      "tags": [
+        "carp",
+        "catfish",
+        "feeder",
+        "senior"
+      ],
+      "why": "Světlo na stanovišti nebo v přístřešku.",
+      "caution": "Zkontrolujte napájení a odolnost.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Svitilny-1568/Delphin-Kempingova-lampa-Multix",
+      "image": "https://i00.eu/img/202/1600x1600u/atgtznb2/556505.jpg",
+      "merchant_title": "Delphin Kempingová lampa Multix"
+    },
+    {
+      "id": "gloves",
+      "type": "Rukavice",
+      "name": "Black Cat Cat Gripper Gloves",
+      "price": 575,
+      "category": "https://www.chytapust.cz/",
+      "match": "Black-Cat-Rukavice-Cat-Gripper-Gloves",
+      "tags": [
+        "catfish"
+      ],
+      "why": "Specializované rukavice pro sumcaře.",
+      "caution": "Ověřte velikost; nenahrazují bezpečné zacházení s rybou.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Rukavice/Black-Cat-Rukavice-Cat-Gripper-Gloves",
+      "image": "https://i00.eu/img/202/1600x1600u/8i5mel38/486979.jpg",
+      "merchant_title": "Black Cat Rukavice Cat Gripper Gloves"
+    },
+    {
+      "id": "rucksack",
+      "type": "Batoh",
+      "name": "Giants Fishing Spinning Rucksack Gaube",
+      "price": 1499,
+      "category": "https://www.chytapust.cz/Batohy/",
+      "match": "Spinning-Rucksack-Gaube",
+      "tags": [
+        "mobile",
+        "beginner"
+      ],
+      "why": "Vybavení po ruce při změně lovného místa.",
+      "caution": "Porovnejte rozměry krabiček s batohem.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Batohy/Giants-fishing-Vlaceci-batoh-Spinning-Rucksack-Gaube",
+      "image": "https://i00.eu/img/202/1600x1600/973cgeel/480775.jpg",
+      "merchant_title": "Giants fishing Vláčecí batoh Spinning Rucksack Gaube"
+    },
+    {
+      "id": "bag",
+      "type": "Kaprařský organizér",
+      "name": "Mivardi Executive",
+      "price": 1934,
+      "url": "https://www.chytapust.cz/Prepravni-tasky-206/Mivardi-Kaprarska-taska-Executive",
+      "tags": [
+        "carp"
+      ],
+      "why": "Uspořádání drobností a návazců na delší výpravy.",
+      "caution": "Zkontrolujte, zda rozměr odpovídá jeho výbavě.",
+      "evidence": "product and merchant guide",
+      "affiliate": true,
+      "match": "Mivardi-Kaprarska-taska-Executive",
+      "image": "https://i00.eu/img/202/1600x1600u/56ontggq/166223.jpg",
+      "merchant_title": "Mivardi Kaprařská taška Executive"
+    },
+    {
+      "id": "alarms",
+      "type": "Hlásiče",
+      "name": "Delphin Tecton 2+1",
+      "price": 2430,
+      "category": "https://www.chytapust.cz/",
+      "match": "Delphin-Sada-signalizatoru-Tecton-2-1",
+      "tags": [
+        "carp"
+      ],
+      "why": "Signalizace záběru při lovu na položenou.",
+      "caution": "Ověřte počet prutů a požadované funkce.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Sady-signalizatoru/Delphin-Sada-signalizatoru-Tecton-2-1",
+      "image": "https://i00.eu/img/202/1600x1600u/3kb4o6no/463583.jpg",
+      "merchant_title": "Delphin Sada signalizátorů Tecton 2+1"
+    },
+    {
+      "id": "sleep",
+      "type": "Spací pytel",
+      "name": "Chyť a pusť Thunder 5 Season",
+      "price": 2690,
+      "url": "https://www.chytapust.cz/Spaci-pytle-2895/Chyt-a-pust-Spaci-pytel-Thunder-5-Season",
+      "tags": [
+        "carp",
+        "catfish"
+      ],
+      "why": "Pro rybáře, který u vody přespává.",
+      "caution": "Ověřte rozměr lehátka a teplotní požadavky.",
+      "evidence": "product and merchant guide",
+      "affiliate": true,
+      "match": "Chyt-a-pust-Spaci-pytel-Thunder-5-Season",
+      "image": "https://i00.eu/img/202/1600x1600/6pwbtk8q/123586.jpg",
+      "merchant_title": "Chyť a pusť Spací pytel Thunder 5 Season"
+    },
+    {
+      "id": "start",
+      "type": "Sonar",
+      "name": "Deeper START",
+      "price": 2949,
+      "category": "https://www.chytapust.cz/Vyrobce/Deeper",
+      "match": "Deeper-Nahazovaci-sonar-Fishfinder-Start",
+      "tags": [
+        "tech",
+        "beginner",
+        "mobile"
+      ],
+      "why": "Jednodušší vstup do čtení hloubky.",
+      "caution": "Nezaměňujte s modely s GPS mapováním.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Nahazovaci-echoloty-4723/Deeper-Nahazovaci-sonar-Fishfinder-Start",
+      "image": "https://i00.eu/img/202/1600x1600u/wqip0k07/126701.jpg",
+      "merchant_title": "Deeper Nahazovací sonar Fishfinder Start"
+    },
+    {
+      "id": "pro",
+      "type": "Sonar",
+      "name": "Deeper PRO+ 2",
+      "price": 5899,
+      "category": "https://www.chytapust.cz/Vyrobce/Deeper",
+      "match": "Deeper-Nahazovaci-sonar-Wifi-s-GPS-Fishfinder-Pro-2",
+      "tags": [
+        "tech",
+        "carp",
+        "mobile"
+      ],
+      "why": "Mapování dna pro zájemce o elektroniku.",
+      "caution": "Ověřte telefon a vhodný prut.",
+      "affiliate": true,
+      "url": "https://www.chytapust.cz/Nahazovaci-echoloty-4723/Deeper-Nahazovaci-sonar-Wifi-s-GPS-Fishfinder-Pro-2",
+      "image": "https://i00.eu/img/202/1600x1600/2e0bclmx/232438.jpg",
+      "merchant_title": "Deeper Nahazovací sonar Wifi s GPS Fishfinder Pro+ 2"
+    },
+    {
+      "id": "sonar",
+      "type": "Nahazovací sonar",
+      "name": "Deeper CHIRP+ 3",
+      "price": 7999,
+      "url": "https://www.chytapust.cz/Nahazovaci-echoloty-4723/Deeper-Nahazovaci-sonar-Fishfinder-CHIRP-3",
+      "tags": [
+        "tech",
+        "carp",
+        "mobile"
+      ],
+      "why": "Mapování a průzkum vody; vhodné jen při zájmu o elektroniku.",
+      "caution": "Ověřte kompatibilní telefon, způsob lovu a zda ho již nevlastní.",
+      "evidence": "product and category",
+      "affiliate": true,
+      "match": "Deeper-Nahazovaci-sonar-Fishfinder-CHIRP-3",
+      "image": "https://i00.eu/img/202/1600x1600u/4m7wu3j8/528978.jpg",
+      "merchant_title": "Deeper Nahazovací sonar Fishfinder CHIRP+ 3"
+    }
+  ]
+}
