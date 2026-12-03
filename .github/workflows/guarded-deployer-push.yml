@@ -329,6 +329,8 @@ on:
       - 'scripts/verify-boat-motor-click-public-v1.py'
       - '.github/workflows/boat-motor-click-observation-v1.yml'
       - 'gift-buyer-paths-v1.php'
+      - 'gift-guide-45602-v1.php'
+      - 'editorial/gift-guide-45602-20261203.html'
       - 'assets/nry-gift-buyer-v1.css'
       - 'assets/nry-gift-buyer-v1.js'
       - 'tests/test-gift-buyer-paths-v1.php'
@@ -576,6 +578,8 @@ on:
       - 'boat-motor-click-observation-v1.php'
       - 'assets/nry-boat-motor-click-v1.js'
       - 'gift-buyer-paths-v1.php'
+      - 'gift-guide-45602-v1.php'
+      - 'editorial/gift-guide-45602-20261203.html'
       - 'assets/nry-gift-buyer-v1.css'
       - 'assets/nry-gift-buyer-v1.js'
       - 'line-bible-fast-choice-115678-v1.php'
@@ -903,6 +907,9 @@ jobs:
           node --check assets/nry-boat-motor-click-v1.js
           node tests/test-boat-motor-click-observation-v1.mjs
           python3 -m py_compile scripts/verify-boat-motor-click-public-v1.py
+          php -l gift-guide-45602-v1.php
+          php tests/test-gift-guide-45602-v1.php
+          node --check assets/nry-gift-guide-45602-v1.js
           php -l gift-buyer-paths-v1.php
           php tests/test-gift-buyer-paths-v1.php
           node --check assets/nry-gift-buyer-v1.js
