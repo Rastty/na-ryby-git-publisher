@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-12-05.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## 5. 12. 2026 — zimní přívlač: tři nákupní rozhodnutí (candidate)
+
+- #455 MERGED 6119cc3e58abf170098e58c2896dc24dccf182bf; tři předprodukční kontroly SUCCESS, [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47527096284) pending při založení větve. Merge další změny až po exact scoped production proof #455.
+- #45070: starší veřejný index obsahuje nebezpečnou formulaci, avšak [aktuální nezávislý safety proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47525854606) potvrzuje předchozí opravu. Žádná duplicita: existující exact-source bezpečnostní modul rozšířen až po původní povinné korekci o tři responzivní rozhodovací karty pro otevřenou vodu (prut, naviják, oblečení), příklad celkové hmotnosti nástrahy, doporučení nekupovat automaticky a tři první stranou vedené cesty. Zdrojová identita a původní bezpečnostní výsledek nezměněny; duplicita původního cíle potlačí pouze volitelný panel. Bez nových affiliate odkazů, JS, tracking či WP zápisů. CI, produkční proof a ekonomika pending.
+
 ## 5. 12. 2026 — dva archivní dárkové články: přímý poradce (candidate)
 
 - #454 MERGED 43aa6da857420eeb498ed89f4a17a48bb03c961b; [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47525135125) SUCCESS, [homepage exact public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47525855024) SUCCESS, nová homepage CTA LIVE. [Archived gift predecessor](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47525855071) SUCCESS. Dvě nesouvisející následné kontroly advisor expired offers browser a wellness evergreen handoff hlásí failure; příčina zatím neověřena.
