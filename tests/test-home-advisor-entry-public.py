@@ -8,6 +8,7 @@ html=('<html><head><link rel="canonical" href="'+x["HOME"]+
     '"></head><body><div '+x["OLD_MARKER"]+'></div>'+
     '<p>'+x["HERO"]+'</p><p '+x["MARKER"]+'><a href="'+x["ADVISOR"]+'">'+
     x["COPY"]+'</a>. '+x["CAUTION"]+'</p>'+
+    '<p '+x["GIFT_MARKER"]+'><a href="'+x["GIFT_URL"]+'">'+x["GIFT_COPY"]+'</a></p>'+
     '<nav '+x["ROUTES_MARKER"]+'><p>Co právě potřebujete vyřešit?</p><ul>'+
     ''.join('<li><a href="'+url+'">'+copy+'</a></li>'
       for url,copy in zip(x["ROUTES"].values(),x["ROUTE_COPY"]))+
@@ -26,6 +27,9 @@ for faulty in [
     except AssertionError: pass
     else: raise AssertionError("TARGETS_MUST_FAIL_CLOSED")
 for broken in [
+ html.replace(x["GIFT_MARKER"],""),
+ html.replace(x["GIFT_MARKER"],x["GIFT_MARKER"]*2),
+ html.replace(x["GIFT_URL"],"https://merchant.example.invalid/"),
  html.replace(x["MARKER"],""),
  html.replace(x["MARKER"],x["MARKER"]*2),
  html.replace(x["ROUTES_MARKER"],""),
@@ -43,4 +47,8 @@ for broken in [
     try: x["verify"](broken)
     except AssertionError: pass
     else: raise AssertionError("MUST_FAIL_CLOSED")
-print("PASS homepage advisor readback fixture")
+assert x["verify_gift_target"](lambda url:(200,url,'<link rel="canonical" href="'+url+'"><section data-nry-gift-guide="45602-v1">Interaktivní dárkový poradce</section>'))
+try: x["verify_gift_target"](target_fixture)
+except AssertionError: pass
+else: raise AssertionError("MISSING_GIFT_GUIDE_MUST_FAIL")
+print("PASS homepage advisor and gift readback fixture")
