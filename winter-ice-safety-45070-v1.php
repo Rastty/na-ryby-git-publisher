@@ -65,7 +65,34 @@ final class NRY_Winter_Ice_Safety_45070 {
                || preg_match_all($rx,$next,$after)===false
                || ($before[0]??array())!==($after[0]??array())) return $html;
         }
-        return $next;
+        // Add a separate, bounded first-party choice only after the mandatory
+        // safety correction has passed its original source/link checks.
+        return self::buyerPanel($next);
+    }
+    public static function buyerRoutes() {
+        return array(
+            'rod'=>'https://na-ryby.eu/nejlepsi-privlacove-pruty-do-3-000-kc/',
+            'reel'=>'https://na-ryby.eu/nejlepsi-privlacove-navijaky-jak-vybrat/',
+            'clothing'=>'https://na-ryby.eu/jake-obleceni-zvolit-pro-maximalni-pohodli-pri-zimnim-rybolovu/'
+        );
+    }
+    private static function buyerPanel($html) {
+        $marker='data-nry-winter-spinning-choice="v1"';
+        if(strpos($html,$marker)!==false) return $html;
+        foreach(self::buyerRoutes() as $url) if(strpos($html,$url)!==false) return $html;
+        $routes=self::buyerRoutes();
+        $panel='<section '.$marker.' aria-label="Praktická výbava pro zimní přívlač ze břehu" style="border:1px solid #c5d6d1;border-radius:12px;padding:16px;margin:16px 0;background:#f3f8f6;color:#203a32">'
+            .'<h2>Co opravdu potřebujete na zimní přívlač ze břehu?</h2>'
+            .'<p>Nejdřív ověřte, zda je přívlač na konkrétním revíru v daný den povolena, včetně hájení a místních omezení. Pokud ne, zvolte jinou povolenou metodu nebo výpravu odložte. Následující výběr je určen pouze pro otevřenou vodu a bezpečný břeh, nikoli lov pod ledem.</p>'
+            .'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px">'
+            .'<div style="background:white;padding:14px;border:1px solid #c5d6d1;border-radius:8px"><h3>1. Prut podle nástrahy</h3><p>Pro běžnou přívlač ze břehu vybírejte délku podle prostoru a vrhací zátěž podle celkové hmotnosti nástrahy. Například 7 g hlavička a 4 g gumová nástraha znamenají nejméně 11 g před započtením dalších částí. Krátký prut na dírky není výchozí volbou.</p><p><a data-nry-winter-choice="rod" href="'.$routes['rod'].'">Porovnat přívlačové pruty</a></p></div>'
+            .'<div style="background:white;padding:14px;border:1px solid #c5d6d1;border-radius:8px"><h3>2. Naviják a sestava</h3><p>Nejdřív ověřte stav brzdy, návinu, oček a kompatibilitu vlasce či šňůry s nástrahou a cílovou rybou. Při námraze nebo poškození výbavy lov přerušte. Univerzální zimní průměr šňůry neexistuje.</p><p><a data-nry-winter-choice="reel" href="'.$routes['reel'].'">Porovnat přívlačové navijáky</a></p></div>'
+            .'<div style="background:white;padding:14px;border:1px solid #c5d6d1;border-radius:8px"><h3>3. Suché vrstvy a obuv</h3><p>Při přesunech regulujte vrstvy, abyste omezili pocení; při delším stání přidejte izolaci. Vezměte suché náhradní rukavice a ponožky, teplý nápoj a telefon. Obuv ani oblečení nezaručují bezpečnost na ledu.</p><p><a data-nry-winter-choice="clothing" href="'.$routes['clothing'].'">Jak vrstvit zimní oblečení</a></p></div></div>'
+            .'<p><strong>Co nekupovat automaticky:</strong> zvláštní zimní prut nebo nový naviják pouze kvůli roční době. Pokud stávající sestava odpovídá nástraze a funguje, řešte nejprve její stav, teplo, suché oblečení a možnost bezpečného návratu. Při zhoršení počasí nebo potížích s prochladnutím výpravu ukončete.</p></section>';
+        $end=strpos($html,'</aside>');
+        if($end===false) return $html;
+        $at=$end+strlen('</aside>');
+        return substr($html,0,$at)."\n".$panel.substr($html,$at);
     }
     public static function render($content) {
         if(!function_exists('is_singular') || !is_singular('post')
