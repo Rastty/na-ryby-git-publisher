@@ -22,6 +22,10 @@ final class NRY_Gift_Buyer_Paths_V1 {
 
     public static function routes() {
         return array(
+            'advisor' => array('label'=>'Hledám konkrétní dárek podle rozpočtu',
+                'description'=>'Vyberte typ rybáře, maximální rozpočet a jistotu výběru. Poradce nabízí 21 tipů, fotografie a upozornění před nákupem.',
+                'action'=>'Otevřít dárkového poradce',
+                'path'=>'/vanocni-darky-pro-rybare-mate-nejake-napady/'),
             'night' => array('label'=>'Nevím, co už má',
                 'description'=>'Začněte čelovkou nebo osvětlením. Před nákupem ověřte nabíjení, ovládání a voděodolnost.',
                 'action'=>'Jak vybrat čelovku',
@@ -127,10 +131,10 @@ final class NRY_Gift_Buyer_Paths_V1 {
     public static function enqueue() {
         if (!self::selected(false) || !function_exists('plugins_url')) return;
         if (function_exists('wp_enqueue_style')) {
-            wp_enqueue_style('nry-gift-buyer-v1',plugins_url('assets/nry-gift-buyer-v1.css',__FILE__),array(),'1.1.0');
+            wp_enqueue_style('nry-gift-buyer-v1',plugins_url('assets/nry-gift-buyer-v1.css',__FILE__),array(),'1.2.0');
         }
         if (function_exists('wp_enqueue_script')) {
-            wp_enqueue_script('nry-gift-buyer-v1',plugins_url('assets/nry-gift-buyer-v1.js',__FILE__),array(),'1.1.0',true);
+            wp_enqueue_script('nry-gift-buyer-v1',plugins_url('assets/nry-gift-buyer-v1.js',__FILE__),array(),'1.2.0',true);
         }
     }
 
