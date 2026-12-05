@@ -34,7 +34,7 @@ foreach ($c::pages() as $id=>$set){
     $next=$c::render($src);
     ensure($next!==$src && substr_count($next,$c::MARKER)===1,'gift panel exact post '.$id);
     ensure(strpos($next,'data-nry-gift-path="night"')!==false &&
-        substr_count($next,'data-nry-gift-path=')===7,'eight first-party buyer CTAs '.$id);
+        substr_count($next,'data-nry-gift-path=')===8,'eight first-party buyer CTAs '.$id);
     ensure(strpos($next,'data-nry-gift-path="advisor" href="https://na-ryby.eu/vanocni-darky-pro-rybare-mate-nejake-napady/"')<strpos($next,'data-nry-gift-path="night"') && substr_count($next,'data-nry-gift-path="advisor"')===1,'direct gift advisor first '.$id);
     ensure(substr_count($next,'class="nry-gift-buyer__budget"')===1 && strpos($next,'Než dárek objednáte')!==false,'budget and buying checklist '.$id);
     ensure($c::render($next)===$next,'idempotent render '.$id);
