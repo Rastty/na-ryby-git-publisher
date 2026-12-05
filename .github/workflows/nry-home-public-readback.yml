@@ -2,7 +2,6 @@ name: Na-Ryby Homepage P0 Independent Public Readback
 on:
   pull_request:
     paths:
-      - '.github/workflows/nry-home-public-readback.yml'
       - 'home-trust-cleanup-118641-v1.php'
       - 'scripts/verify-home-118641-public.py'
       - 'home-advisor-entry-118641-v1.php'
