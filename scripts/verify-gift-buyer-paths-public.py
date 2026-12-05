@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GET-only evidence for two archived gift articles and seven first-party paths.
+"""GET-only evidence for two archived gift articles and eight first-party paths.
 
 No WordPress writes, merchant requests, synthetic clicks or GA4 events.
 """
@@ -25,6 +25,7 @@ PAGES = {
             '2023-04-06T00:40:35', 'Nejzajímavější vánoční dárky'),
 }
 ROUTES = {
+    'advisor': '/vanocni-darky-pro-rybare-mate-nejake-napady/',
     'night': '/celovky-pro-rybare-porovnani-cen-a-vykonu/',
     'spinning': '/nejlepsi-privlacove-pruty-do-3-000-kc/',
     'feeder': '/nejlepsi-method-feeder-pruty-do-3-500-kc/',
@@ -82,7 +83,7 @@ def parse(raw):
 
 
 def canonical_asset(links,path):
-    expected=ORIGIN+path+'?ver=1.1.0'
+    expected=ORIGIN+path+'?ver=1.2.0'
     if links != [expected]:
         raise RuntimeError('WRONG_ASSET_VERSION_OR_DUPLICATED_'+path)
 
@@ -142,7 +143,7 @@ def check(public, fresh_readback=False, predecessor=False):
                 if not (owned or dictionary):
                     return False
             return True
-        if public and (live.panel_count!=1 or not exact_or_predecessor(live) or live.styles!=[ORIGIN+ASSETS['css'][0]+'?ver=1.1.0'] or live.scripts!=[ORIGIN+ASSETS['js'][0]+'?ver=1.1.0']):
+        if public and (live.panel_count!=1 or not exact_or_predecessor(live) or live.styles!=[ORIGIN+ASSETS['css'][0]+'?ver=1.2.0'] or live.scripts!=[ORIGIN+ASSETS['js'][0]+'?ver=1.2.0']):
             def diagnostic(doc, label):
                 print(json.dumps({'post':id,'readback':label,'panel_count':doc.panel_count,'observed_roles':[key if key in ROUTES else 'unknown' for key,_ in doc.panel_links], 'exact_routes':doc.panel_links==expected,'style_version':[urlsplit(x).query for x in doc.styles],'script_version':[urlsplit(x).query for x in doc.scripts]},ensure_ascii=False),flush=True)
             diagnostic(live,'canonical')
@@ -176,7 +177,7 @@ def check(public, fresh_readback=False, predecessor=False):
             extra=[urlsplit(href).path for key,href in live.panel_links if key is None]
             if extra:
                 predecessor_extras[str(id)]=extra
-                print(json.dumps({'post':id,'exact_tagged_routes':7,'additional_reviewed_noncommercial_links':extra},ensure_ascii=False),flush=True)
+                print(json.dumps({'post':id,'exact_tagged_routes':len(ROUTES),'additional_reviewed_noncommercial_links':extra},ensure_ascii=False),flush=True)
             if live_bytes.count(b'class="nry-gift-buyer__budget"')!=1 or 'Než dárek objednáte'.encode() not in live_bytes:
                 raise RuntimeError('GIFT_DECISION_CONTENT_MISSING_'+str(id))
             canonical_asset(live.styles,ASSETS['css'][0])
@@ -190,14 +191,17 @@ def check(public, fresh_readback=False, predecessor=False):
         results[str(id)]={'source_hrefs':len(source.links),'gift_paths':len(ROUTES) if public else None}
     if public:
         for path,file in ASSETS.values():
-            served=fetch(ORIGIN+path+'?ver=1.1.0',50000)
+            served=fetch(ORIGIN+path+'?ver=1.2.0',50000)
             if hashlib.sha256(served).digest()!=hashlib.sha256(file.read_bytes()).digest():
                 raise RuntimeError('GIFT_ASSET_BYTES_DRIFT_'+path)
-    # Read only the seven first-party destinations once. These are no prices or stock evidence.
+    # Read only the eight first-party destinations once. These are no prices or stock evidence.
     route_ok=[]
     for route in ROUTES.values():
         url=ORIGIN+route
-        doc=parse(fetch(url,1600000))
+        raw=fetch(url,1600000)
+        doc=parse(raw)
+        if route==ROUTES['advisor'] and (raw.count(b'data-nry-gift-guide="45602-v1"')!=1 or 'Interaktivní dárkový poradce'.encode() not in raw):
+            raise RuntimeError('GIFT_ADVISOR_NOT_LIVE')
         if doc.canonical != [url]:
             raise RuntimeError('GIFT_DESTINATION_CANONICAL_DRIFT_'+route)
         route_ok.append(route)
@@ -212,7 +216,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--public',action='store_true')
     parser.add_argument('--fresh-readback',action='store_true',help='If exact canonical response differs, also verify a unique anonymous public GET; report canonical drift separately.')
-    parser.add_argument('--predecessor-allow-internal-autolinks',action='store_true',help='Only for exact already deployed predecessor; verify all seven tagged links and allow only the observed noncommercial autolink types, separately reported. Never use for final release proof.')
+    parser.add_argument('--predecessor-allow-internal-autolinks',action='store_true',help='Only for exact already deployed predecessor; verify all eight tagged links and allow only the observed noncommercial autolink types, separately reported. Never use for final release proof.')
     args=parser.parse_args()
     if args.predecessor_allow_internal_autolinks and not args.public: parser.error('predecessor flag requires --public')
     print(json.dumps(check(args.public,args.fresh_readback,args.predecessor_allow_internal_autolinks),ensure_ascii=False,sort_keys=True))
