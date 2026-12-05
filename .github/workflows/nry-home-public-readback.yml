@@ -34,12 +34,12 @@ jobs:
           php tests/test-home-revir-stay-paths-118641-v1.php
           python3 -m py_compile scripts/verify-home-visitor-copy-public.py
           python3 tests/test-home-visitor-copy-public.py
-      - name: Verify all eight destination URLs before merge (GET only)
+      - name: Verify eight destinations and live gift guide before merge (GET only)
         if: github.event_name == 'pull_request'
         run: python3 scripts/verify-home-advisor-entry-public.py --targets-only
-      - name: Source-bound original homepage copy preflight (PR only)
+      - name: Verify already deployed source-bound visitor copy (PR only)
         if: github.event_name == 'pull_request'
-        run: python3 scripts/verify-home-visitor-copy-public.py --preflight
+        run: python3 scripts/verify-home-visitor-copy-public.py
       - name: Public HTTP GET-only verification
         if: github.event_name != 'pull_request'
         run: python3 scripts/verify-home-118641-public.py

@@ -14,6 +14,9 @@ OLD_MARKER='data-nry-home-trust="source-bound-118641-20261109-v1"'
 MARKER='data-nry-home-advisor-entry="v1"'
 COPY="Spustit průvodce výběrem výbavy"
 CAUTION="Konkrétní produktové nabídky zobrazujeme jen po ověření jejich aktuálnosti."
+GIFT_URL="https://na-ryby.eu/vanocni-darky-pro-rybare-mate-nejake-napady/"
+GIFT_MARKER='data-nry-home-gift-entry="v1"'
+GIFT_COPY="Prohlédnout 21 tipů a dárkového poradce"
 HERO="Průvodci výběrem vybavení"
 CATEGORY="Vybavení podle hlavních kategorií"
 ROUTES_MARKER='data-nry-home-problem-shortcuts="v5"'
@@ -69,13 +72,18 @@ def verify(html):
     end=html.find('</nav>',start)
     assert start>m and end>start and end-start<2500, "PROBLEM_ROUTES_NOT_BOUNDED"
     assert end<html.find(CATEGORY), "PROBLEM_ROUTES_AFTER_CATEGORY_GRID"
+    gift=html.find('<p '+GIFT_MARKER)
+    gift_end=html.find("</p>",gift)
+    assert html.count(GIFT_MARKER)==1 and m<gift<gift_end<start, "GIFT_ENTRY_ORDER_OR_COUNT"
+    gift_block=html[gift:gift_end]
+    assert gift_block.count('href="'+GIFT_URL+'"')==1 and gift_block.count("href=")==1 and GIFT_COPY in gift_block, "GIFT_ROUTE_DRIFT"
     block=html[start:end]
     import re
     hrefs=re.findall(r'href="([^"]+)"',block)
     assert hrefs==list(ROUTES.values()), "PROBLEM_SHORTCUT_DESTINATIONS_DRIFT"
     assert all(copy in block for copy in ROUTE_COPY), "PROBLEM_SHORTCUT_COPY_DRIFT"
     return {"state":"PUBLIC_VERIFIED","homepage_entry_count":1,
-            "problem_shortcuts_count":8,
+            "problem_shortcuts_count":8,"gift_entry_count":1,
             "merchant_requests":0,"wordpress_writes":0,"analytics_events":0}
 
 def verify_targets(fetch):
@@ -86,6 +94,14 @@ def verify_targets(fetch):
         h=Tags();h.feed(body)
         assert h.canonicals==[target], "TARGET_CANONICAL_DRIFT: "+target
     return len(ROUTES)
+
+def verify_gift_target(fetch):
+    status,final_url,body=fetch(GIFT_URL)
+    assert status==200 and final_url==GIFT_URL, "GIFT_TARGET_NOT_200"
+    h=Tags();h.feed(body)
+    assert h.canonicals==[GIFT_URL], "GIFT_TARGET_CANONICAL_DRIFT"
+    assert body.count('data-nry-gift-guide="45602-v1"')==1 and "Interaktivní dárkový poradce" in body, "GIFT_TARGET_GUIDE_NOT_LIVE"
+    return True
 
 def fetch_public(url):
     parts=urlsplit(url)
@@ -100,6 +116,7 @@ if __name__=="__main__":
     import time
     for attempt in range(3):
         try:
+            verify_gift_target(fetch_public)
             if '--targets-only' in sys.argv:
                 print({"state":"TARGETS_PREFLIGHT_VERIFIED","routes":verify_targets(fetch_public),
                        "merchant_requests":0,"wordpress_writes":0})

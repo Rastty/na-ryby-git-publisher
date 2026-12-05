@@ -41,6 +41,11 @@ final class NRY_Home_Advisor_Entry_118641_V1 {
         .'Plánuji rybářský pobyt u vody</a></li>'
         .'<li><a href="https://na-ryby.eu/category/soukrome-rybarske-reviry/">'
         .'Hledám soukromý rybářský revír</a></li></ul></nav>';
+    const GIFT_URL = 'https://na-ryby.eu/vanocni-darky-pro-rybare-mate-nejake-napady/';
+    const GIFT_MARKER = 'data-nry-home-gift-entry="v1"';
+    const GIFT_INSERT = '<p '.self::GIFT_MARKER.'><strong>Hledáte dárek pro rybáře?</strong> '
+        .'Vyberte podle rozpočtu a způsobu lovu. <a href="'.self::GIFT_URL.'">'
+        .'Prohlédnout 21 tipů a dárkového poradce</a>.</p>';
     const INSERT = '<p data-nry-home-advisor-entry="v1"><strong>Nevíte, čím začít?</strong> '
         .'Získejte orientační doporučení prutu a navijáku podle stylu rybaření, '
         .'typu vody a rozpočtu. <a href="https://na-ryby.eu/poradce-vybavy/">'
@@ -95,8 +100,10 @@ final class NRY_Home_Advisor_Entry_118641_V1 {
         // are protected rather than silently flattened or altered.
         if (strpos(substr($html,$at,$close-$at),'<') !== false) return $html;
         $insertAt=$close+strlen('</p>');
+        $gift = strpos($html,self::GIFT_URL)===false && strpos($html,self::GIFT_MARKER)===false
+            ? self::GIFT_INSERT."\n" : '';
         return substr($html,0,$insertAt)."\n".self::INSERT."\n"
-            .self::PROBLEM_SHORTCUTS.substr($html,$insertAt);
+            .$gift.self::PROBLEM_SHORTCUTS.substr($html,$insertAt);
     }
 
     public static function render($html) {

@@ -1,6 +1,12 @@
 # Na-Ryby.eu — PROJECT_STATE
 
-**Aktualizováno: 2026-12-02.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+**Aktualizováno: 2026-12-05.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+
+## 5. 12. 2026 — dárkový průvodce: produkce a vstup z homepage
+
+- **LIVE potvrzeno:** main a293c8a4dfadc1946b1032cdf4a601ba2a72b434; [guarded FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47168293347) SUCCESS, [ledger](https://github.com/Rastty/na-ryby-git-publisher/issues/349#issuecomment-7387650664). Nezávislé veřejné čtení 5.12. článku /vanocni-darky-pro-rybare-mate-nejake-napady/ potvrzuje 21 tipů, interaktivní poradce a viditelný videoodkaz. Ekonomika a reálné fungování filtrů v browseru neověřeny.
+- **Candidate:** stávající source-scoped homepage modul doplněn o jednu první stranou vedenou cestu k existujícímu dárkovému poradci, před osmi nezměněnými problem-first cestami. Žádné nové merchant odkazy, trackery, ceny nebo DB writes; existující redakční odkaz neduplikuje. Stávající offline testy a veřejný verifier doplněny. CI, merge, FTPS a scoped public proof nové změny pending.
+- Growth Runner od 3.12. nemá novější nalezené commity. Kanonické docs/NA-RYBY-GROWTH-OS-V2.md a config/na-ryby-goal-graph-v1.json ověřeny v Rastty/prometheus-growth-os (nikoli v tomto publisher repo, kde vracejí 404). Přesná příčina stagnace runneru neověřena; neobcházet release gates. Další priorita: dokončit homepage release a ověřit skutečné nákupní prokliky a provize z dárkového kohortu, následně relevantní interní navigaci ze starších dárkových článků.
 
 ## TURBO 2. 12. 2026 — podběrák: jeden existující nákupní panel (candidate)
 
