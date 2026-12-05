@@ -8,6 +8,7 @@
   });
   if (!Object.prototype.hasOwnProperty.call(pages, location.pathname)) return;
   const routes = Object.freeze({
+    advisor: '/vanocni-darky-pro-rybare-mate-nejake-napady/',
     night: '/celovky-pro-rybare-porovnani-cen-a-vykonu/',
     spinning: '/nejlepsi-privlacove-pruty-do-3-000-kc/',
     feeder: '/nejlepsi-method-feeder-pruty-do-3-500-kc/',

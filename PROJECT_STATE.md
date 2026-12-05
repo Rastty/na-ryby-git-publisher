@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-12-05.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## 5. 12. 2026 — dva archivní dárkové články: přímý poradce (candidate)
+
+- #454 MERGED 43aa6da857420eeb498ed89f4a17a48bb03c961b; [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47525135125) SUCCESS, [homepage exact public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47525855024) SUCCESS, nová homepage CTA LIVE. [Archived gift predecessor](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47525855071) SUCCESS. Dvě nesouvisející následné kontroly advisor expired offers browser a wellness evergreen handoff hlásí failure; příčina zatím neověřena.
+- Candidate: dva přesně identifikované archivní články 46852 a 35630 získávají osmou, první kartu s přímým vstupem do již živého interaktivního dárkového poradce 45602. Původních sedm cest, historický text i hrefs zůstávají. Reuse existujícího měření skutečných kliků a JS allowlistu, pouze jedna nová first-party role gift_advisor; verze assetů 1.2.0. Bez nových affiliate cílů, WP DB writes či nového trackeru. CI, merge, FTPS, public proof a ekonomika pending.
+
 ## 5. 12. 2026 — dárkový průvodce: produkce a vstup z homepage
 
 - **LIVE potvrzeno:** main a293c8a4dfadc1946b1032cdf4a601ba2a72b434; [guarded FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47168293347) SUCCESS, [ledger](https://github.com/Rastty/na-ryby-git-publisher/issues/349#issuecomment-7387650664). Nezávislé veřejné čtení 5.12. článku /vanocni-darky-pro-rybare-mate-nejake-napady/ potvrzuje 21 tipů, interaktivní poradce a viditelný videoodkaz. Ekonomika a reálné fungování filtrů v browseru neověřeny.

@@ -7,7 +7,7 @@ for(const forbidden of ['preventDefault(', 'sendBeacon(', 'fetch(', 'XMLHttpRequ
     'document.cookie', 'localStorage', 'sessionStorage', 'location.assign', 'location.replace']) {
   assert.ok(!script.includes(forbidden),'no navigation or privacy side effects: '+forbidden);
 }
-const routes={night:'/celovky-pro-rybare-porovnani-cen-a-vykonu/',
+const routes={advisor:'/vanocni-darky-pro-rybare-mate-nejake-napady/',night:'/celovky-pro-rybare-porovnani-cen-a-vykonu/',
   spinning:'/nejlepsi-privlacove-pruty-do-3-000-kc/',
   feeder:'/nejlepsi-method-feeder-pruty-do-3-500-kc/',
   camp:'/nejlepsi-rybarske-bivaky-do-10-000-kc/',
