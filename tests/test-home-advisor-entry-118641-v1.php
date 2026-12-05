@@ -35,6 +35,17 @@ chk($fixed!==$source,'added buyer guidance');
 chk(substr_count($fixed,$c::MARKER)===1,'one unique marker');
 chk(substr_count($fixed,$c::ADVISOR)===1,'one internal advisor route');
 chk(substr_count($fixed,$c::PROBLEMS_MARKER)===1,'one problem navigation');
+chk(substr_count($fixed,$c::GIFT_MARKER)===1,'one gift entry');
+chk(substr_count($fixed,'href="'.$c::GIFT_URL.'"')===1,'one first-party gift guide link');
+chk(strpos($fixed,$c::MARKER)<strpos($fixed,$c::GIFT_MARKER)
+ && strpos($fixed,$c::GIFT_MARKER)<strpos($fixed,$c::PROBLEMS_MARKER),
+ 'gift entry between advisor and problem navigation');
+$giftSource=str_replace('</section>','<a href="'.$c::GIFT_URL.'">Existing gift guide</a></section>',$source);
+$giftFixed=$c::render($giftSource);
+chk(substr_count($giftFixed,$c::GIFT_URL)===1 && strpos($giftFixed,$c::GIFT_MARKER)===false,
+ 'existing editorial gift link is preserved without duplication');
+chk(strpos($giftFixed,$c::PROBLEMS_MARKER)!==false,
+ 'existing gift link does not prevent other routes');
 foreach(array($c::CARP_GUIDE,$c::SONAR_BUDGET,$c::SONAR_OWNER,$c::BAITBOAT_BUYER,$c::CHAIR_HUB,$c::BIVAK_BUYER,$c::STAY_GUIDE,$c::REVIR_ARCHIVE) as $link){
  chk(substr_count($fixed,'href="'.$link.'"')===substr_count($source,'href="'.$link.'"')+1,
   'exactly one additional problem route without altering pre-existing links: '.$link);
