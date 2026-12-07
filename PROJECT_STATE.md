@@ -2,6 +2,11 @@
 
 **Aktualizováno: 2026-12-07.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## 7. 12. 2026 — hlavní poradce: přívlačový prut (candidate)
+
+- #456 LIVE: [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47905455280) SUCCESS a [exact winter public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47907058746) SUCCESS včetně skutečného GET kroku. #457 MERGED 337dd70f2aadfc182d96e6644829091fd7794903 po 3 CI SUCCESS; [release](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47907308176) pending. Nástupce merge až po scoped public proof #457.
+- Reuse canonical Core apps/na-ryby-poradce/engine.js a advisor.js: přívlačový výsledek má dvě cesty k navijákům. Pouze v přesném expirovaném kontextu doplněna třetí cesta na živý průvodce přívlačovými pruty do 3 000 Kč, původní dva hrefs i labely zachovány. Cíl ověřen veřejným čtením 7.12. Existující click event s rolí spinning_rod, JS 1.5.0, stejné release gates. Rozšířen existující browser proof feeder/carp/spinning a regresní testy. Žádné nové merchant URL, ceny, tracker, WP DB writes. CI/public proof pending; GA4/CJ UNKNOWN.
+
 ## 7. 12. 2026 — hlavní poradce: chybějící feederový prut (candidate)
 
 - #455 exact main 6119cc3: [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47527096284) a [scoped public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47527986942) SUCCESS. #456 MERGED 6f11fd43aebb27201a22dc7f24671e435870f7e7, [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47905455280) při přípravě nástupce probíhá; před merge nástupce vyžadován exact public proof #456.
