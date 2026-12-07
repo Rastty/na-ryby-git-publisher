@@ -1,6 +1,12 @@
 # Na-Ryby.eu — PROJECT_STATE
 
-**Aktualizováno: 2026-12-05.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+**Aktualizováno: 2026-12-07.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
+
+## 7. 12. 2026 — hlavní poradce: chybějící feederový prut (candidate)
+
+- #455 exact main 6119cc3: [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47527096284) a [scoped public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47527986942) SUCCESS. #456 MERGED 6f11fd43aebb27201a22dc7f24671e435870f7e7, [FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47905455280) při přípravě nástupce probíhá; před merge nástupce vyžadován exact public proof #456.
+- Browser audit 5.12. [47527986830](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47527986830/job/145698922165): 108/108 scénářů s radou, 0 chyb enginu, 0 karet a 0 externích proklikových cílů. Expirace 21.10., celkový stav RUNTIME_UNVERIFIABLE kvůli blokovaným síťovým závislostem; GA4/CJ UNKNOWN. Předáno do [Core #1748](https://github.com/Rastty/prometheus-growth-os/issues/1748#issuecomment-7494285829); #1943 productionRouteEligible=false.
+- Candidate: přesný expirovaný feederový výsledek #119865 doplněn o jednu existující první stranou vedenou cestu na průvodce feederovými pruty pro začátečníky; dvě dosavadní cesty k navijákům zachovány. Cílový článek veřejně načten 7.12. Reuse existujícího click eventu, nová pouze statická role feeder_rod_beginner; JS 1.4.0. Bez obnovení cen, nových affiliate cílů, WP DB writes či nového trackeru. CI a public browser proof pending. Ekonomika neověřena.
 
 ## 5. 12. 2026 — zimní přívlač: tři nákupní rozhodnutí (candidate)
 
