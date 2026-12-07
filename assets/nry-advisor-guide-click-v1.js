@@ -19,7 +19,8 @@
     '/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/':'reel',
     '/nejlepsi-privlacove-navijaky-jak-vybrat/':'spinning_reel',
     '/nejlepsi-feederove-navijaky-srovnani/':'feeder_reel',
-    '/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/':'feeder_rod_beginner'
+    '/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/':'feeder_rod_beginner',
+    '/nejlepsi-privlacove-pruty-do-3-000-kc/':'spinning_rod'
   });
 
   if (location.origin !== ORIGIN || location.pathname !== ADVISOR ||
@@ -98,6 +99,23 @@
       if (!form || event.target !== form || !panel || panel.hidden !== false) return;
       const expiredHandoff = repairExpiredGuideHandoff(panel);
       if (expiredHandoff) measureStaleHandoff();
+      if (form.elements?.style?.value === 'privlac') {
+        if (!expiredHandoff) return;
+        const title = panel.querySelector('.nry-result__title');
+        const group = panel.querySelector('.nry-result__links');
+        const links = group?.querySelectorAll('a[href]');
+        if (!title || !/^Přívlač\s*[–-]\s*sestava pro /u.test(title.textContent || '') ||
+            links?.length !== 2 ||
+            links[0].getAttribute('href') !== ORIGIN + '/nejlepsi-privlacove-navijaky-jak-vybrat/' ||
+            links[0].textContent !== 'Jak vybrat přívlačový naviják →' ||
+            links[1].getAttribute('href') !== ORIGIN + '/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/' ||
+            links[1].textContent !== 'Jak vybrat rybářský naviják →') return;
+        const rod = document.createElement('a');
+        rod.href = ORIGIN + '/nejlepsi-privlacove-pruty-do-3-000-kc/';
+        rod.textContent = 'Přívlačové pruty: porovnat možnosti →';
+        group.append(rod);
+        return;
+      }
       if (form.elements?.style?.value !== 'feeder') return;
       const headline = panel.querySelector('.nry-result__title');
       const links = panel.querySelector('.nry-result__links');
