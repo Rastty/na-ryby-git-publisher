@@ -2,6 +2,12 @@
 
 **Aktualizováno: 2026-12-07.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
+## 7. 12. 2026 — skutečný CJ ekonomický signál / Parys P0
+
+- Vlastní nový Core read-only audit [#2945](https://github.com/Rastty/prometheus-growth-os/issues/2945#issuecomment-7494707805), 7.12. 20:12 UTC: úplné okno 9.11.–6.12., ověřené aktuální vlastnictví CJ property 8287231. Na-Ryby 15 nových CJ delta záznamů, 69.956 USD evidovaných provizí, 1107.821 USD evidované hodnoty prodejů; Parys 67.373 USD (14 záznamů), Chyť a pusť 2.583 USD (1). Disjunktní 14denní okna 4.826 → 65.130 USD; žádná příčinná či payout atribuce. Parys ~96.3 % evidovaných provizí. Žádné syntetické kliky, WP zápisy nebo změny obchodníka v tomto auditu.
+- P0 obchodní priorita: dokončit existující [Core #1428](https://github.com/Rastty/prometheus-growth-os/issues/1428#issuecomment-7226023577) scope 7 postů / 10 starých OKfish hrefs (Parys). Scope z 27.11. stále pending_owner_approval; nezaměňovat generické pokračování za přesný podpis. Vyžaduje čerstvé source/stock/entitlement, privátní one-use approval, rollback a veřejný readback. Bez obcházení one-writer. Nové zdrojově ověřené Parys nabídky až po schválení; neměnit automaticky existující Chyť a pusť odkazy. Neznámá page-level atribuce a payout zůstávají UNKNOWN.
+- #458 před touto dokumentační aktualizací 3/3 CI SUCCESS; #457 protected deploy stále probíhal při posledním ověření. Nástupce nepropagovat před přesným readbackem #457.
+
 ## 7. 12. 2026 — hlavní poradce: přívlačový prut (candidate)
 
 - #456 LIVE: [protected FTPS](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47905455280) SUCCESS a [exact winter public proof](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47907058746) SUCCESS včetně skutečného GET kroku. #457 MERGED 337dd70f2aadfc182d96e6644829091fd7794903 po 3 CI SUCCESS; [release](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/47907308176) pending. Nástupce merge až po scoped public proof #457.
