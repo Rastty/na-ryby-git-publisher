@@ -11,6 +11,7 @@ from audit_live_advisor_browser import PUBLIC_URL, request_policy
 
 FEEDER = "https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/"
 GENERAL = "https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/"
+ROD = "https://na-ryby.eu/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/"
 CARP = "https://na-ryby.eu/vse-o-kaprovych-prutech-jak-vybrat-delku-akci-a-libraz/"
 
 def inspect_links(panel):
@@ -22,10 +23,11 @@ def inspect_links(panel):
 
 def validate(feeder, carp, hidden_on_change, cards, unsafe_count):
     assert hidden_on_change is True, "CHANGED_FORM_MUST_HIDE_STALE_RESULT"
-    assert len(feeder) == 2, "FEEDER_MUST_HAVE_TWO_EXACT_GUIDES"
-    assert [a.get("href") for a in feeder] == [FEEDER, GENERAL], "FEEDER_GUIDE_ORDER_OR_URL_DRIFT"
+    assert len(feeder) == 3, "FEEDER_MUST_HAVE_THREE_EXACT_GUIDES"
+    assert [a.get("href") for a in feeder] == [FEEDER, ROD, GENERAL], "FEEDER_GUIDE_ORDER_OR_URL_DRIFT"
     assert [a.get("text") for a in feeder] == [
         "Feederové navijáky: praktické srovnání →",
+        "Začínáte s feederem? Průvodce výběrem prutu →",
         "Obecný průvodce výběrem navijáku →"
     ], "FEEDER_TEXT_DRIFT"
     assert len(carp) == 2 and [a.get("href") for a in carp] == [
@@ -34,7 +36,7 @@ def validate(feeder, carp, hidden_on_change, cards, unsafe_count):
     assert cards == 0, "EXPIRED_MERCHANT_OFFERS_EXPOSED"
     assert unsafe_count == 0 and all(not a.get("unsafe") for a in feeder+carp), "UNAPPROVED_LINK_OR_ACTION"
     return {"state": "PUBLIC_FEEDER_BUYER_ROUTE_BROWSER_VERIFIED",
-            "feeder_guides": 2, "carp_guides": 2,
+            "feeder_guides": 3, "carp_guides": 2,
             "expired_product_cards": 0, "merchant_clicks": 0,
             "analytics_delivery_proven": False, "wordpress_writes": 0}
 
@@ -85,7 +87,7 @@ def main():
             stale_hidden = panel.is_hidden() or panel.get_attribute("hidden") is not None
             print(json.dumps({
                 "phase":"form_change_diagnostics",
-                "feeder_routes_match_before_change": [a.get("href") for a in feeder] == [FEEDER, GENERAL],
+                "feeder_routes_match_before_change": [a.get("href") for a in feeder] == [FEEDER, ROD, GENERAL],
                 **change_state,
                 "playwright_is_hidden": panel.is_hidden(),
             }, sort_keys=True))
@@ -104,6 +106,7 @@ def main():
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         a = [{"href":FEEDER, "text":"Feederové navijáky: praktické srovnání →", "unsafe":False},
+             {"href":ROD, "text":"Začínáte s feederem? Průvodce výběrem prutu →", "unsafe":False},
              {"href":GENERAL, "text":"Obecný průvodce výběrem navijáku →", "unsafe":False}]
         b = [{"href":CARP, "text":"Jak vybrat délku a akci kaprového prutu →", "unsafe":False},
              {"href":GENERAL, "text":"Jak vybrat rybářský naviják →", "unsafe":False}]
