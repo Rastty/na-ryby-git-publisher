@@ -44,6 +44,16 @@ must(strpos($revised,'Nevstupujte kvůli rybolovu')!==false,'safe summary');
 must(strpos($revised,'href="https://na-ryby.eu/privlac/"')!==false,'internal link preserved');
 must(strpos($revised,'src="https://na-ryby.eu/wp-content/test.jpg"')!==false,'media preserved');
 must(strpos($revised,'[shortcode x="y"]')!==false,'shortcodes preserved');
+must(substr_count($revised,'data-nry-winter-spinning-choice="v1"')===1,'one winter decision panel');
+foreach(NRY_Winter_Ice_Safety_45070::buyerRoutes() as $role=>$url){
+    must(substr_count($revised,'data-nry-winter-choice="'.$role.'" href="'.$url.'"')===1,'exact first-party route '.$role);
+}
+must(strpos($revised,'nejméně 11 g')!==false,'complete lure weight example');
+$existing=$html.'<a href="'.NRY_Winter_Ice_Safety_45070::buyerRoutes()['rod'].'">Existing route</a>';
+$existingNext=NRY_Winter_Ice_Safety_45070::transform($existing);
+must(strpos($existingNext,NRY_Winter_Ice_Safety_45070::MARKER)!==false &&
+     strpos($existingNext,'data-nry-winter-spinning-choice=')===false,
+     'duplicate editorial route suppresses only optional panel, never safety');
 must(NRY_Winter_Ice_Safety_45070::transform($revised)===$revised,
   'idempotent output');
 must(NRY_Winter_Ice_Safety_45070::transform(str_replace($pair[1],'respektovat varování',$html))
