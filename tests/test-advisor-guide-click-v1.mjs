@@ -9,7 +9,8 @@ const guides = Object.freeze({
   '/vse-o-kaprovych-prutech-jak-vybrat-delku-akci-a-libraz/':'carp_rod',
   '/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/':'reel',
   '/nejlepsi-privlacove-navijaky-jak-vybrat/':'spinning_reel',
-  '/nejlepsi-feederove-navijaky-srovnani/':'feeder_reel'
+  '/nejlepsi-feederove-navijaky-srovnani/':'feeder_reel',
+  '/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/':'feeder_rod_beginner'
 });
 function browser({origin='https://na-ryby.eu',pathname='/poradce-vybavy/',
   gtag=true,withRoot=true,analyticsThrows=false}={}) {
@@ -61,7 +62,7 @@ for(const [href,role] of Object.entries(guides)){
     advisor_version:4,guide_type:role,destination_kind:'internal_buying_guide'
   });
 }
-assert.equal(good.events.length,4);
+assert.equal(good.events.length,5);
 for(const href of [
  'https://www.chytapust.cz/kaprove-pruty/',
  'https://evil.example/whatever/',
@@ -71,11 +72,11 @@ for(const href of [
  '//evil.example/link',
  'javascript:alert(1)'
 ])good.click(href);
-assert.equal(good.events.length,4,'arbitrary merchant/query/URL never measured');
+assert.equal(good.events.length,5,'arbitrary merchant/query/URL never measured');
 good.click(Object.keys(guides)[0],{trusted:false});
 good.click(Object.keys(guides)[0],{resultVisible:false});
 good.click(Object.keys(guides)[0],{guide:false});
-assert.equal(good.events.length,4,'untrusted or stale/hidden result never measured');
+assert.equal(good.events.length,5,'untrusted or stale/hidden result never measured');
 assert(!JSON.stringify(good.events).includes('chytapust'));
 const layer=browser({gtag:false});
 layer.click(Object.keys(guides)[1]);
@@ -94,7 +95,7 @@ console.log('PASS: real advisor V4 internal-guide clicks only, no synthetic even
 function feederHarness({style='feeder', title='Feeder – sestava pro řeku',
   originalHref='https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/',
   label='Průvodce výběrem rybářského navijáku →', visible=true,
-  anchorsCount=1, expectedForm=true, trusted=true}={}) {
+  anchorsCount=1, expectedForm=true, trusted=true, expired=false}={}) {
   const callbacks=[], appended=[];
   const anchor={
     href:originalHref,textContent:label,
@@ -102,10 +103,17 @@ function feederHarness({style='feeder', title='Feeder – sestava pro řeku',
   };
   const links={
     querySelectorAll(name){assert.equal(name,'a[href]');return anchorsCount===1?[anchor]:[anchor,anchor];},
-    append(element){appended.push(element);}
+    append(element){appended.push(element);},
+    before(){}
   };
   const panel={
     hidden:!visible,
+    ...(expired?{querySelectorAll(name){
+      if(name==='p')return [{textContent:'Konkrétní modely nyní nezobrazujeme: poslední ověření nabídek z 14. 10. 2026 je starší než 7 dní.'},{textContent:'Odkazy vedou přímo na produktové stránky e-shopu. Nepotvrzujeme affiliate měření.'}];
+      if(name==='.nry-result__links')return [links];
+      if(name==='a[href]')return links.querySelectorAll(name);
+      return [];
+    }}:{}),
     querySelector(name){
       if(name==='.nry-result__title')return {textContent:title};
       if(name==='.nry-result__links')return links;
@@ -124,7 +132,7 @@ function feederHarness({style='feeder', title='Feeder – sestava pro řeku',
   const document={
     readyState:'complete',
     querySelector(name){return name==='.nry-setup'?root:null;},
-    createElement(name){assert.equal(name,'a');return {href:null,textContent:''};}
+    createElement(name){assert(['a','p'].includes(name));return {href:null,textContent:''};}
   };
   const location={origin:'https://na-ryby.eu',pathname:'/poradce-vybavy/',search:'',hash:''};
   const window={dataLayer:[]};
@@ -148,6 +156,12 @@ for (const config of [
   assert.equal(other.appended.length,0,'guard blocks a nonmatching feeder context');
   assert.equal(other.anchor.href,config.originalHref||'https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/');
 }
+const expiredFeeder=feederHarness({expired:true});
+assert.equal(expiredFeeder.appended.length,2,'expired result offers one rod guide plus retained general reel guide');
+assert.equal(expiredFeeder.appended[0].href,'https://na-ryby.eu/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/');
+assert.equal(expiredFeeder.appended[1].href,'https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/');
+assert.equal(feederHarness({expired:true,originalHref:'https://evil.example/'}).appended.length,0);
+assert.equal(feederHarness({expired:true,trusted:false}).appended.length,0);
 console.log('PASS: relevant feeder buyer guide first, general guide retained, fail-closed guards');
 
 

@@ -18,7 +18,8 @@
     '/vse-o-kaprovych-prutech-jak-vybrat-delku-akci-a-libraz/':'carp_rod',
     '/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/':'reel',
     '/nejlepsi-privlacove-navijaky-jak-vybrat/':'spinning_reel',
-    '/nejlepsi-feederove-navijaky-srovnani/':'feeder_reel'
+    '/nejlepsi-feederove-navijaky-srovnani/':'feeder_reel',
+    '/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/':'feeder_rod_beginner'
   });
 
   if (location.origin !== ORIGIN || location.pathname !== ADVISOR ||
@@ -95,7 +96,8 @@
       const form = root.querySelector('form');
       const panel = root.querySelector('[data-nry-results]');
       if (!form || event.target !== form || !panel || panel.hidden !== false) return;
-      if (repairExpiredGuideHandoff(panel)) measureStaleHandoff();
+      const expiredHandoff = repairExpiredGuideHandoff(panel);
+      if (expiredHandoff) measureStaleHandoff();
       if (form.elements?.style?.value !== 'feeder') return;
       const headline = panel.querySelector('.nry-result__title');
       const links = panel.querySelector('.nry-result__links');
@@ -112,6 +114,14 @@
       supplemental.textContent = 'Obecný průvodce výběrem navijáku →';
       old.href = ORIGIN + '/nejlepsi-feederove-navijaky-srovnani/';
       old.textContent = 'Feederové navijáky: praktické srovnání →';
+      // Only expand the exact expired result. Never present an unverified
+      // product or replace an existing merchant/guide destination.
+      if (expiredHandoff) {
+        const rod = document.createElement('a');
+        rod.href = ORIGIN + '/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/';
+        rod.textContent = 'Začínáte s feederem? Průvodce výběrem prutu →';
+        links.append(rod);
+      }
       links.append(supplemental);
     });
 
