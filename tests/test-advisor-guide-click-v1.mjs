@@ -10,7 +10,8 @@ const guides = Object.freeze({
   '/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/':'reel',
   '/nejlepsi-privlacove-navijaky-jak-vybrat/':'spinning_reel',
   '/nejlepsi-feederove-navijaky-srovnani/':'feeder_reel',
-  '/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/':'feeder_rod_beginner'
+  '/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/':'feeder_rod_beginner',
+  '/nejlepsi-privlacove-pruty-do-3-000-kc/':'spinning_rod'
 });
 function browser({origin='https://na-ryby.eu',pathname='/poradce-vybavy/',
   gtag=true,withRoot=true,analyticsThrows=false}={}) {
@@ -62,7 +63,7 @@ for(const [href,role] of Object.entries(guides)){
     advisor_version:4,guide_type:role,destination_kind:'internal_buying_guide'
   });
 }
-assert.equal(good.events.length,5);
+assert.equal(good.events.length,6);
 for(const href of [
  'https://www.chytapust.cz/kaprove-pruty/',
  'https://evil.example/whatever/',
@@ -72,11 +73,11 @@ for(const href of [
  '//evil.example/link',
  'javascript:alert(1)'
 ])good.click(href);
-assert.equal(good.events.length,5,'arbitrary merchant/query/URL never measured');
+assert.equal(good.events.length,6,'arbitrary merchant/query/URL never measured');
 good.click(Object.keys(guides)[0],{trusted:false});
 good.click(Object.keys(guides)[0],{resultVisible:false});
 good.click(Object.keys(guides)[0],{guide:false});
-assert.equal(good.events.length,5,'untrusted or stale/hidden result never measured');
+assert.equal(good.events.length,6,'untrusted or stale/hidden result never measured');
 assert(!JSON.stringify(good.events).includes('chytapust'));
 const layer=browser({gtag:false});
 layer.click(Object.keys(guides)[1]);
@@ -95,14 +96,14 @@ console.log('PASS: real advisor V4 internal-guide clicks only, no synthetic even
 function feederHarness({style='feeder', title='Feeder – sestava pro řeku',
   originalHref='https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/',
   label='Průvodce výběrem rybářského navijáku →', visible=true,
-  anchorsCount=1, expectedForm=true, trusted=true, expired=false}={}) {
+  anchorsCount=1, expectedForm=true, trusted=true, expired=false, second=null}={}) {
   const callbacks=[], appended=[];
   const anchor={
     href:originalHref,textContent:label,
     getAttribute(name){assert.equal(name,'href');return originalHref;}
   };
   const links={
-    querySelectorAll(name){assert.equal(name,'a[href]');return anchorsCount===1?[anchor]:[anchor,anchor];},
+    querySelectorAll(name){assert.equal(name,'a[href]');return second?[anchor,{textContent:second.label,getAttribute(){return second.href;}}]:anchorsCount===1?[anchor]:[anchor,anchor];},
     append(element){appended.push(element);},
     before(){}
   };
@@ -273,3 +274,17 @@ assert.equal(fallback.layer[0].event,'nry_advisor_stale_result_view');
 const analyticsDown=staleHarness({analyticsThrows:true});
 assert.equal(analyticsDown.before.length,1,'blocked telemetry never blocks guidance');
 console.log('PASS: source-bound expired-offer guide handoff corrected, no merchant links or fake analytics');
+
+const spinning = {style:'privlac', title:'Přívlač – sestava pro řeku', expired:true,
+  originalHref:'https://na-ryby.eu/nejlepsi-privlacove-navijaky-jak-vybrat/',
+  label:'Jak vybrat přívlačový naviják →', second:{href:'https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/',label:'Jak vybrat rybářský naviják →'}};
+const spinFixed=feederHarness(spinning);
+assert.equal(spinFixed.appended.length,1);
+assert.equal(spinFixed.appended[0].href,'https://na-ryby.eu/nejlepsi-privlacove-pruty-do-3-000-kc/');
+assert.equal(spinFixed.anchor.href,spinning.originalHref);
+for(const drift of [{expired:false},{trusted:false},{visible:false},{title:'Editor changed result'},
+  {label:'Changed label'},{second:null},{second:{...spinning.second,href:'https://other.example/'}},
+  {second:{...spinning.second,label:'Changed label'}}]){
+  assert.equal(feederHarness({...spinning,...drift}).appended.length,0,'spinning exact context required');
+}
+console.log('PASS: spinning expired result adds one rod guide, retains both reel links');

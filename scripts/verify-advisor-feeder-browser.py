@@ -13,6 +13,8 @@ FEEDER = "https://na-ryby.eu/nejlepsi-feederove-navijaky-srovnani/"
 GENERAL = "https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/"
 ROD = "https://na-ryby.eu/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/"
 CARP = "https://na-ryby.eu/vse-o-kaprovych-prutech-jak-vybrat-delku-akci-a-libraz/"
+SPIN_REEL = "https://na-ryby.eu/nejlepsi-privlacove-navijaky-jak-vybrat/"
+SPIN_ROD = "https://na-ryby.eu/nejlepsi-privlacove-pruty-do-3-000-kc/"
 
 def inspect_links(panel):
     return panel.locator(".nry-result__links a[href]").evaluate_all(
@@ -39,6 +41,15 @@ def validate(feeder, carp, hidden_on_change, cards, unsafe_count):
             "feeder_guides": 3, "carp_guides": 2,
             "expired_product_cards": 0, "merchant_clicks": 0,
             "analytics_delivery_proven": False, "wordpress_writes": 0}
+
+def validate_spinning(spinning, cards, unsafe_count):
+    assert [a.get("href") for a in spinning] == [SPIN_REEL, GENERAL, SPIN_ROD], "SPINNING_GUIDE_ORDER_OR_URL_DRIFT"
+    assert [a.get("text") for a in spinning] == [
+        "Jak vybrat přívlačový naviják →", "Jak vybrat rybářský naviják →",
+        "Přívlačové pruty: porovnat možnosti →"
+    ], "SPINNING_TEXT_DRIFT"
+    assert cards == 0 and unsafe_count == 0 and all(not a.get("unsafe") for a in spinning), "UNAPPROVED_SPINNING_OFFER_OR_ACTION"
+    return 3
 
 def main():
     from playwright.sync_api import sync_playwright
@@ -97,6 +108,14 @@ def main():
             cards += panel.locator(".nry-offer, .nry-offer__cta").count()
             unsafe_count = panel.locator("a[ping], a[download], a[onclick], a[target], a[data-affiliate]").count()
             report = validate(feeder, carp, stale_hidden, cards, unsafe_count)
+            page.locator(selector).select_option("privlac")
+            assert panel.is_hidden() or panel.get_attribute("hidden") is not None, "SPINNING_CHANGE_MUST_HIDE_STALE_RESULT"
+            page.locator(submit).first.click(timeout=12000)
+            assert panel.is_visible(), "SPINNING_RESULT_NOT_VISIBLE"
+            spinning = inspect_links(panel)
+            report["spinning_guides"] = validate_spinning(spinning,
+                panel.locator(".nry-offer, .nry-offer__cta").count(),
+                panel.locator("a[ping], a[download], a[onclick], a[target], a[data-affiliate]").count())
             report["blocked_dependency_counts"] = counters
             print(json.dumps(report, sort_keys=True, ensure_ascii=False))
             context.close()
@@ -119,6 +138,15 @@ if __name__ == "__main__":
             try: validate(*broken)
             except AssertionError: pass
             else: raise AssertionError("FALSE_GREEN_FEEDER_CONTRACT")
-        print("PASS: strict feeder browser readback contract")
+        spin = [{"href":SPIN_REEL,"text":"Jak vybrat přívlačový naviják →","unsafe":False},
+                {"href":GENERAL,"text":"Jak vybrat rybářský naviják →","unsafe":False},
+                {"href":SPIN_ROD,"text":"Přívlačové pruty: porovnat možnosti →","unsafe":False}]
+        assert validate_spinning(spin,0,0) == 3
+        for broken in ((spin[:2],0,0),(spin[::-1],0,0),(spin,1,0),(spin,0,1),
+                       ([dict(spin[0],unsafe=True),*spin[1:]],0,0)):
+            try: validate_spinning(*broken)
+            except AssertionError: pass
+            else: raise AssertionError("FALSE_GREEN_SPINNING_CONTRACT")
+        print("PASS: strict feeder and spinning browser readback contract")
     else:
         main()
