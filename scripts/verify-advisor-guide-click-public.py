@@ -41,7 +41,7 @@ def verify_html(html):
         if (u.scheme=='https' and u.netloc=='na-ryby.eu'
             and u.path==urlsplit(ASSET).path
             and not u.fragment
-            and parse_qsl(u.query,keep_blank_values=True)==[('ver','1.5.0')]):
+            and parse_qsl(u.query,keep_blank_values=True)==[('ver','1.6.0')]):
             acceptable.append(raw)
     if len(acceptable)!=1:
         raise AssertionError('EXACT_ONE_ADVISOR_GUIDE_SCRIPT_REQUIRED')
@@ -71,6 +71,8 @@ def verify_js(js):
         "Začínáte s feederem? Průvodce výběrem prutu",
         "/nejlepsi-privlacove-pruty-do-3-000-kc/",
         "Přívlačové pruty: porovnat možnosti",
+        "/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/",
+        "Kaprové pruty do 3 000 Kč: porovnat možnosti →",
         "panel.replaceChildren();",
         "panel.hidden = true",
         "nry_advisor_stale_result_view",
@@ -99,7 +101,7 @@ if __name__=='__main__':
     if '--selftest' in sys.argv:
         page=('<html><body><section class="nry-setup"><div data-nry-results></div></section>'
           +('<p>Poradce rybářské výbavy.</p>'*120)
-          +'<script src="'+ASSET+'?ver=1.5.0"></script></body></html>')
+          +'<script src="'+ASSET+'?ver=1.6.0"></script></body></html>')
         assert verify_html(page)=='ONE_EXACT_INTERNAL_GUIDE_SCRIPT_OBSERVED'
         try:
             verify_html(page.replace('nry-advisor-guide-click-v1.js','wrong.js'))
@@ -113,7 +115,7 @@ if __name__=='__main__':
         page=get_text(PAGE,1_600_000)
         assert verify_html(page)=='ONE_EXACT_INTERNAL_GUIDE_SCRIPT_OBSERVED'
         verify_scenario_html(page)
-        public_asset = get_text(ASSET+'?ver=1.5.0',12000)
+        public_asset = get_text(ASSET+'?ver=1.6.0',12000)
         assert verify_js(public_asset)=='GUIDE_JS_STATIC_CONTRACT_VERIFIED'
         source_path = Path(__file__).resolve().parents[1]/'assets/nry-advisor-guide-click-v1.js'
         if sha256(public_asset.encode('utf-8')).digest() != sha256(source_path.read_bytes()).digest():

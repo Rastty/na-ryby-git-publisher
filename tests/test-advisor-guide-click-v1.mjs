@@ -11,7 +11,8 @@ const guides = Object.freeze({
   '/nejlepsi-privlacove-navijaky-jak-vybrat/':'spinning_reel',
   '/nejlepsi-feederove-navijaky-srovnani/':'feeder_reel',
   '/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/':'feeder_rod_beginner',
-  '/nejlepsi-privlacove-pruty-do-3-000-kc/':'spinning_rod'
+  '/nejlepsi-privlacove-pruty-do-3-000-kc/':'spinning_rod',
+  '/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/':'carp_rod_budget'
 });
 function browser({origin='https://na-ryby.eu',pathname='/poradce-vybavy/',
   gtag=true,withRoot=true,analyticsThrows=false}={}) {
@@ -63,7 +64,7 @@ for(const [href,role] of Object.entries(guides)){
     advisor_version:4,guide_type:role,destination_kind:'internal_buying_guide'
   });
 }
-assert.equal(good.events.length,6);
+assert.equal(good.events.length,7);
 for(const href of [
  'https://www.chytapust.cz/kaprove-pruty/',
  'https://evil.example/whatever/',
@@ -73,11 +74,11 @@ for(const href of [
  '//evil.example/link',
  'javascript:alert(1)'
 ])good.click(href);
-assert.equal(good.events.length,6,'arbitrary merchant/query/URL never measured');
+assert.equal(good.events.length,7,'arbitrary merchant/query/URL never measured');
 good.click(Object.keys(guides)[0],{trusted:false});
 good.click(Object.keys(guides)[0],{resultVisible:false});
 good.click(Object.keys(guides)[0],{guide:false});
-assert.equal(good.events.length,6,'untrusted or stale/hidden result never measured');
+assert.equal(good.events.length,7,'untrusted or stale/hidden result never measured');
 assert(!JSON.stringify(good.events).includes('chytapust'));
 const layer=browser({gtag:false});
 layer.click(Object.keys(guides)[1]);
@@ -222,7 +223,8 @@ function staleHarness({trusted=true,visible=true,stale=true,
     }));},
     before(node){before.push(node);}
   };
-  const panel={hidden:!visible,querySelectorAll(sel){
+  // This generic stale-notice fixture deliberately lacks the exact result title.
+  const panel={hidden:!visible,querySelector(){return null;},querySelectorAll(sel){
     if(sel==='p')return paragraphs;
     if(sel==='.nry-result__links')return [group];
     if(sel==='a[href]')return Array(links.length+(extraLink?1:0)).fill(null);
@@ -288,3 +290,18 @@ for(const drift of [{expired:false},{trusted:false},{visible:false},{title:'Edit
   assert.equal(feederHarness({...spinning,...drift}).appended.length,0,'spinning exact context required');
 }
 console.log('PASS: spinning expired result adds one rod guide, retains both reel links');
+
+const carp = {style:'kapr', title:'Kaprařina – sestava pro řeku', expired:true,
+  originalHref:'https://na-ryby.eu/vse-o-kaprovych-prutech-jak-vybrat-delku-akci-a-libraz/',
+  label:'Jak vybrat délku a akci kaprového prutu →', second:{href:'https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/',label:'Jak vybrat rybářský naviják →'}};
+const carpFixed=feederHarness(carp);
+assert.equal(carpFixed.appended.length,1);
+assert.equal(carpFixed.appended[0].href,'https://na-ryby.eu/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/');
+assert.equal(carpFixed.appended[0].textContent,'Kaprové pruty do 3 000 Kč: porovnat možnosti →');
+assert.equal(carpFixed.anchor.href,carp.originalHref);
+for(const drift of [{expired:false},{trusted:false},{visible:false},{title:'Editor changed result'},
+  {label:'Changed label'},{second:null},{second:{...carp.second,href:'https://other.example/'}},
+  {second:{...carp.second,label:'Changed label'}}]){
+  assert.equal(feederHarness({...carp,...drift}).appended.length,0,'carp exact expired context required');
+}
+console.log('PASS: carp expired result adds one budget comparison, retains original guides');

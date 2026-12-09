@@ -20,7 +20,8 @@
     '/nejlepsi-privlacove-navijaky-jak-vybrat/':'spinning_reel',
     '/nejlepsi-feederove-navijaky-srovnani/':'feeder_reel',
     '/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/':'feeder_rod_beginner',
-    '/nejlepsi-privlacove-pruty-do-3-000-kc/':'spinning_rod'
+    '/nejlepsi-privlacove-pruty-do-3-000-kc/':'spinning_rod',
+    '/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/':'carp_rod_budget'
   });
 
   if (location.origin !== ORIGIN || location.pathname !== ADVISOR ||
@@ -99,6 +100,23 @@
       if (!form || event.target !== form || !panel || panel.hidden !== false) return;
       const expiredHandoff = repairExpiredGuideHandoff(panel);
       if (expiredHandoff) measureStaleHandoff();
+      if (form.elements?.style?.value === 'kapr') {
+        if (!expiredHandoff) return;
+        const title = panel.querySelector('.nry-result__title');
+        const group = panel.querySelector('.nry-result__links');
+        const links = group?.querySelectorAll('a[href]');
+        if (!title || !/^Kaprařina\s*[–-]\s*sestava pro /u.test(title.textContent || '') ||
+            links?.length !== 2 ||
+            links[0].getAttribute('href') !== ORIGIN + '/vse-o-kaprovych-prutech-jak-vybrat-delku-akci-a-libraz/' ||
+            links[0].textContent !== 'Jak vybrat délku a akci kaprového prutu →' ||
+            links[1].getAttribute('href') !== ORIGIN + '/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/' ||
+            links[1].textContent !== 'Jak vybrat rybářský naviják →') return;
+        const rod = document.createElement('a');
+        rod.href = ORIGIN + '/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/';
+        rod.textContent = 'Kaprové pruty do 3 000 Kč: porovnat možnosti →';
+        group.append(rod);
+        return;
+      }
       if (form.elements?.style?.value === 'privlac') {
         if (!expiredHandoff) return;
         const title = panel.querySelector('.nry-result__title');

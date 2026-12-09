@@ -15,6 +15,7 @@ ROD = "https://na-ryby.eu/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/"
 CARP = "https://na-ryby.eu/vse-o-kaprovych-prutech-jak-vybrat-delku-akci-a-libraz/"
 SPIN_REEL = "https://na-ryby.eu/nejlepsi-privlacove-navijaky-jak-vybrat/"
 SPIN_ROD = "https://na-ryby.eu/nejlepsi-privlacove-pruty-do-3-000-kc/"
+CARP_BUDGET = "https://na-ryby.eu/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/"
 
 def inspect_links(panel):
     return panel.locator(".nry-result__links a[href]").evaluate_all(
@@ -32,13 +33,16 @@ def validate(feeder, carp, hidden_on_change, cards, unsafe_count):
         "Začínáte s feederem? Průvodce výběrem prutu →",
         "Obecný průvodce výběrem navijáku →"
     ], "FEEDER_TEXT_DRIFT"
-    assert len(carp) == 2 and [a.get("href") for a in carp] == [
-        CARP, GENERAL
-    ], "OTHER_METHOD_GUIDES_CHANGED"
+    assert [a.get("href") for a in carp] == [CARP, GENERAL, CARP_BUDGET], "CARP_GUIDE_ORDER_OR_URL_DRIFT"
+    assert [a.get("text") for a in carp] == [
+        "Jak vybrat délku a akci kaprového prutu →",
+        "Jak vybrat rybářský naviják →",
+        "Kaprové pruty do 3 000 Kč: porovnat možnosti →"
+    ], "CARP_TEXT_DRIFT"
     assert cards == 0, "EXPIRED_MERCHANT_OFFERS_EXPOSED"
     assert unsafe_count == 0 and all(not a.get("unsafe") for a in feeder+carp), "UNAPPROVED_LINK_OR_ACTION"
     return {"state": "PUBLIC_FEEDER_BUYER_ROUTE_BROWSER_VERIFIED",
-            "feeder_guides": 3, "carp_guides": 2,
+            "feeder_guides": 3, "carp_guides": 3,
             "expired_product_cards": 0, "merchant_clicks": 0,
             "analytics_delivery_proven": False, "wordpress_writes": 0}
 
@@ -128,10 +132,13 @@ if __name__ == "__main__":
              {"href":ROD, "text":"Začínáte s feederem? Průvodce výběrem prutu →", "unsafe":False},
              {"href":GENERAL, "text":"Obecný průvodce výběrem navijáku →", "unsafe":False}]
         b = [{"href":CARP, "text":"Jak vybrat délku a akci kaprového prutu →", "unsafe":False},
-             {"href":GENERAL, "text":"Jak vybrat rybářský naviják →", "unsafe":False}]
+             {"href":GENERAL, "text":"Jak vybrat rybářský naviják →", "unsafe":False},
+             {"href":CARP_BUDGET, "text":"Kaprové pruty do 3 000 Kč: porovnat možnosti →", "unsafe":False}]
         assert validate(a,b,True,0,0)["state"] == "PUBLIC_FEEDER_BUYER_ROUTE_BROWSER_VERIFIED"
         for broken in (
             (a[::-1],b,True,0,0),(a[:1],b,True,0,0),(a,b,False,0,0),
+            (a,b[:2],True,0,0),(a,b[::-1],True,0,0),
+            (a,[*b[:2],dict(b[2],unsafe=True)],True,0,0),
             (a,b,True,1,0),(a,b,True,0,1),
             ([dict(a[0],unsafe=True),a[1]],b,True,0,0)
         ):
