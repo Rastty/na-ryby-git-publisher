@@ -223,7 +223,8 @@ function staleHarness({trusted=true,visible=true,stale=true,
     }));},
     before(node){before.push(node);}
   };
-  const panel={hidden:!visible,querySelectorAll(sel){
+  // This generic stale-notice fixture deliberately lacks the exact result title.
+  const panel={hidden:!visible,querySelector(){return null;},querySelectorAll(sel){
     if(sel==='p')return paragraphs;
     if(sel==='.nry-result__links')return [group];
     if(sel==='a[href]')return Array(links.length+(extraLink?1:0)).fill(null);
