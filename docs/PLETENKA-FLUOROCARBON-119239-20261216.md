@@ -112,3 +112,37 @@ Další [rybářská škola na Na-ryby.eu](https://na-ryby.eu/rybareni-pro-zacat
 - Nový H2 a FAQ posilují konkrétní záměr „jak spojit pletenku s fluorocarbonem“; žádná změna URL/Yoast ani přímých affiliate odkazů. Nezakládat duplicitní stránku. Video vložit až po ověřeném veřejném vydání.
 - Zdroje (načteny 16.12.2026): https://sunlineamerica.com/blogs/fishing-knots/how-to-tie-the-fg-knot-animated-step-by-step-guide ; https://www.animatedknots.com/fg-knot ; https://www.netknots.com/fishing_knots/alberto-knot ; https://www.netknots.com/fishing_knots/double-uni-knot . Počty ovinů jsou konkrétní varianty, nikoli vlastní test.
 - Publikační kontrola: source pin + one writer, aktuální raw HTML, žádné ztracené původní odkazy, jedna nová kapitola, korekce původního seznamu FG, nezměněné ostatní sekce, mobilní čitelnost, WP readback a nezávislý veřejný GET. Žádné vypínání pojistek.
+
+## Přesný textový patch FG
+
+Rozsah pouze seznam v sekci `fg-knot`. Kandidát pro #460, čeká na schválenou cestu zápisu. Ověřen jeden výskyt původního seznamu, přesná zpětná náhrada a totožná posloupnost všech 14 atributů href.
+
+- WordPress #119239, modified_gmt `2026-04-15T14:23:03`.
+- SHA-256 zdrojového raw HTML `669b0f78841d27aaf7d13f159c636fa778ea3b81fe98fa0414b6baa9e188b70c`.
+- SHA-256 kandidáta po náhradě `401dc504cd83002c8be480de1fbd63c598b0c75b9cddddb10e4963a0c2aebac2`.
+
+Původní HTML
+
+```html
+<ol style="margin:0;padding-left:22px;line-height:1.95;color:#24352b;">
+    <li>Napni fluorocarbon tak, aby byl rovný a nekroutil se.</li>
+    <li>Pletenku polož přes něj a začni ji střídavě ovíjet jednou z jedné, jednou z druhé strany.</li>
+    <li>Udělej dostatek pravidelných ovinů. Ne ledabylé tři čtyři, ale poctivou sérii.</li>
+    <li>Po ovinutí uzel předběžně přitáhni tak, aby se šňůra opravdu zakousla do návazce.</li>
+    <li>Pak spoj zajisti několika půluzly na pletené šňůře.</li>
+    <li>Odstřihni konec fluorocarbonu co nejčistěji a uzel finálně dotáhni.</li>
+  </ol>
+```
+
+Náhrada
+
+```html
+<ol style="margin:0;padding-left:22px;line-height:1.95;color:#24352b;">
+    <li>Napni pletenku pomocí bezpečného držáku nebo prutu a přilož k ní fluorocarbon. Udržuj napětí pletenky i během vázání. Tenkou šňůru nikdy neutahuj kolem holých prstů nebo zubů.</li>
+    <li>Veď fluorocarbon střídavě pod jedním a pod druhým ramenem napnuté pletenky. Po každém překřížení srovnej návazec. Výsledný výplet z pletenky obepíná rovný fluorocarbon.</li>
+    <li>Pro tuto variantu začni s přibližně 16–20 jednotlivými střídavými oviny podle návodu Sunline. Závity průběžně srovnávej a posouvej k sobě, aby nevznikaly mezery. Počet přizpůsob použitému materiálu a návodu výrobce; nepočítej pár ovinů jako jeden ovin.</li>
+    <li>Pracovním koncem pletenky udělej 4–8 zajišťovacích půluzlů kolem obou materiálů. Následně bezpečně a plynule zatáhni za hlavní pletenku a návazec, aby se výplet opravdu usadil. Použij vhodné utahovací pomůcky, ne holé ruce.</li>
+    <li>Teprve po usazení a ověření, že výplet neklouže, opatrně odstřihni přečnívající konec fluorocarbonu bez zásahu do pletenky. Udělej ještě 2–3 zajišťovací půluzly kolem samotné hlavní pletenky. Volným koncem pletenky ji obejdi, vrať konec vlastní smyčkou a půluzel přitáhni k předchozímu. Ověř celý spoj a zkrať volný konec šňůry.</li>
+    <li>Zkontroluj, zda se výplet neposunuje, návazec nejeví známky poškození a zakončení se nerozvíjí. Pokud máš pochybnosti, uzel odstřihni a uvaž znovu.</li>
+  </ol>
+```
