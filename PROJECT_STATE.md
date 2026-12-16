@@ -1,5 +1,9 @@
 # Na-Ryby.eu — PROJECT_STATE
 
+## 16. 12. 2026 — Rybářská škola: publikační kandidát FG
+
+- [Draft PR #461](https://github.com/Rastty/na-ryby-git-publisher/pull/461) přidává přesně omezenou opravu seznamu FG pro #119239, s kontrolou otisků zdroje i výsledku. Kandidát manifestu leží v docs; stávající dávka a administrátorský Apply beze změny. Fresh WordPress preflight potvrdil oba otisky. CI při kontrole běželo, WordPress bez zápisu.
+
 ## 16. 12. 2026 — Rybářská škola: přesný patch textu FG
 
 - Z čerstvého raw HTML WordPress #119239 (modified_gmt 2026-04-15T14:23:03) sestavena přesná náhrada jednoho seznamu FG. Zdrojový i výsledný SHA-256 v redakčním zdroji, commit `e928f9a5210d466e191d6adad816b336f56f8c91`. Jediná shoda, přesná zpětná náhrada a všech 14 href ve stejném pořadí ověřeny v paměti. Čeká na schválenou cestu zápisu v #460. WordPress bez zápisu.
