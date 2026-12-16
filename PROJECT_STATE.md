@@ -1,5 +1,9 @@
 # Na-Ryby.eu — PROJECT_STATE
 
+## 16. 12. 2026 — Rybářská škola: přesný patch textu FG
+
+- Z čerstvého raw HTML WordPress #119239 (modified_gmt 2026-04-15T14:23:03) sestavena přesná náhrada jednoho seznamu FG. Zdrojový i výsledný SHA-256 v redakčním zdroji, commit `e928f9a5210d466e191d6adad816b336f56f8c91`. Jediná shoda, přesná zpětná náhrada a všech 14 href ve stejném pořadí ověřeny v paměti. Čeká na schválenou cestu zápisu v #460. WordPress bez zápisu.
+
 ## 16. 12. 2026 — Rybářská škola: kontrola textu před vydáním
 
 - Veřejná kapitola FG stále používá starý postup. Redakční zdroj aktualizován v `6dc47d1a167d42a606c6ce9ffac872aa5aaee1e2`: upřesněno vedení fluorocarbonu a dokončení FG, doplněna kontrolní kritéria pro průchod konce u FG a Alberta i posun obou uzlů u Double Uni. Dosavadní MP4 se neměnily.
