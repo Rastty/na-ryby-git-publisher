@@ -1,5 +1,10 @@
 # Na-Ryby.eu — PROJECT_STATE
 
+## 16. 12. 2026 — Rybářská škola: spojení pletenky s fluorocarbonem (redakční kandidát)
+
+- WordPress read-only ověřil existující článek #119239 (modified_gmt 2026-04-15T14:23:03), již obsahuje FG/Albright/Palomar/Grinner/osmičku. Nevytvářet duplicitní stránku. [Redakční návrh](docs/PLETENKA-FLUOROCARBON-119239-20261216.md), commit `cf55fc08370e074d043d15e337743447137d3dbb`: doplnění přesného postupu FG (Sunline/Animated Knots), Alberto 7+7 a Double Uni (NetKnots), volba podle situace, bezpečné dotažení, chyby, FAQ, odkazy na obrazové referenční návody a existující interní články. Žádné tvrzení o vlastním pevnostním testu. Předchozí generovaná infografika není ověřený návod; vektorovou topologii pramenů a fyzické uvázání teprve prověřit.
+- Pouze dokumentační commit, žádné změny runtime/manifestu, URL, Yoast, affiliate odkazů či WordPress obsahu. Aktuální v8 parser dovoluje textové korekce pouze výslovně omezeným historickým článkům, #119239 nikoliv; WPVibe připojení evidováno read access. Další krok: bezpečná source-locked autorizovaná úprava existujícího článku, nový raw SHA, jedinečné kotvy, zachování existujícího obsahu a nezávislý public proof. Poté originální ověřená grafika a video. Žádný nový placený vidIQ dotaz.
+
 **Aktualizováno: 2026-12-07.** Zdroj pravdy: aktuální GitHub `main`, exact-SHA chráněné WEDOS FTPS a **nezávislé anonymní veřejné GET**, nikoli samotné PR/commit. Cíl: kvalifikovaná česká rybářská návštěvnost → relevantní konkrétní nabídky → skutečné prokliky → **schválené/vyplacené affiliate provize**. Reuse Prometheus Core; žádný paralelní engine.
 
 ## 7. 12. 2026 — skutečný CJ ekonomický signál / Parys P0
