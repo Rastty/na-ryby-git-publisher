@@ -1,5 +1,10 @@
 # Na-Ryby.eu — PROJECT_STATE
 
+## 16. 12. 2026 — Rybářská škola: kontrola textu před vydáním
+
+- Veřejná kapitola FG stále používá starý postup. Redakční zdroj aktualizován v `6dc47d1a167d42a606c6ce9ffac872aa5aaee1e2`: upřesněno vedení fluorocarbonu a dokončení FG, doplněna kontrolní kritéria pro průchod konce u FG a Alberta i posun obou uzlů u Double Uni. Dosavadní MP4 se neměnily.
+- #460 otevřená: chybí fyzická kontrola vedení pramenů a schválená úprava #119239 přes publisher s kontrolou čerstvého zdroje. WordPress ani YouTube v tomto kroku neupraveny.
+
 ## 16. 12. 2026 — Rybářská škola: pohybové verze v3
 
 - Čtyři nové MP4 (long 3:49, FG 29,4 s, Alberto 29,5 s, Double Uni 27,9 s), 25 pohybových panelů celkem, vykreslení geometrie v 15 fps, export Full HD 30 fps. Postupné odkrývání pramenů, označený pracovní konec a počítadla ovinů; zachován původní Orus bitově, bez nové syntézy. Kontrola 17 vzorků z exportů, odstraněn zbytek původního textu v long, opravený vzorek a plný decode ověřeny. [Manifest video enginu](https://github.com/Rastty/prometheus-video-engine/blob/main/episodes/naryby-tri-uzly-review-20261216/production.json), commit `1bfe756c7d3068b107c536796673862f9fdf043e`. Zdrojový doplněk a MP4 dodány v chatu.
