@@ -1,5 +1,10 @@
 # Na-Ryby.eu — PROJECT_STATE
 
+## 16. 12. 2026 — Rybářská škola: pohybové verze v3
+
+- Čtyři nové MP4 (long 3:49, FG 29,4 s, Alberto 29,5 s, Double Uni 27,9 s), 25 pohybových panelů celkem, vykreslení geometrie v 15 fps, export Full HD 30 fps. Postupné odkrývání pramenů, označený pracovní konec a počítadla ovinů; zachován původní Orus bitově, bez nové syntézy. Kontrola 17 vzorků z exportů, odstraněn zbytek původního textu v long, opravený vzorek a plný decode ověřeny. [Manifest video enginu](https://github.com/Rastty/prometheus-video-engine/blob/main/episodes/naryby-tri-uzly-review-20261216/production.json), commit `1bfe756c7d3068b107c536796673862f9fdf043e`. Zdrojový doplněk a MP4 dodány v chatu.
+- Stále pracovní geometrický model, nikoli fyzicky ověřené vázání. FG zakončení statické, Double Uni dotažení schematické; subjektivní úplná kontrola nezávislým hodnotitelem chybí. #460 aktualizována bez nové úlohy. WordPress, aktivní manifest a YouTube beze změny. Další krok nezávislá praktická kontrola skutečného vedení pramenů, především zakončení FG, a autorizované nasazení článku. Bez nových vidIQ/TTS výdajů.
+
 ## 16. 12. 2026 — Rybářská škola: čtyři ozvučené pracovní střihy
 
 - Vytvořeno dlouhé video 229.033 s a tři Shorty (FG 29.4 s, Alberto 29.5 s, Double Uni 27.9 s), Full HD 30 fps, 33 postupných kompozic z existujících schémat, kanonické logo, 13 WAV Orus ověřených SHA [run 49866359118](https://github.com/Rastty/prometheus-video-engine/actions/runs/49866359118). Všechny MP4 plný decode PASS, kontrola zdrojových přehledů a jednoho encoded vzorku každého videa. Přesná evidence a hash v [manifestu video enginu](https://github.com/Rastty/prometheus-video-engine/blob/main/episodes/naryby-tri-uzly-review-20261216/production.json), commit `4badb080714ff485a8f229fe155fce96edaf7b31`. Podklady a návrhy popisů v chatu. Nejde o finální pohybovou animaci ani ověřený fyzický návod. Bez nových affiliate odkazů, cílem je publikum.
