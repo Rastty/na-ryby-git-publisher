@@ -1,5 +1,10 @@
 # Na-Ryby.eu — PROJECT_STATE
 
+## 16. 12. 2026 — Rybářská škola: detailní geometrické grafické podklady
+
+- Vytvořeno 10 SVG panelů a samostatný HTML kandidát s kanonickým logem: Alberto 4 fáze, spojitá dráha 7+7 a návrat stejnou stranou smyčky; Double Uni 5 fází, 7+5 a oddělené smyčky, finální dotažení schematické; FG jedna kontrolní pomůcka. Všech 10 SVG parsováno, vyrenderováno CairoSVG a vizuální přehled prohlédnut, odstraněny tmavé artefakty segmentů. Jde o geometrický model, ne potvrzenou fyzickou topologii či pevnost. HTML 10 figure/10 SVG, kotvy, bez skriptů. Chromium lokální navigaci odmítl ERR_BLOCKED_BY_ADMINISTRATOR; mobilní browser proof neověřen.
+- HTML, PNG přehled a zdrojový ZIP s generátorem dodány v chatu; přesné SHA a další kroky zaznamenány v [existující úloze #460](https://github.com/Rastty/na-ryby-git-publisher/issues/460#issuecomment-7780420380). Nová úloha nevznikla. WP čtení v tomto běhu nevrátilo úplný raw obsah; beze změny produkce, manifestu a affiliate. Další krok: fyzicky ověřit uzly, dokončit FG topologii a schválenou source-locked editaci s nezávislým public proof. Žádné nové vidIQ výdaje.
+
 ## 16. 12. 2026 — Rybářská škola: vizuální náhled a předání publikace
 
 - [Responzivní HTML náhled](docs/PLETENKA-FLUOROCARBON-119239-VIZUALNI-NAHLED.html) commit `60c6927836f672cb98224f3ec775f86a0e63d8b1`, vychází z redakčního zdroje `0d369e7e58478f9bf50a5ef01b7508259d44e303`. Tři vlastní SVG kontrolní pomůcky (FG počty/pořadí zakončení, Alberto 7+7, Double Uni dotažení), textové kroky a referenční odkazy. Staticky ověřeny 3 SVG, 3 figure, navigační kotvy, bez skriptů. Nejde o kompletní prostorovou topologii uzlů; fyzické uvázání a vizuální browser kontrola neprovedeny, lokální runtime nedostupný. Nezaměňovat za hotovou instruktážní grafiku.
