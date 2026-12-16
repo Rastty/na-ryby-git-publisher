@@ -1,5 +1,10 @@
 # Na-Ryby.eu — PROJECT_STATE
 
+## 16. 12. 2026 — Rybářská škola: FG geometrie a animace v2
+
+- 4 nové FG vektorové fáze + stávající kontrola zakončení, integrované HTML v2 má 14 panelů (Alberto/Double Uni zachovány). Souvislá idealizovaná pletenka se dvěma protisměrnými větvemi kolem rovného návazce; 18 střídavých křížení modelu není ověřený počet ovinů při vázání. 12s tichý MP4 geometrický náhled 1280×720/24fps, 288 snímků, full decode PASS; prohlédnutý vzorový snímek a pět panelů. ZIP s generátorem, SVG a HTML prošel CRC; kanonické logo SHA ověřeno. Přesné hashe a evidence doplněny do existující [#460](https://github.com/Rastty/na-ryby-git-publisher/issues/460). Výstupy v chatu.
+- Referenční postup Sunline a Animated Knots znovu ověřen, nikoli fyzické uvázání či průchod konce půluzly. Tiché schéma neoznačovat za hotový instruktážní Short ani článek. Žádné změny WP, aktivního manifestu a affiliate. Další krok nezávislá praktická kontrola geometrie a zakončení, schválená source-locked editace a public proof. Žádné nové vidIQ výdaje.
+
 ## 16. 12. 2026 — Rybářská škola: detailní geometrické grafické podklady
 
 - Vytvořeno 10 SVG panelů a samostatný HTML kandidát s kanonickým logem: Alberto 4 fáze, spojitá dráha 7+7 a návrat stejnou stranou smyčky; Double Uni 5 fází, 7+5 a oddělené smyčky, finální dotažení schematické; FG jedna kontrolní pomůcka. Všech 10 SVG parsováno, vyrenderováno CairoSVG a vizuální přehled prohlédnut, odstraněny tmavé artefakty segmentů. Jde o geometrický model, ne potvrzenou fyzickou topologii či pevnost. HTML 10 figure/10 SVG, kotvy, bez skriptů. Chromium lokální navigaci odmítl ERR_BLOCKED_BY_ADMINISTRATOR; mobilní browser proof neověřen.
