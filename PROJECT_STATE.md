@@ -1,5 +1,10 @@
 # Na-Ryby.eu — PROJECT_STATE
 
+## 16. 12. 2026 — Rybářská škola: čtyři ozvučené pracovní střihy
+
+- Vytvořeno dlouhé video 229.033 s a tři Shorty (FG 29.4 s, Alberto 29.5 s, Double Uni 27.9 s), Full HD 30 fps, 33 postupných kompozic z existujících schémat, kanonické logo, 13 WAV Orus ověřených SHA [run 49866359118](https://github.com/Rastty/prometheus-video-engine/actions/runs/49866359118). Všechny MP4 plný decode PASS, kontrola zdrojových přehledů a jednoho encoded vzorku každého videa. Přesná evidence a hash v [manifestu video enginu](https://github.com/Rastty/prometheus-video-engine/blob/main/episodes/naryby-tri-uzly-review-20261216/production.json), commit `4badb080714ff485a8f229fe155fce96edaf7b31`. Podklady a návrhy popisů v chatu. Nejde o finální pohybovou animaci ani ověřený fyzický návod. Bez nových affiliate odkazů, cílem je publikum.
+- #460 zůstává otevřena. Praktická kontrola topologie včetně FG zakončení a úplná subjektivní kontrola obrazu/zvuku chybí; WordPress a aktivní manifest beze změny. Bez YouTube uploadu, intake či release requestu. Další krok nezávislá praktická kontrola a plynulé přesné animace, poté schválená editace článku a vydání.
+
 ## 16. 12. 2026 — Rybářská škola: FG geometrie a animace v2
 
 - 4 nové FG vektorové fáze + stávající kontrola zakončení, integrované HTML v2 má 14 panelů (Alberto/Double Uni zachovány). Souvislá idealizovaná pletenka se dvěma protisměrnými větvemi kolem rovného návazce; 18 střídavých křížení modelu není ověřený počet ovinů při vázání. 12s tichý MP4 geometrický náhled 1280×720/24fps, 288 snímků, full decode PASS; prohlédnutý vzorový snímek a pět panelů. ZIP s generátorem, SVG a HTML prošel CRC; kanonické logo SHA ověřeno. Přesné hashe a evidence doplněny do existující [#460](https://github.com/Rastty/na-ryby-git-publisher/issues/460). Výstupy v chatu.
