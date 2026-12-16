@@ -7,10 +7,10 @@
 Nahradit pouze seznam pod nadpisem „Postup krok za krokem“ v sekci fg-knot tímto postupem. Původní tvrzení o univerzální nejlepší pevnosti nepřebírat do nového obsahu.
 
 1. Napni pletenku pomocí bezpečného držáku nebo prutu a přilož k ní fluorocarbon. Udržuj napětí pletenky i během vázání. Tenkou šňůru nikdy neutahuj kolem holých prstů nebo zubů.
-2. Pracovním koncem fluorocarbonu střídej překřížení pod jednou a druhou stranou napnuté pletenky tak, aby se kolem rovného návazce vytvořil sevřený výplet.
+2. Veď fluorocarbon střídavě pod jedním a pod druhým ramenem napnuté pletenky. Po každém překřížení srovnej návazec. Výsledný výplet z pletenky obepíná rovný fluorocarbon.
 3. Pro tuto variantu začni s přibližně 16–20 jednotlivými střídavými oviny podle návodu Sunline. Závity průběžně srovnávej a posouvej k sobě, aby nevznikaly mezery. Počet přizpůsob použitému materiálu a návodu výrobce; nepočítej pár ovinů jako jeden ovin.
 4. Pracovním koncem pletenky udělej 4–8 zajišťovacích půluzlů kolem obou materiálů. Následně bezpečně a plynule zatáhni za hlavní pletenku a návazec, aby se výplet opravdu usadil. Použij vhodné utahovací pomůcky, ne holé ruce.
-5. Teprve po usazení a ověření, že výplet neklouže, opatrně odstřihni přečnívající konec fluorocarbonu bez zásahu do pletenky. Udělej ještě 2–3 zajišťovací půluzly kolem samotné pletenky. Ověř celý spoj a zkrať volný konec šňůry.
+5. Teprve po usazení a ověření, že výplet neklouže, opatrně odstřihni přečnívající konec fluorocarbonu bez zásahu do pletenky. Udělej ještě 2–3 zajišťovací půluzly kolem samotné hlavní pletenky. Volným koncem pletenky ji obejdi, vrať konec vlastní smyčkou a půluzel přitáhni k předchozímu. Ověř celý spoj a zkrať volný konec šňůry.
 6. Zkontroluj, zda se výplet neposunuje, návazec nejeví známky poškození a zakončení se nerozvíjí. Pokud máš pochybnosti, uzel odstřihni a uvaž znovu.
 
 Názorný referenční postup: [Sunline – FG](https://sunlineamerica.com/blogs/fishing-knots/how-to-tie-the-fg-knot-animated-step-by-step-guide), [Animated Knots – FG](https://www.animatedknots.com/fg-knot). Jde o jeden konkrétní způsob dokončení, nikoli jedinou možnou variantu.
@@ -100,6 +100,12 @@ Další [rybářská škola na Na-ryby.eu](https://na-ryby.eu/rybareni-pro-zacat
 ---
 
 ## Redakční a grafické poznámky (nepublikovat v těle)
+
+### Kontrola souladu se stávajícím článkem
+
+- **FG:** Ve veřejné verzi se napíná fluorocarbon a chybí samostatný krok usazení výpletu po zajištění obou pramenů i dokončení na samotné pletence. Nový seznam drží pořadí Sunline: napnout pletenku, vytvořit výplet, zajistit oba prameny, usadit výplet, střihnout návazec a dokončit na hlavní pletence. Při kontrole animace požaduj viditelný průchod pracovního konce vlastní smyčkou před i po střihu.
+- **Alberto:** Veřejná obecná rada o závitech vedle sebe může čtenáře zmást. Nová kapitola musí výslovně odlišit pravidelné závity jedné vrstvy od záměrných vratných ovinů Alberta přes první vrstvu. V animaci musí jít sledovat výstup pracovního konce na stejné straně otvoru, odkud vstoupil.
+- **Double Uni:** Před finálním tahem musí být vidět dvě samostatně stažená těla. Při tahu za hlavní prameny se mají posunout až do kontaktu při zachování spojitého průběhu obou materiálů.
 
 - Zdrojové animace jsou pouze odkazy; nekopírujeme cizí obrázky. Předešlý generovaný přehled nepovažovat za ověřenou instrukční grafiku. Zobrazuje jiné počty ovinů u Alberta a neprokazuje přesnou topologii pramenů FG ani Double Uni.
 - Vlastní vektorové schéma pro další produkci: konzistentně pletenka tyrkysová, fluorocarbon světlý, oba pracovní konce označené; každá fáze musí zachovat kontinuitu pramene, pořadí nad/pod a skutečnou smyčku. Kontrolovat fyzickým uvázáním a porovnáním s referenční animací, až potom publikovat jako návod. Bez tvrzení o provedeném fyzickém testu.
