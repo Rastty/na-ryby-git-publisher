@@ -1,5 +1,11 @@
 # Na-Ryby.eu — PROJECT_STATE
 
+## 18. 12. 2026 — fluorocarbon a návazce
+
+- Video veřejně vydáno na [NaRybyEU](https://www.youtube.com/watch?v=-cHLg-GAosQ). [Chráněný publikační běh](https://github.com/Rastty/prometheus-video-engine/actions/runs/50271581675) potvrdil veřejné zpracované video. SHA-256 zdroje `19a0afe70f6cd202c55c3b2de38e5a2692e7a00f1876e3534676ea0d85f25247`.
+- Článek je schválený a připravený v `docs/releases/naryby-navazce-20261218.json`. WordPress zatím bez zápisu. Chybí autorizovaná publikační cesta pro nový článek s administrátorským Apply a ověřením veřejného obsahu.
+
+
 ## 16. 12. 2026 — Rybářská škola: publikační kandidát FG
 
 - [Draft PR #461](https://github.com/Rastty/na-ryby-git-publisher/pull/461) přidává přesně omezenou opravu seznamu FG pro #119239, s kontrolou otisků zdroje i výsledku. Kandidát manifestu leží v docs; stávající dávka a administrátorský Apply beze změny. Fresh WordPress preflight potvrdil oba otisky. CI při kontrole běželo, WordPress bez zápisu.
