@@ -32,14 +32,22 @@ final class NRY_Navazce_Release_V1 {
             'suppress_filters'=>true));
     }
 
+    private static function checks($shared_writer = false) {
+        return array(
+            'origin'=>rtrim(home_url('/'), '/') === 'https://na-ryby.eu',
+            'candidate'=>self::candidate() !== false,
+            'no_collision'=>!self::collision(),
+            'no_snapshot'=>get_option(self::SNAP, false) === false,
+            'writer_mode'=>$shared_writer || get_option('nry_gp_auto_enabled_v1', 'no') !== 'yes',
+            'no_lock'=>get_option(self::LOCK, false) === false,
+            'permalinks'=>in_array(get_option('permalink_structure'), array('/%postname%/', '/%postname%'), true),
+            'yoast'=>defined('WPSEO_VERSION'),
+            'publish_permission'=>current_user_can('publish_posts'),
+        );
+    }
+
     private static function ready($shared_writer = false) {
-        return rtrim(home_url('/'), '/') === 'https://na-ryby.eu'
-            && self::candidate() && !self::collision()
-            && get_option(self::SNAP, false) === false
-            && ($shared_writer || get_option('nry_gp_auto_enabled_v1', 'no') !== 'yes')
-            && get_option(self::LOCK, false) === false
-            && in_array(get_option('permalink_structure'), array('/%postname%/', '/%postname%'), true)
-            && defined('WPSEO_VERSION') && current_user_can('publish_posts');
+        return !in_array(false, self::checks($shared_writer), true);
     }
 
     public static function menu() {
@@ -119,7 +127,10 @@ final class NRY_Navazce_Release_V1 {
     }
 
     public static function rest_receipt() {
-        return rest_ensure_response(get_option(self::RECEIPT, array('status'=>'not_applied')));
+        return rest_ensure_response(array(
+            'receipt'=>get_option(self::RECEIPT, array('status'=>'not_applied')),
+            'preflight'=>self::checks(true),
+        ));
     }
 
     public static function rest_apply($request) {
