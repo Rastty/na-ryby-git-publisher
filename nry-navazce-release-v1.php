@@ -1,0 +1,184 @@
+<?php
+/** Fixed, administrator-approved creation of one editorial post. */
+if (!defined('ABSPATH')) { exit; }
+
+final class NRY_Navazce_Release_V1 {
+    const SLUG = 'fluorocarbon-na-okouna-a-candata-jak-vybrat-prumer-navazce';
+    const SHA = 'dd45e3739e8a8cf42f8fc627e590fd4a1bab844dcec7c13dff42b62fe40d217c';
+    const SNAP = 'nry_navazce_v1_private_snapshot';
+    const RECEIPT = 'nry_navazce_v1_receipt';
+    const LOCK = 'nry_gp_auto_lock_v1';
+    const MARK = '_nry_navazce_release_v1';
+
+    private static function candidate() {
+        $file = __DIR__ . '/docs/releases/naryby-navazce-20261218.json';
+        if (!is_readable($file) || filesize($file) > 100000) { return false; }
+        $raw = file_get_contents($file);
+        if (!is_string($raw) || !hash_equals(self::SHA, hash('sha256', $raw))) { return false; }
+        $c = json_decode($raw, true);
+        if (!is_array($c) || ($c['site'] ?? '') !== 'https://na-ryby.eu'
+            || ($c['slug'] ?? '') !== self::SLUG || empty($c['title'])
+            || empty($c['contentHtml']) || empty($c['seo']['title'])
+            || empty($c['seo']['description'])) { return false; }
+        return $c;
+    }
+
+    private static function collision() {
+        $types = array_values(get_post_types(array(), 'names'));
+        $statuses = array_values(get_post_stati(array(), 'names'));
+        if (!$types || !$statuses) { return true; }
+        return (bool) get_posts(array('name'=>self::SLUG, 'post_type'=>$types,
+            'post_status'=>$statuses, 'numberposts'=>1, 'fields'=>'ids',
+            'suppress_filters'=>true));
+    }
+
+    private static function ready() {
+        return rtrim(home_url('/'), '/') === 'https://na-ryby.eu'
+            && self::candidate() && !self::collision()
+            && get_option(self::SNAP, false) === false
+            && get_option('nry_gp_auto_enabled_v1', 'no') !== 'yes'
+            && get_option(self::LOCK, false) === false
+            && in_array(get_option('permalink_structure'), array('/%postname%/', '/%postname%'), true)
+            && defined('WPSEO_VERSION') && current_user_can('publish_posts');
+    }
+
+    public static function menu() {
+        add_management_page('Na-Ryby návazce', 'Na-Ryby návazce', 'manage_options',
+            'nry-navazce-release', array(__CLASS__, 'page'));
+    }
+
+    public static function page() {
+        if (!current_user_can('manage_options')) { wp_die('Access denied'); }
+        echo '<div class="wrap"><h1>Vydání článku o návazcích</h1><p>SHA-256: <code>'
+            . esc_html(self::SHA) . '</code></p>';
+        $receipt = get_option(self::RECEIPT, array());
+        if (isset($receipt['status'])) {
+            echo '<p>Poslední stav: ' . esc_html($receipt['status']) . '</p>';
+        }
+        if (self::ready()) {
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">'
+                . '<input type="hidden" name="action" value="nry_navazce_v1_apply">';
+            wp_nonce_field('nry_navazce_v1_apply');
+            submit_button('Apply: publikovat schválený článek');
+            echo '</form>';
+        } else {
+            echo '<p>Vydání blokováno nebo již zahájeno. Zkontrolujte stav a zálohu.</p>';
+        }
+        if (get_option(self::SNAP, false) !== false) {
+            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">'
+                . '<input type="hidden" name="action" value="nry_navazce_v1_rollback">';
+            wp_nonce_field('nry_navazce_v1_rollback');
+            submit_button('Rollback: vrátit článek do konceptu', 'secondary');
+            echo '</form>';
+        }
+        echo '</div>';
+    }
+
+    private static function lock() {
+        if (get_option('nry_gp_auto_enabled_v1', 'no') === 'yes') { return false; }
+        $token = wp_generate_uuid4();
+        return add_option(self::LOCK, array('token'=>$token, 'expires'=>time()+600), '', 'no')
+            ? $token : false;
+    }
+    private static function unlock($token) {
+        $held = get_option(self::LOCK, null);
+        if (is_array($held) && ($held['token'] ?? '') === $token) { delete_option(self::LOCK); }
+    }
+    private static function receipt($status, $id = 0) {
+        update_option(self::RECEIPT, array('status'=>$status, 'post_id'=>(int)$id,
+            'candidate_sha256'=>self::SHA, 'at_utc'=>gmdate('c')), false);
+    }
+    private static function redirect() {
+        wp_safe_redirect(admin_url('tools.php?page=nry-navazce-release')); exit;
+    }
+
+    public static function apply() {
+        if (!current_user_can('manage_options') || !current_user_can('publish_posts')) {
+            wp_die('Access denied');
+        }
+        check_admin_referer('nry_navazce_v1_apply');
+        if (!self::ready()) { wp_die('Preflight blocked'); }
+        $token = self::lock();
+        if (!$token) { wp_die('Writer lock busy'); }
+        $id = 0;
+        try {
+            $c = self::candidate();
+            if (!$c || self::collision() || get_option(self::SNAP, false) !== false
+                || get_option('nry_gp_auto_enabled_v1', 'no') === 'yes'
+                || !in_array(get_option('permalink_structure'), array('/%postname%/', '/%postname%'), true)
+                || rtrim(home_url('/'), '/') !== 'https://na-ryby.eu') {
+                self::receipt('preflight_blocked'); return;
+            }
+            // Private, non-autoloaded record of the verified prior absence.
+            if (!add_option(self::SNAP, array('prior'=>'absent', 'slug'=>self::SLUG,
+                'sha256'=>self::SHA, 'at_utc'=>gmdate('c')), '', 'no')) {
+                self::receipt('snapshot_failed'); return;
+            }
+            $result = wp_insert_post(wp_slash(array('post_type'=>'post', 'post_status'=>'draft',
+                'post_name'=>self::SLUG, 'post_title'=>$c['title'],
+                'post_content'=>$c['contentHtml'], 'meta_input'=>array(self::MARK=>self::SHA))), true);
+            if (is_wp_error($result) || !$result) { self::receipt('draft_creation_failed'); return; }
+            $id = (int)$result;
+            $snap = get_option(self::SNAP);
+            $snap['post_id'] = $id;
+            update_option(self::SNAP, $snap, false);
+            $stored = get_option(self::SNAP, false);
+            if (!is_array($stored) || (int)($stored['post_id'] ?? 0) !== $id) {
+                self::receipt('snapshot_readback_failed', $id); return;
+            }
+            update_post_meta($id, '_yoast_wpseo_title', wp_slash($c['seo']['title']));
+            update_post_meta($id, '_yoast_wpseo_metadesc', wp_slash($c['seo']['description']));
+            $post = get_post($id);
+            if (!$post || $post->post_status !== 'draft' || $post->post_name !== self::SLUG
+                || $post->post_title !== $c['title'] || $post->post_content !== $c['contentHtml']
+                || get_post_meta($id, self::MARK, true) !== self::SHA
+                || get_post_meta($id, '_yoast_wpseo_title', true) !== $c['seo']['title']
+                || get_post_meta($id, '_yoast_wpseo_metadesc', true) !== $c['seo']['description']) {
+                self::receipt('draft_readback_failed', $id); return;
+            }
+            $published = wp_update_post(array('ID'=>$id, 'post_status'=>'publish'), true);
+            $post = get_post($id);
+            if (is_wp_error($published) || !$post || $post->post_status !== 'publish'
+                || rtrim(get_permalink($id), '/') !== 'https://na-ryby.eu/' . self::SLUG
+                || $post->post_content !== $c['contentHtml']) {
+                wp_update_post(array('ID'=>$id, 'post_status'=>'draft'), true);
+                self::receipt('publication_failed_check_draft', $id); return;
+            }
+            self::receipt('published_pending_public_readback', $id);
+        } catch (\Throwable $e) {
+            self::receipt('exception_manual_review', $id);
+        } finally {
+            self::unlock($token);
+            self::redirect();
+        }
+    }
+
+    public static function rollback() {
+        if (!current_user_can('manage_options') || !current_user_can('publish_posts')) {
+            wp_die('Access denied');
+        }
+        check_admin_referer('nry_navazce_v1_rollback');
+        $token = self::lock();
+        if (!$token) { wp_die('Writer lock busy'); }
+        try {
+            $snap = get_option(self::SNAP, false);
+            $id = is_array($snap) ? (int)($snap['post_id'] ?? 0) : 0;
+            $c = self::candidate();
+            $post = $id ? get_post($id) : null;
+            if (!$c || !$post || ($snap['sha256'] ?? '') !== self::SHA
+                || get_post_meta($id, self::MARK, true) !== self::SHA
+                || $post->post_content !== $c['contentHtml'] || $post->post_name !== self::SLUG) {
+                self::receipt('rollback_blocked_manual_review', $id); return;
+            }
+            $result = wp_update_post(array('ID'=>$id, 'post_status'=>'draft'), true);
+            self::receipt(!is_wp_error($result) && get_post_status($id) === 'draft'
+                ? 'rolled_back_to_draft' : 'rollback_failed', $id);
+        } finally {
+            self::unlock($token);
+            self::redirect();
+        }
+    }
+}
+add_action('admin_menu', array('NRY_Navazce_Release_V1', 'menu'));
+add_action('admin_post_nry_navazce_v1_apply', array('NRY_Navazce_Release_V1', 'apply'));
+add_action('admin_post_nry_navazce_v1_rollback', array('NRY_Navazce_Release_V1', 'rollback'));
