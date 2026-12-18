@@ -1,0 +1,25 @@
+name: Na-Ryby návazce release contract
+on:
+  push:
+    branches:
+      - 'release/naryby-navazce-20261218'
+  pull_request:
+    paths:
+      - 'nry-navazce-release-v1.php'
+      - 'docs/releases/naryby-navazce-20261218.json'
+      - 'tests/navazce-release-test.php'
+      - 'na-ryby-git-publisher.php'
+      - '.github/workflows/navazce-release-contract.yml'
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PHP and exercise isolated contract
+        run: |
+          php -l nry-navazce-release-v1.php
+          php -l na-ryby-git-publisher.php
+          php -l tests/navazce-release-test.php
+          php tests/navazce-release-test.php
