@@ -67,8 +67,8 @@ try { NRY_Navazce_Release_V1::apply(); throw new Exception('nonce missing'); }
 catch (Exception $e) { verify($e->getMessage() === 'nonce', 'nonce gate'); }
 $nonce_ok = true;
 $options['nry_gp_auto_enabled_v1'] = 'yes';
-try { NRY_Navazce_Release_V1::apply(); throw new Exception('auto gate missing'); }
-catch (Exception $e) { verify($e->getMessage() === 'Preflight blocked', 'auto gate'); }
+try { NRY_Navazce_Release_V1::apply(); } catch (TestRedirect $e) {}
+verify(count($posts) === 0 && get_option(NRY_Navazce_Release_V1::RECEIPT)['status'] === 'preflight_blocked', 'auto gate');
 unset($options['nry_gp_auto_enabled_v1']);
 verify(NRY_Navazce_Release_V1::rest_permission(), 'REST admin permission');
 $bad = NRY_Navazce_Release_V1::rest_apply(new TestRequest(array('candidate_sha256'=>'wrong')));
