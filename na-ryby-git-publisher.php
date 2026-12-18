@@ -2,12 +2,13 @@
 /**
  * Plugin Name: Na-Ryby.eu – Git Publisher
  * Description: Apply guarded Git-managed content manifests from wp-admin without WPVibe or outbound WordPress REST writes.
- * Version: 0.16.30
+ * Version: 0.16.31
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
  */
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/nry-navazce-release-v1.php';
 require_once __DIR__ . '/seo-snippet-pilot.php';
 require_once __DIR__ . '/seo-pipaky-beginner-35755-v1.php';
 require_once __DIR__ . '/seo-pipaky-advanced-description-36702-v1.php';
