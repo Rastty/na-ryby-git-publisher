@@ -69,8 +69,11 @@ $nonce_ok = true;
 $options['nry_gp_auto_enabled_v1'] = 'yes';
 try { NRY_Navazce_Release_V1::apply(); } catch (TestRedirect $e) {}
 verify(count($posts) === 0 && get_option(NRY_Navazce_Release_V1::RECEIPT)['status'] === 'preflight_blocked', 'auto gate');
-unset($options['nry_gp_auto_enabled_v1']);
 verify(NRY_Navazce_Release_V1::rest_permission(), 'REST admin permission');
+$options[NRY_Navazce_Release_V1::LOCK] = array('token'=>'other', 'expires'=>time()+600);
+$busy = NRY_Navazce_Release_V1::rest_apply(new TestRequest(array('candidate_sha256'=>NRY_Navazce_Release_V1::SHA)));
+verify($busy['status'] === 'preflight_blocked' && count($posts) === 0, 'shared lock gate');
+unset($options[NRY_Navazce_Release_V1::LOCK]);
 $bad = NRY_Navazce_Release_V1::rest_apply(new TestRequest(array('candidate_sha256'=>'wrong')));
 verify($bad instanceof WP_Error && count($posts) === 0, 'REST hash gate');
 $result = NRY_Navazce_Release_V1::rest_apply(new TestRequest(array('candidate_sha256'=>NRY_Navazce_Release_V1::SHA)));
@@ -81,6 +84,7 @@ verify(get_option(NRY_Navazce_Release_V1::RECEIPT)['status'] === 'published_pend
 verify(get_option(NRY_Navazce_Release_V1::LOCK) === false, 'lock released');
 try { NRY_Navazce_Release_V1::apply(); } catch (TestRedirect $e) {}
 verify(count($posts) === 1 && get_post_status(1) === 'publish', 'duplicate gate');
+unset($options['nry_gp_auto_enabled_v1']);
 try { NRY_Navazce_Release_V1::rollback(); } catch (TestRedirect $e) {}
 verify(get_post_status(1) === 'draft', 'rollback');
 echo "Na-Ryby release contract OK\n";
