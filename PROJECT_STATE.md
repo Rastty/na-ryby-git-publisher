@@ -3,7 +3,7 @@
 ## 18. 12. 2026 — fluorocarbon a návazce
 
 - Video veřejně vydáno na [NaRybyEU](https://www.youtube.com/watch?v=-cHLg-GAosQ). [Chráněný publikační běh](https://github.com/Rastty/prometheus-video-engine/actions/runs/50271581675) potvrdil veřejné zpracované video. SHA-256 zdroje `19a0afe70f6cd202c55c3b2de38e5a2692e7a00f1876e3534676ea0d85f25247`.
-- Článek je schválený a připravený v `docs/releases/naryby-navazce-20261218.json`. WordPress zatím bez zápisu. Chybí autorizovaná publikační cesta pro nový článek s administrátorským Apply a ověřením veřejného obsahu.
+- Článek je schválený. Chráněná administrátorská akce byla nasazena v pluginu 0.16.31 po [PR #463](https://github.com/Rastty/na-ryby-git-publisher/pull/463); [nasazení](https://github.com/Rastty/na-ryby-git-publisher/actions/runs/50275420617) uspělo. Veřejný WordPress dotaz pro slug vrátil prázdný seznam. Publikace čeká na přihlášení správce a Apply na `/wp-admin/tools.php?page=nry-navazce-release`, poté na veřejné ověření.
 
 
 ## 16. 12. 2026 — Rybářská škola: publikační kandidát FG
