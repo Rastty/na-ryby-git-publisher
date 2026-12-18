@@ -200,3 +200,6 @@ assert "assert row['source_modified_gmt']==expected_gmt" in sonar_step
 assert "9bb01284048286d24943bef620c7c0b1932cc1bdf3a23ba6f2efc8fa2b23a53f" not in sonar_step
 assert "9beca265ca965aaea75649e69aadbcef3def1007bb3f4285752e9bf20b394940" not in sonar_step
 print("PASS: all live publisher modules trigger PR review and guarded main deploy")
+
+# The fixed article candidate must travel with its guarded runtime module.
+assert 'naryby-navazce-20261218.json' in pr & push
