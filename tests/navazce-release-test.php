@@ -7,6 +7,18 @@ $posts = array(); $meta = array(); $allowed = true; $nonce_ok = true;
 class TestRedirect extends Exception {}
 function add_action($a, $b) {}
 function current_user_can($cap) { return $GLOBALS['allowed']; }
+function is_user_logged_in() { return $GLOBALS['allowed']; }
+function get_current_user_id() { return 509; }
+function rest_ensure_response($value) { return $value; }
+class WP_Error {
+    public $code;
+    public function __construct($code, $message, $data) { $this->code = $code; }
+}
+class TestRequest {
+    private $body;
+    public function __construct($body) { $this->body = $body; }
+    public function get_json_params() { return $this->body; }
+}
 function check_admin_referer($action) { if (!$GLOBALS['nonce_ok']) { throw new Exception('nonce'); } }
 function wp_die($message) { throw new Exception($message); }
 function home_url($path) { return 'https://na-ryby.eu/'; }
@@ -47,6 +59,7 @@ function verify($condition, $message) { if (!$condition) { throw new Exception($
 require __DIR__ . '/../nry-navazce-release-v1.php';
 
 $allowed = false;
+verify(!NRY_Navazce_Release_V1::rest_permission(), 'REST authorization gate');
 try { NRY_Navazce_Release_V1::apply(); throw new Exception('authorization missing'); }
 catch (Exception $e) { verify($e->getMessage() === 'Access denied', 'authorization gate'); }
 $allowed = true; $nonce_ok = false;
@@ -57,12 +70,17 @@ $options['nry_gp_auto_enabled_v1'] = 'yes';
 try { NRY_Navazce_Release_V1::apply(); throw new Exception('auto gate missing'); }
 catch (Exception $e) { verify($e->getMessage() === 'Preflight blocked', 'auto gate'); }
 unset($options['nry_gp_auto_enabled_v1']);
-try { NRY_Navazce_Release_V1::apply(); } catch (TestRedirect $e) {}
+verify(NRY_Navazce_Release_V1::rest_permission(), 'REST admin permission');
+$bad = NRY_Navazce_Release_V1::rest_apply(new TestRequest(array('candidate_sha256'=>'wrong')));
+verify($bad instanceof WP_Error && count($posts) === 0, 'REST hash gate');
+$result = NRY_Navazce_Release_V1::rest_apply(new TestRequest(array('candidate_sha256'=>NRY_Navazce_Release_V1::SHA)));
+verify($result['actor_id'] === 509, 'authenticated receipt');
+verify(NRY_Navazce_Release_V1::rest_apply(new TestRequest(array('candidate_sha256'=>NRY_Navazce_Release_V1::SHA))) === $result, 'REST replay');
 verify(count($posts) === 1 && get_post_status(1) === 'publish', 'publication');
 verify(get_option(NRY_Navazce_Release_V1::RECEIPT)['status'] === 'published_pending_public_readback', 'receipt');
 verify(get_option(NRY_Navazce_Release_V1::LOCK) === false, 'lock released');
-try { NRY_Navazce_Release_V1::apply(); throw new Exception('duplicate allowed'); }
-catch (Exception $e) { verify($e->getMessage() === 'Preflight blocked', 'duplicate gate'); }
+try { NRY_Navazce_Release_V1::apply(); } catch (TestRedirect $e) {}
+verify(count($posts) === 1 && get_post_status(1) === 'publish', 'duplicate gate');
 try { NRY_Navazce_Release_V1::rollback(); } catch (TestRedirect $e) {}
 verify(get_post_status(1) === 'draft', 'rollback');
 echo "Na-Ryby release contract OK\n";
