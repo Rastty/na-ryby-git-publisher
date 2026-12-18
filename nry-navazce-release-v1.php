@@ -11,7 +11,7 @@ final class NRY_Navazce_Release_V1 {
     const MARK = '_nry_navazce_release_v1';
 
     private static function candidate() {
-        $file = __DIR__ . '/naryby-navazce-20261218.json';
+        $file = __DIR__ . '/docs/releases/naryby-navazce-20261218.json';
         if (!is_readable($file) || filesize($file) > 100000) { return false; }
         $raw = file_get_contents($file);
         if (!is_string($raw) || !hash_equals(self::SHA, hash('sha256', $raw))) { return false; }
@@ -86,7 +86,8 @@ final class NRY_Navazce_Release_V1 {
     }
     private static function receipt($status, $id = 0) {
         update_option(self::RECEIPT, array('status'=>$status, 'post_id'=>(int)$id,
-            'candidate_sha256'=>self::SHA, 'at_utc'=>gmdate('c')), false);
+            'candidate_sha256'=>self::SHA, 'actor_id'=>get_current_user_id(),
+            'at_utc'=>gmdate('c')), false);
     }
     private static function redirect() {
         wp_safe_redirect(admin_url('tools.php?page=nry-navazce-release')); exit;
@@ -97,9 +98,51 @@ final class NRY_Navazce_Release_V1 {
             wp_die('Access denied');
         }
         check_admin_referer('nry_navazce_v1_apply');
-        if (!self::ready()) { wp_die('Preflight blocked'); }
+        self::execute();
+        self::redirect();
+    }
+
+    // WordPress REST authentication validates application passwords or cookie
+    // authentication with its REST nonce before this capability check.
+    public static function rest_permission() {
+        return is_user_logged_in() && current_user_can('manage_options')
+            && current_user_can('publish_posts');
+    }
+
+    public static function rest_routes() {
+        register_rest_route('nry-publisher/v1', '/navazce-release', array(
+            array('methods'=>'GET', 'callback'=>array(__CLASS__, 'rest_receipt'),
+                'permission_callback'=>array(__CLASS__, 'rest_permission')),
+            array('methods'=>'POST', 'callback'=>array(__CLASS__, 'rest_apply'),
+                'permission_callback'=>array(__CLASS__, 'rest_permission')),
+        ));
+    }
+
+    public static function rest_receipt() {
+        return rest_ensure_response(get_option(self::RECEIPT, array('status'=>'not_applied')));
+    }
+
+    public static function rest_apply($request) {
+        // Never accept content, URLs or metadata from the caller.
+        $body = $request->get_json_params();
+        if (!is_array($body) || count($body) !== 1 || !isset($body['candidate_sha256'])
+            || !is_string($body['candidate_sha256']) || !hash_equals(self::SHA, $body['candidate_sha256'])) {
+            return new WP_Error('candidate_mismatch', 'Exact approved candidate SHA required.', array('status'=>400));
+        }
+        $prior = get_option(self::RECEIPT, array());
+        if (($prior['status'] ?? '') === 'published_pending_public_readback'
+            && ($prior['candidate_sha256'] ?? '') === self::SHA) {
+            return rest_ensure_response($prior);
+        }
+        self::execute();
+        return rest_ensure_response(get_option(self::RECEIPT, array('status'=>'no_receipt')));
+    }
+
+    private static function execute() {
+        if (get_option(self::SNAP, false) !== false) { return; }
+        if (!self::ready()) { self::receipt('preflight_blocked'); return; }
         $token = self::lock();
-        if (!$token) { wp_die('Writer lock busy'); }
+        if (!$token) { self::receipt('writer_lock_busy'); return; }
         $id = 0;
         try {
             $c = self::candidate();
@@ -149,7 +192,6 @@ final class NRY_Navazce_Release_V1 {
             self::receipt('exception_manual_review', $id);
         } finally {
             self::unlock($token);
-            self::redirect();
         }
     }
 
@@ -180,5 +222,6 @@ final class NRY_Navazce_Release_V1 {
     }
 }
 add_action('admin_menu', array('NRY_Navazce_Release_V1', 'menu'));
+add_action('rest_api_init', array('NRY_Navazce_Release_V1', 'rest_routes'));
 add_action('admin_post_nry_navazce_v1_apply', array('NRY_Navazce_Release_V1', 'apply'));
 add_action('admin_post_nry_navazce_v1_rollback', array('NRY_Navazce_Release_V1', 'rollback'));
