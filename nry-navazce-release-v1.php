@@ -32,11 +32,11 @@ final class NRY_Navazce_Release_V1 {
             'suppress_filters'=>true));
     }
 
-    private static function ready() {
+    private static function ready($shared_writer = false) {
         return rtrim(home_url('/'), '/') === 'https://na-ryby.eu'
             && self::candidate() && !self::collision()
             && get_option(self::SNAP, false) === false
-            && get_option('nry_gp_auto_enabled_v1', 'no') !== 'yes'
+            && ($shared_writer || get_option('nry_gp_auto_enabled_v1', 'no') !== 'yes')
             && get_option(self::LOCK, false) === false
             && in_array(get_option('permalink_structure'), array('/%postname%/', '/%postname%'), true)
             && defined('WPSEO_VERSION') && current_user_can('publish_posts');
@@ -74,8 +74,8 @@ final class NRY_Navazce_Release_V1 {
         echo '</div>';
     }
 
-    private static function lock() {
-        if (get_option('nry_gp_auto_enabled_v1', 'no') === 'yes') { return false; }
+    private static function lock($shared_writer = false) {
+        if (!$shared_writer && get_option('nry_gp_auto_enabled_v1', 'no') === 'yes') { return false; }
         $token = wp_generate_uuid4();
         return add_option(self::LOCK, array('token'=>$token, 'expires'=>time()+600), '', 'no')
             ? $token : false;
@@ -134,20 +134,22 @@ final class NRY_Navazce_Release_V1 {
             && ($prior['candidate_sha256'] ?? '') === self::SHA) {
             return rest_ensure_response($prior);
         }
-        self::execute();
+        self::execute(true);
         return rest_ensure_response(get_option(self::RECEIPT, array('status'=>'no_receipt')));
     }
 
-    private static function execute() {
+    private static function execute($shared_writer = false) {
         if (get_option(self::SNAP, false) !== false) { return; }
-        if (!self::ready()) { self::receipt('preflight_blocked'); return; }
-        $token = self::lock();
+        if (!self::ready($shared_writer)) { self::receipt('preflight_blocked'); return; }
+        // The opt-in REST writer shares the auto publisher's atomic lock.
+        // The manual admin path still requires the automatic writer to be off.
+        $token = self::lock($shared_writer);
         if (!$token) { self::receipt('writer_lock_busy'); return; }
         $id = 0;
         try {
             $c = self::candidate();
             if (!$c || self::collision() || get_option(self::SNAP, false) !== false
-                || get_option('nry_gp_auto_enabled_v1', 'no') === 'yes'
+                || (!$shared_writer && get_option('nry_gp_auto_enabled_v1', 'no') === 'yes')
                 || !in_array(get_option('permalink_structure'), array('/%postname%/', '/%postname%'), true)
                 || rtrim(home_url('/'), '/') !== 'https://na-ryby.eu') {
                 self::receipt('preflight_blocked'); return;
