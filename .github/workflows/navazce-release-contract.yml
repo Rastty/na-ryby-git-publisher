@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - 'nry-navazce-release-v1.php'
+      - 'naryby-navazce-20261218.json'
       - 'docs/releases/naryby-navazce-20261218.json'
       - 'tests/navazce-release-test.php'
       - 'na-ryby-git-publisher.php'
