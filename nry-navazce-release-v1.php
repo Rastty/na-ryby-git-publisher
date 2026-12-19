@@ -11,7 +11,7 @@ final class NRY_Navazce_Release_V1 {
     const MARK = '_nry_navazce_release_v1';
 
     private static function candidate() {
-        $file = __DIR__ . '/docs/releases/naryby-navazce-20261218.json';
+        $file = __DIR__ . '/naryby-navazce-20261218.json';
         if (!is_readable($file) || filesize($file) > 100000) { return false; }
         $raw = file_get_contents($file);
         if (!is_string($raw) || !hash_equals(self::SHA, hash('sha256', $raw))) { return false; }

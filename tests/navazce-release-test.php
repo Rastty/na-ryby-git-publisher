@@ -58,6 +58,13 @@ function wp_safe_redirect($url) { throw new TestRedirect($url); }
 function verify($condition, $message) { if (!$condition) { throw new Exception($message); } }
 require __DIR__ . '/../nry-navazce-release-v1.php';
 
+// A fresh checkout contains both copies; production packages only the root JSON.
+$packageCandidate = __DIR__ . '/../naryby-navazce-20261218.json';
+$loaderSource = file_get_contents(__DIR__ . '/../nry-navazce-release-v1.php');
+verify(is_readable($packageCandidate), 'packaged runtime candidate');
+verify(strpos($loaderSource, "__DIR__ . '/naryby-navazce-20261218.json'") !== false, 'loader uses packaged runtime path');
+verify(hash_file('sha256', $packageCandidate) === NRY_Navazce_Release_V1::SHA, 'packaged candidate matches approval');
+
 $allowed = false;
 verify(!NRY_Navazce_Release_V1::rest_permission(), 'REST authorization gate');
 try { NRY_Navazce_Release_V1::apply(); throw new Exception('authorization missing'); }

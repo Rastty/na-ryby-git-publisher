@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """No-network contract for the opt-in WEDOS FTPS transport."""
 
+import hashlib
 import io
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -99,6 +101,15 @@ class TransportContract(unittest.TestCase):
         sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         files = ftps.checked_out_files(ROOT, sha)
         self.assertIn("manifest.json", files)
+        # Assert the loader and the FTPS runtime actually agree on the candidate.
+        loader = files["nry-navazce-release-v1.php"].decode("utf-8")
+        candidate = re.search(r"\$file = __DIR__ \. '/([^']+)'", loader)
+        digest = re.search(r"const SHA = '([0-9a-f]{64})';", loader)
+        self.assertIsNotNone(candidate)
+        self.assertIsNotNone(digest)
+        self.assertIn(candidate.group(1), files)
+        self.assertEqual(hashlib.sha256(files[candidate.group(1)]).hexdigest(), digest.group(1))
+        self.assertNotIn("docs/releases/naryby-navazce-20261218.json", files)
         self.assertIn("editorial/receiver-46573-decision-guide-20261109.html", files)
         self.assertNotIn(".github/workflows/guarded-deployer-push.yml", files)
         self.assertNotIn("tests/test-wedos-ftps-transport.py", files)
