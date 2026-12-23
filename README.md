@@ -1,5 +1,14 @@
 # Na-Ryby Git Publisher
 
+## 22 December 2026 — CJ article SID (candidate)
+
+`cj-article-sid-v1.php` adds `sid=nr-<post id>` at render time to links of this
+site's own CJ property `8287231` that have no SID, so the weekly ledger can name
+the article behind a commission. Posts only; stored content, destinations and
+existing SIDs stay unchanged. Excluded posts are listed in the file. Rollback:
+remove its `require_once` and redeploy. It measures commissions, it does not
+raise them by itself.
+
 ## 17 November 2026 — archived gift guides: four problem-first paths (candidate)
 
 Two unmodified older WordPress posts (`46852`, `35630`) contain outdated gift
