@@ -13,7 +13,7 @@ final class NRY_Powerbank_Solar_Fishing_Guide_V1 {
     const ASSET_SHA256 = '6a8823edae2ed37f041ec0b800afc548a144d4bedd3f4756956393c8a53671ee';
     const ENTRY_POST = 61257;
     const ENTRY_SLUG = 'zavazeci-lodky-pro-rybare';
-    const ENTRY_MODIFIED_GMT = '2026-05-13 10:22:17';
+    const ENTRY_MODIFIED_GMT = '2026-12-06 15:29:38';
     const ENTRY_MARKER = 'data-nry-power-energy-entry="v1"';
     const ENTRY_HTML = '<aside data-nry-power-energy-entry="v1"'
         .' style="border:1px solid #bfd6c4;border-left:5px solid #27674b;'

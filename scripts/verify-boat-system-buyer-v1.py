@@ -9,7 +9,7 @@ from readonly_urlopen_retry import guarded_urlopen
 BASE='https://na-ryby.eu/'
 PHP='define("ABSPATH",__DIR__);require "boat-load-check-119598-v1.php";'
 ROUTES=json.loads(subprocess.check_output(['php','-r',PHP+'echo json_encode(NRY_Boat_System_Buyer_V1::routes());']))
-CJ='click-100927011-12347575'
+CJ='click-8287231-12347575'
 class P(HTMLParser):
     def __init__(self):super().__init__();self.mark=[];self.h1=0;self.canon=[];self.paths=[];self.cj=[];self.img=[]
     def handle_starttag(self,t,attrs):

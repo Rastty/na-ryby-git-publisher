@@ -18,7 +18,7 @@ URL = SITE + '/nejlepsi-lodni-elektromotory-pro-rybare/'
 REST = SITE + '/wp-json/wp/v2/posts/119594?_fields=id,slug,status,modified_gmt,link,content'
 ANCHOR = '<h3 style="font-size: 24px; margin: 24px 0 10px 0; color: #0f172a;">Jakou kapacitu baterie vybrat?</h3>'
 MARKER = 'data-nry-motor-battery="v1"'
-CJ = 'click-100927011-12347575'
+CJ = 'click-8287231-12347575'
 SCRIPT_PATH = '/wp-content/plugins/na-ryby-git-publisher/assets/nry-motor-battery-v1.js'
 ASSET = Path(__file__).resolve().parents[1] / 'assets' / 'nry-motor-battery-v1.js'
 
@@ -58,7 +58,7 @@ def source():
     post = json.loads(fetch(REST, 900000).decode('utf-8'))
     if (post.get('id') != 119594 or post.get('status') != 'publish'
             or post.get('slug') != 'nejlepsi-lodni-elektromotory-pro-rybare'
-            or post.get('modified_gmt') != '2026-05-15T10:37:45'
+            or post.get('modified_gmt') != '2026-12-06T18:26:40'
             or post.get('link') != URL):
         raise RuntimeError('REST_POST_IDENTITY_OR_DATE_DRIFT')
     html = post.get('content', {}).get('rendered')

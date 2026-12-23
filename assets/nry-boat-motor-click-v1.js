@@ -25,7 +25,7 @@
     try { url = new URL(anchor.href, location.href); } catch { return; }
     if (url.protocol !== 'https:' || url.hostname !== 'www.tkqlhce.com'
         || url.port || url.username || url.password
-        || url.pathname !== '/click-100927011-12347575'
+        || url.pathname !== '/click-8287231-12347575'
         || url.hash || [...url.searchParams.keys()].length !== 1
         || url.searchParams.getAll('url').length !== 1) return;
     let destination;
@@ -35,12 +35,12 @@
         || destination.search || destination.hash
         || !allowedDestinations.has(destination.pathname)) return;
 
-    // The published CJ property here belongs to a different historical
-    // identity. This is only a visitor outbound signal, NOT a credited sale.
+    // Links use this site's own CJ property since 2026-12-06. This is only a
+    // visitor outbound signal, NOT a credited sale.
     try {
       window.gtag('event', 'nry_buyer_offer_click', {
         buyer_page: page,
-        buyer_cta_type: 'cj_other_identity_unverified',
+        buyer_cta_type: 'cj_product_link',
         transport_type: 'beacon'
       });
     } catch { /* Never block the existing link or alter site consent. */ }

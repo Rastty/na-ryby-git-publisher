@@ -9,11 +9,11 @@ if (!defined('ABSPATH')) { exit; }
 final class NRY_Bivak_Budget_Buyer_Trust_119575_V1 {
     const ID = 119575;
     const SLUG = 'nejlepsi-rybarske-bivaky-do-10-000-kc';
-    const MODIFIED = '2026-05-13 14:09:39';
+    const MODIFIED = '2026-12-06 15:28:21';
     const LINK = 'https://na-ryby.eu/jak-vybrat-rybarsky-bivak-pruvodce-materialy-konstrukci-a-velikosti/';
     const MARKER = 'data-nry-bivak-budget-buyer="v1"';
     const ANCHOR = '<div style="background: linear-gradient(135deg,#ecfeff,#f8fafc); border: 1px solid #67e8f9;';
-    const HISTORICAL_CJ = 'click-100927011-12347575';
+    const HISTORICAL_CJ = 'click-8287231-12347575';
 
     public static function changes() {
         return array(

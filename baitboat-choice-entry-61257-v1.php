@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) { exit; }
 final class NRY_Baitboat_Choice_Entry_61257_V1 {
     const ID = 61257;
     const SLUG = 'zavazeci-lodky-pro-rybare';
-    const SOURCE_MODIFIED = '2026-05-13 10:22:17';
+    const SOURCE_MODIFIED = '2026-12-06 15:29:38';
     const SOURCE_URL = 'https://na-ryby.eu/zavazeci-lodky-pro-rybare/';
     const PICKER_URL = 'https://na-ryby.eu/jak-vybrat-zavazeci-lodku/';
     const MARKER = 'data-nry-baitboat-choice-link="v1"';

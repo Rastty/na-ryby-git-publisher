@@ -7,7 +7,7 @@ $GLOBALS['ctx'] = array('origin'=>'https://na-ryby.eu/', 'collision'=>false,
     'single'=>true, 'singular'=>true, 'admin'=>false, 'preview'=>false,
     'main'=>true, 'loop'=>true, 'id'=>61257, 'permalink'=>'https://na-ryby.eu/zavazeci-lodky-pro-rybare/',
     'slug'=>'zavazeci-lodky-pro-rybare', 'status'=>'publish', 'type'=>'post',
-    'modified'=>'2026-05-13 10:22:17');
+    'modified'=>'2026-12-06 15:29:38');
 function add_action($hook,$fn,$priority=10){$GLOBALS['hooked'][]=array($hook,$fn,$priority);}
 function add_filter($hook,$fn,$priority=10){$GLOBALS['hooked'][]=array($hook,$fn,$priority);}
 function get_page_by_path($slug,$obj,$type){return false;}

@@ -9,9 +9,9 @@ if (!defined('ABSPATH')) { exit; }
 final class NRY_Boat_Load_Check_119598_V1 {
     const ID = 119598;
     const SLUG = 'nejlepsi-nafukovaci-cluny-pro-rybare';
-    const MODIFIED = '2026-05-15 12:17:30';
+    const MODIFIED = '2026-12-06 18:26:03';
     const MARKER = 'data-nry-boat-load="v1"';
-    const CJ = 'click-100927011-12347575';
+    const CJ = 'click-8287231-12347575';
     const ANCHOR = '<h2 style="font-size: 30px; line-height: 1.3; margin: 36px 0 16px 0; color: #0f172a;">Nosnost: proč nestačí počítat jen lidi</h2>';
 
     public static function eligible() {
@@ -101,8 +101,8 @@ NRY_Boat_Load_Check_119598_V1::boot();
 final class NRY_Boat_System_Buyer_V1 {
     const MARKER='data-nry-boat-system-guide=';
     public static function routes(){return array(
-        119598=>array('slug'=>'nejlepsi-nafukovaci-cluny-pro-rybare','modified'=>'2026-05-15 12:17:30','role'=>'boat','anchor'=>NRY_Boat_Load_Check_119598_V1::ANCHOR),
-        119594=>array('slug'=>'nejlepsi-lodni-elektromotory-pro-rybare','modified'=>'2026-05-15 10:37:45','role'=>'motor','anchor'=>'<h3 style="font-size: 24px; margin: 24px 0 10px 0; color: #0f172a;">Jakou kapacitu baterie vybrat?</h3>'),
+        119598=>array('slug'=>'nejlepsi-nafukovaci-cluny-pro-rybare','modified'=>'2026-12-06 18:26:03','role'=>'boat','anchor'=>NRY_Boat_Load_Check_119598_V1::ANCHOR),
+        119594=>array('slug'=>'nejlepsi-lodni-elektromotory-pro-rybare','modified'=>'2026-12-06 18:26:40','role'=>'motor','anchor'=>'<h3 style="font-size: 24px; margin: 24px 0 10px 0; color: #0f172a;">Jakou kapacitu baterie vybrat?</h3>'),
     );}
     private static function plain($s){return trim(preg_replace('~[\s\x{00a0}\x{202f}]+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
     public static function panel($role){
@@ -141,7 +141,7 @@ HTML;
     }
     public static function transform($html,$r){
         if(!is_string($html)||strlen($html)<18000||strlen($html)>300000||strpos($html,self::MARKER)!==false
-          ||substr_count($html,$r['anchor'])!==1||substr_count($html,'click-100927011-12347575')!==13)return $html;
+          ||substr_count($html,$r['anchor'])!==1||substr_count($html,'click-8287231-12347575')!==13)return $html;
         $panel=self::panel($r['role']);if(!$panel)return $html;
         if($r['role']==='boat'){
             preg_match_all('~<h1\b[^>]*>[\s\S]{1,1200}?</h1\s*>~iu',$html,$all,PREG_OFFSET_CAPTURE);
@@ -164,7 +164,7 @@ HTML;
         $r=$all[$id];$p=get_post($id);
         if(!is_object($p)||(int)$p->ID!==$id||$p->post_type!=='post'||$p->post_status!=='publish'
            ||$p->post_name!==$r['slug']||$p->post_modified_gmt!==$r['modified']||get_permalink($id)!=='https://na-ryby.eu/'.$r['slug'].'/'
-           ||!is_string($p->post_content)||substr_count($p->post_content,'click-100927011-12347575')!==13
+           ||!is_string($p->post_content)||substr_count($p->post_content,'click-8287231-12347575')!==13
            ||substr_count($p->post_content,$r['anchor'])!==1)return $html;
         return self::transform($html,$r);
     }

@@ -5,7 +5,7 @@ $GLOBALS['nry_motor_page'] = array(
     'id'=>119594, 'singular'=>true, 'admin'=>false, 'preview'=>false,
     'site'=>'https://na-ryby.eu/', 'type'=>'post', 'status'=>'publish',
     'slug'=>'nejlepsi-lodni-elektromotory-pro-rybare',
-    'modified'=>'2026-05-15 10:37:45',
+    'modified'=>'2026-12-06 18:26:40',
     'permalink'=>'https://na-ryby.eu/nejlepsi-lodni-elektromotory-pro-rybare/',
 );
 function add_filter($name,$callback,$priority=10){$GLOBALS['nry_motor_filter']=compact('name','callback','priority');}
@@ -31,7 +31,7 @@ verify($GLOBALS['nry_motor_action']['name']==='wp_enqueue_scripts','frontend scr
 $html='<div><h1>Nejlepší lodní elektromotory</h1><h2>Baterie k elektromotoru: olovo, AGM nebo LiFePO4?</h2>';
 $html.=$c::ANCHOR;
 for($i=0;$i<13;$i++){
-    $html.='<p><a href="https://www.tkqlhce.com/click-100927011-12347575?url=https%3A%2F%2Fwww.chytapust.cz%2Fproduct-'.$i.'">Nabídka</a></p>';
+    $html.='<p><a href="https://www.tkqlhce.com/click-8287231-12347575?url=https%3A%2F%2Fwww.chytapust.cz%2Fproduct-'.$i.'">Nabídka</a></p>';
 }
 $html.=str_repeat('<p>Historické podklady k rybářskému motoru a baterii.</p>',380).'</div>';
 $updated=$c::render($html);
@@ -53,7 +53,7 @@ foreach(array('id'=>42,'singular'=>false,'admin'=>true,'preview'=>true,
     verify($c::render($html)===$html,'source identity guard '.$key);
     $GLOBALS['nry_motor_page'][$key]=$old;
 }
-foreach(array($c::ANCHOR,'click-100927011-12347575','Baterie k elektromotoru: olovo, AGM nebo LiFePO4?') as $drift){
+foreach(array($c::ANCHOR,'click-8287231-12347575','Baterie k elektromotoru: olovo, AGM nebo LiFePO4?') as $drift){
     $different=str_replace($drift,'editor changed it',$html);
     verify($c::render($different)===$different,'source drift blocked '.substr(md5($drift),0,6));
 }
