@@ -100,30 +100,32 @@ def public(rest_hrefs, deployed):
             'synthetic_clicks': 0}
 
 
-def kayak_source(page):
-    """Before release: prove the reviewed panel applies to today's article.
+KAYAK_MARKER = 'data-nry-kayak-buyer-trust="119602-v1"'
 
-    Returns the marker count the public page may have now, 0 or 1. An old pin
-    switches the panel off, so requiring it live would block its own repair.
+
+def kayak_source():
+    """Before release: apply the reviewed panel to today's article, no write.
+
+    An old pin switches the panel off on the site, so requiring it live before
+    release would block its own repair.
     """
-    marker='data-nry-kayak-buyer-trust="119602-v1"'
-    if page.count(marker)==1:
-        return 1
     post=json.loads(fetch(SITE+'/wp-json/wp/v2/posts/119602?_fields=content',900000).decode('utf-8'))
     code=('define("ABSPATH",__DIR__);require "kayak-buyer-trust-119602-v1.php";'
           'echo NRY_Kayak_Buyer_Trust_119602_V1::candidate(stream_get_contents(STDIN));')
-    result=subprocess.run(['php','-r',code],input=post['content']['rendered'].encode('utf-8'),
+    return subprocess.run(['php','-r',code],input=post['content']['rendered'].encode('utf-8'),
                           stdout=subprocess.PIPE,check=True,cwd=ASSET.parents[1]).stdout.decode('utf-8')
-    if result.count(marker)!=1:
-        raise RuntimeError('KAYAK_PANEL_DOES_NOT_APPLY')
-    return 0
 
 
 def kayak(deployed):
     url=SITE+'/rybarsky-kajak-pro-koho-dava-smysl-a-jak-vybrat/'
     page=fetch(url,2000000).decode('utf-8')
     parsed=Links();parsed.feed(page)
-    if parsed.canonical!=[url] or page.count('data-nry-kayak-buyer-trust="119602-v1"')!=(1 if deployed else kayak_source(page)):
+    if parsed.canonical!=[url]:
+        raise RuntimeError('KAYAK_CANONICAL_DRIFT')
+    if not deployed and KAYAK_MARKER not in page:
+        page=kayak_source()
+        parsed=Links();parsed.feed(page)
+    if page.count(KAYAK_MARKER)!=1:
         raise RuntimeError('KAYAK_SOURCE_PANEL_DRIFT')
     if parsed.hrefs.count(SITE+'/echolot-na-kajak-a-belly-boat-jak-vybrat-kompaktni-sonar/')!=1:
         raise RuntimeError('KAYAK_ORIGINAL_GUIDE_DRIFT')
