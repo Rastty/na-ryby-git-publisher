@@ -52,5 +52,38 @@ check(NRY_Baitboat_Stock_Guard_V1::inspection()['approved'],'exact owner approva
 $GLOBALS['nry_options'][NRY_Baitboat_Stock_Guard_V1::APPROVAL]['sha256']=str_repeat('f',64);
 check(NRY_Baitboat_Stock_Guard_V1::inspection()['conflict'],'mismatched SHA blocks V5');
 check(in_array(array('template_redirect',array('NRY_Baitboat_Stock_Guard_V1','serve'),-4),$GLOBALS['nry_hooks'],true),'V5 before V4 with rollback');
+// PRO-112 overlay: same producer, no competing frontend handler, disarmed by default.
+$class='NRY_Baitboat_Video_Link_Review_V1';
+check(class_exists($class,false),'PRO112 module included');
+check(strlen($v5)===44512&&hash('sha256',$v5)===$class::SOURCE,'current exact reviewed PRO112 V5 fixture');
+$candidate=$class::exact_candidate($v5);
+check(is_string($candidate)&&strlen($candidate)===44748&&hash('sha256',$candidate)===$class::CANDIDATE,'reviewed exact candidate');
+check(str_replace($class::INSERT,'',$candidate)===$v5,'exact reversible insertion');
+check(substr_count($candidate,$class::VIDEO_ID)===1,'one video reference');
+check($class::exact_candidate($candidate)===false&&$class::exact_candidate($v5."\n")===false,'duplicate and source drift denied');
+$GLOBALS['nry_options'][NRY_Baitboat_Stock_Guard_V1::APPROVAL]['sha256']=$state['sha256'];
+$v5approved=NRY_Baitboat_Stock_Guard_V1::inspection();
+check($class::render($v5,$v5approved)===$v5,'no implicit approval on deploy');
+$approval=array('source_sha256'=>$class::SOURCE,'candidate_sha256'=>$class::CANDIDATE,
+    'scope'=>'PRO-112-video-link-only','approved_by'=>42);
+$GLOBALS['nry_options'][$class::APPROVAL]=$approval;
+check($class::render($v5,$v5approved)===$candidate,'exact owner approval enables one presentation link');
+foreach(array('source_sha256','candidate_sha256','scope','approved_by') as $key){
+    $bad=$approval;$bad[$key]='wrong';$GLOBALS['nry_options'][$class::APPROVAL]=$bad;
+    check($class::render($v5,$v5approved)===$v5,'bad approval '.$key.' retains V5');
+}
+$GLOBALS['nry_options'][$class::APPROVAL]=$approval;
+check($class::render($v5,array_replace($v5approved,array('approved'=>false)))===$v5,'cannot bypass V5 approval');
+check($class::render($v5."\n",$v5approved)===$v5."\n",'source drift retains original response');
+unset($GLOBALS['nry_options'][$class::APPROVAL]);
+check($class::render($v5,$v5approved)===$v5,'rollback only overlay');
+$body=array('source_sha256'=>$class::SOURCE,'candidate_sha256'=>$class::CANDIDATE,'attestation'=>'APPROVE_PRO112_VIDEO_LINK_V1');
+check($class::exact_request($body,'APPROVE_PRO112_VIDEO_LINK_V1'),'approval exact text and hashes');
+check(!$class::exact_request(array_replace($body,array('candidate_sha256'=>'wrong')),'APPROVE_PRO112_VIDEO_LINK_V1'),'wrong SHA denied');
+check(!$class::exact_request($body,'ROLLBACK_PRO112_VIDEO_LINK_V1'),'approval cannot authorize rollback');
+foreach($GLOBALS['nry_hooks'] as $hook){
+    check(!($hook[0]==='template_redirect'&&is_array($hook[1])&&$hook[1][0]===$class),'no competing public route');
+}
+
 if (($argv[1]??'')==='--render') { echo $v5; exit; }
 echo "PASS: V5 stock exclusion, honest CTA, CJ attribution, owner gate, reversible V4 fallback\n";

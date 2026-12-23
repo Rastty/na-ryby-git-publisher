@@ -5,6 +5,8 @@
  * This is a dated unavailability exclusion, NOT a live stock-feed claim.
  */
 if (!defined('ABSPATH')) { exit; }
+// Optional disarmed presentation module; absence leaves native V5 unchanged.
+if (is_readable(__DIR__.'/baitboat-pro112-video-link-v1.php')) { require_once __DIR__.'/baitboat-pro112-video-link-v1.php'; }
 
 final class NRY_Baitboat_Stock_Guard_V1 {
     const APPROVAL = 'nry_baitboat_stock_guard_v1_approval';
@@ -179,6 +181,15 @@ final class NRY_Baitboat_Stock_Guard_V1 {
         header("Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://i00.eu; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
         header('Cache-Control: no-store');
         header('X-NRY-Baitboat-Stock-Guard-SHA256: ' . $s['sha256']);
+        // Overlay only after the exact approved V5 has passed every native check.
+        // Never install a template_redirect competitor or bypass an existing V6.
+        if (class_exists('NRY_Baitboat_Video_Link_Review_V1',false)) {
+            $display=NRY_Baitboat_Video_Link_Review_V1::render($html,$s);
+            if ($display!==$html) {
+                header('X-NRY-Baitboat-PRO112-SHA256: '.hash('sha256',$display));
+                $html=$display;
+            }
+        }
         if ($method === 'GET') { echo $html; }
         exit;
     }
