@@ -18,7 +18,7 @@ URL = SITE + '/nejlepsi-nafukovaci-cluny-pro-rybare/'
 REST = SITE + '/wp-json/wp/v2/posts/119598?_fields=id,slug,status,modified_gmt,link,content'
 ANCHOR = '<h2 style="font-size: 30px; line-height: 1.3; margin: 36px 0 16px 0; color: #0f172a;">Nosnost: proč nestačí počítat jen lidi</h2>'
 MARKER = 'data-nry-boat-load="v1"'
-CJ = 'click-100927011-12347575'
+CJ = 'click-8287231-12347575'
 SCRIPT_PATH = '/wp-content/plugins/na-ryby-git-publisher/assets/nry-boat-load-v1.js'
 ASSET = Path(__file__).resolve().parents[1] / 'assets' / 'nry-boat-load-v1.js'
 
@@ -57,7 +57,7 @@ def fetch(url, size_limit):
 def source():
     post = json.loads(fetch(REST, 900000).decode('utf-8'))
     if (post.get('id') != 119598 or post.get('slug') != 'nejlepsi-nafukovaci-cluny-pro-rybare'
-            or post.get('status') != 'publish' or post.get('modified_gmt') != '2026-05-15T12:17:30'
+            or post.get('status') != 'publish' or post.get('modified_gmt') != '2026-12-06T18:26:03'
             or post.get('link') != URL):
         raise RuntimeError('REST_SOURCE_IDENTITY_OR_DATE_DRIFT')
     html = post.get('content', {}).get('rendered')

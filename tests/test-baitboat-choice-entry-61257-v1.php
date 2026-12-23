@@ -4,7 +4,7 @@ define('ABSPATH','/');
 $GLOBALS['context']=array(
  'id'=>61257,'single'=>true,'singular'=>true,'main'=>true,'loop'=>true,
  'admin'=>false,'preview'=>false,'post_type'=>'post','status'=>'publish',
- 'slug'=>'zavazeci-lodky-pro-rybare','modified'=>'2026-05-13 10:22:17',
+ 'slug'=>'zavazeci-lodky-pro-rybare','modified'=>'2026-12-06 15:29:38',
  'origin'=>'https://na-ryby.eu/','permalink'=>'https://na-ryby.eu/zavazeci-lodky-pro-rybare/'
 );
 $GLOBALS['filters']=array();

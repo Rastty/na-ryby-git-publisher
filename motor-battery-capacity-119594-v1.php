@@ -9,9 +9,9 @@ if (!defined('ABSPATH')) { exit; }
 final class NRY_Motor_Battery_Capacity_119594_V1 {
     const ID = 119594;
     const SLUG = 'nejlepsi-lodni-elektromotory-pro-rybare';
-    const MODIFIED = '2026-05-15 10:37:45';
+    const MODIFIED = '2026-12-06 18:26:40';
     const MARKER = 'data-nry-motor-battery="v1"';
-    const CJ = 'click-100927011-12347575';
+    const CJ = 'click-8287231-12347575';
     const ANCHOR = '<h3 style="font-size: 24px; margin: 24px 0 10px 0; color: #0f172a;">Jakou kapacitu baterie vybrat?</h3>';
 
     public static function eligible() {

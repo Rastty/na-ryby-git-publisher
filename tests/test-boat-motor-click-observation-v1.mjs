@@ -31,7 +31,7 @@ const pages=[
 ];
 const destinations=['/Elektromotory-265/','/Cluny-228/',
   '/Baterie-nabijecky-k-elektromotorum/'];
-const link=path=>'https://www.tkqlhce.com/click-100927011-12347575?url='+
+const link=path=>'https://www.tkqlhce.com/click-8287231-12347575?url='+
   encodeURIComponent('https://www.chytapust.cz'+path);
 for(const [route,role] of pages) {
   const client=browser(route);
@@ -41,15 +41,15 @@ for(const [route,role] of pages) {
     const call=client.calls.at(-1);
     assert.equal(call[0],'event');assert.equal(call[1],'nry_buyer_offer_click');
     assert.equal(call[2].buyer_page,role);
-    assert.equal(call[2].buyer_cta_type,'cj_other_identity_unverified');
+    assert.equal(call[2].buyer_cta_type,'cj_product_link');
     assert.equal(call[2].transport_type,'beacon');
     assert.deepEqual(Object.keys(call[2]).sort(),['buyer_page','buyer_cta_type','transport_type'].sort());
     assert.ok(!JSON.stringify(call).includes('chytapust'));
-    assert.ok(!JSON.stringify(call).includes('100927011'));
+    assert.ok(!JSON.stringify(call).includes('8287231'));
   }
   const count=client.calls.length;
   for(const bad of [
-    link('/Bivaky/'),link('/Cluny-228/').replace('100927011','8287231'),
+    link('/Bivaky/'),link('/Cluny-228/').replace('8287231','100927011'),
     link('/Cluny-228/').replace('12347575','12347576'),
     link('/Cluny-228/')+'&secret=x',
     link('/Cluny-228/').replace('www.tkqlhce.com','www.tkqlhce.com.evil.invalid'),

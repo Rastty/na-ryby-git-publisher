@@ -4,15 +4,26 @@ on:
     paths:
       - 'scripts/audit-source-pins-public.py'
       - '.github/workflows/source-pin-audit.yml'
-      - 'winter-sleep-buyer-v1.php'
       - 'baitboat-choice-entry-61257-v1.php'
+      - 'bedchair-budget-5000-v1.php'
+      - 'bivak-bedchair-fit-v1.php'
       - 'bivak-budget-buyer-trust-119575-v1.php'
+      - 'boat-load-check-119598-v1.php'
+      - 'boat-motor-click-observation-v1.php'
+      - 'kayak-buyer-trust-119602-v1.php'
+      - 'motor-battery-capacity-119594-v1.php'
       - 'powerbank-solar-fishing-guide-v1.php'
+      - 'winter-sleep-buyer-v1.php'
+  workflow_run:
+    workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   pins:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

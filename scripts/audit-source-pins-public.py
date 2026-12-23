@@ -15,6 +15,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.readonly_urlopen_retry import guarded_urlopen
 
+# One-time release code: its pin is the source before its own write, so a newer
+# live timestamp is expected. The barrow module pins posts by slug, not by ID,
+# and has its own public verifier.
+IGNORED = frozenset({
+    'advisor-existing-page-release-v1.php', 'barrow-buyer-trust-v1.php',
+    'carp-pillar-trust-cleanup-118541-v1.php', 'home-trust-cleanup-118641-v1.php',
+    'na-ryby-git-publisher.php', 'receiver-buyer-guide-release-46573-v1.php',
+    'seo-pipaky-advanced-description-36702-v1.php', 'seo-pipaky-beginner-35755-v1.php',
+    'seo-snippet-pilot.php',
+})
 STAMP = re.compile(r"'(20\d\d-\d\d-\d\d \d\d:\d\d:\d\d)'")
 POST_ID = re.compile(r'(?<![\w.#-])([1-9]\d{4,5})(?![\w.-])')
 
@@ -24,7 +34,7 @@ def pins(root=ROOT):
     for path in sorted(root.glob('*.php')):
         text = path.read_text(encoding='utf-8')
         stamps = set(STAMP.findall(text))
-        if stamps and 'post_modified_gmt' in text:
+        if stamps and 'post_modified_gmt' in text and path.name not in IGNORED:
             found[path.name] = (stamps, {int(x) for x in POST_ID.findall(text)})
     return found
 
@@ -61,7 +71,7 @@ def selftest():
     live = {11111: '2026-01-01 00:00:00', 22222: '2026-02-02 00:00:00'}
     assert stale(found, live) == [{'module': 'b.php', 'unmatched_pins': ['2026-01-02 00:00:00'],
                                    'live': {22222: '2026-02-02 00:00:00'}}]
-    assert len(pins()) > 20
+    assert len(pins()) > 20 and all((ROOT / name).is_file() for name in IGNORED)
     print('PASS offline selftest, pinned modules:', len(pins()))
 
 
@@ -74,3 +84,5 @@ if __name__ == '__main__':
         for row in rows:
             print(json.dumps(row, ensure_ascii=False))
         print('MODULES', len(modules), 'WITH_UNMATCHED_PINS', len(rows))
+        if rows:
+            raise SystemExit('BLOCKED: the modules above no longer render')

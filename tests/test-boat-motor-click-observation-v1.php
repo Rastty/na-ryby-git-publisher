@@ -5,7 +5,7 @@ $GLOBALS['env'] = array(
     'id'=>119594,'site'=>'https://na-ryby.eu/','singular'=>true,
     'admin'=>false,'preview'=>false,'type'=>'post','status'=>'publish',
     'slug'=>'nejlepsi-lodni-elektromotory-pro-rybare',
-    'modified'=>'2026-05-15 10:37:45',
+    'modified'=>'2026-12-06 18:26:40',
     'anchor'=>'Baterie k elektromotoru: olovo, AGM nebo LiFePO4?',
 );
 function add_action($name,$callback,$priority=10){$GLOBALS['hook']=compact('name','callback','priority');}
@@ -19,7 +19,7 @@ function get_post($id){$e=$GLOBALS['env'];return (object)array(
     'ID'=>$id,'post_name'=>$e['slug'],'post_type'=>$e['type'],'post_status'=>$e['status'],
     'post_modified_gmt'=>$e['modified'],
     'post_content'=>str_repeat('<p>Historický nákupní průvodce.</p>',620)
-        .$e['anchor'].str_repeat('click-100927011-12347575',13));}
+        .$e['anchor'].str_repeat('click-8287231-12347575',13));}
 function plugins_url($path,$file){return 'https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/'.$path;}
 function wp_enqueue_script($handle,$src,$deps,$version,$footer){$GLOBALS['queue'][]=compact('handle','src','deps','version','footer');}
 function must($truth,$label){if(!$truth)throw new RuntimeException($label);echo "PASS $label\n";}
@@ -28,13 +28,13 @@ must(($GLOBALS['hook']['name']??'')==='wp_enqueue_scripts' && $GLOBALS['hook']['
     'separate consent-bound frontend measurement hook');
 function check_enqueue($expected,$label){$GLOBALS['queue']=array();nry_boat_motor_click_enqueue();
     must(count($GLOBALS['queue'])===$expected,$label);
-    if($expected)must($GLOBALS['queue'][0]['version']==='1.0.0' &&
+    if($expected)must($GLOBALS['queue'][0]['version']==='1.1.0' &&
         $GLOBALS['queue'][0]['src']===plugins_url('assets/nry-boat-motor-click-v1.js',__FILE__)
         && $GLOBALS['queue'][0]['deps']===array(),'exact versioned site-local asset');}
 check_enqueue(1,'motor guide source approved');
 $GLOBALS['env']['id']=119598;
 $GLOBALS['env']['slug']='nejlepsi-nafukovaci-cluny-pro-rybare';
-$GLOBALS['env']['modified']='2026-05-15 12:17:30';
+$GLOBALS['env']['modified']='2026-12-06 18:26:03';
 $GLOBALS['env']['anchor']='Nosnost: proč nestačí počítat jen lidi';
 check_enqueue(1,'inflatable boat guide source approved');
 foreach(array('id'=>10,'slug'=>'different','modified'=>'2026-11-17 00:00:00',
