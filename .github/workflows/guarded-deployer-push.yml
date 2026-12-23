@@ -618,8 +618,6 @@ on:
       - 'baitboat-affiliate-release-v1.php'
       - 'baitboat-stock-guard-v1.php'
       - 'baitboat-pro112-video-link-v1.php'
-      - 'scripts/verify-baitboat-pro112-live-v1.py'
-      - 'tests/test-baitboat-pro112-live-v1.py'
       - 'baitboat-choice-entry-61257-v1.php'
       - 'powerbank-solar-fishing-guide-v1.php'
       - 'holdcarp-solar-decision-bridge-v1.php'
