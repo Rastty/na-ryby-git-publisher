@@ -1,0 +1,23 @@
+name: Na-Ryby Source Pin Audit (GET only)
+on:
+  pull_request:
+    paths:
+      - 'scripts/audit-source-pins-public.py'
+      - '.github/workflows/source-pin-audit.yml'
+      - 'winter-sleep-buyer-v1.php'
+      - 'baitboat-choice-entry-61257-v1.php'
+      - 'bivak-budget-buyer-trust-119575-v1.php'
+      - 'powerbank-solar-fishing-guide-v1.php'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/audit-source-pins-public.py --selftest
+      - run: python3 scripts/audit-source-pins-public.py
