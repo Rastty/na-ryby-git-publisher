@@ -15,14 +15,14 @@ from readonly_urlopen_retry import guarded_urlopen
 
 SITE = 'https://na-ryby.eu'
 PAGES = {
-    119594: ('/nejlepsi-lodni-elektromotory-pro-rybare/', '2026-05-15T10:37:45',
+    119594: ('/nejlepsi-lodni-elektromotory-pro-rybare/', '2026-12-06T18:26:40',
              'Baterie k elektromotoru: olovo, AGM nebo LiFePO4?'),
-    119598: ('/nejlepsi-nafukovaci-cluny-pro-rybare/', '2026-05-15T12:17:30',
+    119598: ('/nejlepsi-nafukovaci-cluny-pro-rybare/', '2026-12-06T18:26:03',
              'Nosnost: proč nestačí počítat jen lidi'),
 }
 ASSET_PATH = '/wp-content/plugins/na-ryby-git-publisher/assets/nry-boat-motor-click-v1.js'
 LOCAL_ASSET = Path(__file__).resolve().parents[1] / 'assets' / 'nry-boat-motor-click-v1.js'
-CJ_PATH = '/click-100927011-12347575'
+CJ_PATH = '/click-8287231-12347575'
 EXPECTED_TARGETS = {'/Elektromotory-265/', '/Cluny-228/',
                     '/Baterie-nabijecky-k-elektromotorum/'}
 
@@ -105,12 +105,12 @@ def check(deployed):
         if deployed:
             script_url = urlparse(live.scripts[0])
             if (script_url.scheme != 'https' or script_url.netloc != 'na-ryby.eu'
-                    or script_url.path != ASSET_PATH or script_url.query != 'ver=1.0.0'
+                    or script_url.path != ASSET_PATH or script_url.query != 'ver=1.1.0'
                     or script_url.fragment):
                 raise RuntimeError(f'POST_{id}_JS_VERSION_DRIFT')
         counts[str(id)] = len(original)
     if deployed:
-        served = request(SITE + ASSET_PATH + '?ver=1.0.0', 50000)
+        served = request(SITE + ASSET_PATH + '?ver=1.1.0', 50000)
         if hashlib.sha256(served).digest() != hashlib.sha256(LOCAL_ASSET.read_bytes()).digest():
             raise RuntimeError('EXACT_PUBLIC_JS_BYTES_DRIFT')
     return {'state': 'BOAT_MOTOR_CLICK_OBSERVER_PUBLIC_VERIFIED' if deployed

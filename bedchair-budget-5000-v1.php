@@ -9,7 +9,7 @@ final class NRY_Bedchair_Budget_5000_V1 {
     const TITLE='Nejlepší rybářská lehátka do 5000 Kč';
     const DATE='2026-01-21';
     const ID=118608;
-    const MODIFIED='2026-03-21 19:00:55';
+    const MODIFIED='2026-12-06 09:30:19';
     const MARKER='data-nry-bedchair-budget-guide="v1"';
     const SOURCE='Rychlé srovnání doporučených variant';
     public static function models(){return array(

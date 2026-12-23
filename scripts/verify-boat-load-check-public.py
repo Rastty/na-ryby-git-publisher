@@ -6,6 +6,7 @@ Does not click affiliate links, write WordPress content, or emit analytics.
 import argparse
 import hashlib
 import json
+import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
@@ -18,7 +19,7 @@ URL = SITE + '/nejlepsi-nafukovaci-cluny-pro-rybare/'
 REST = SITE + '/wp-json/wp/v2/posts/119598?_fields=id,slug,status,modified_gmt,link,content'
 ANCHOR = '<h2 style="font-size: 30px; line-height: 1.3; margin: 36px 0 16px 0; color: #0f172a;">Nosnost: proč nestačí počítat jen lidi</h2>'
 MARKER = 'data-nry-boat-load="v1"'
-CJ = 'click-100927011-12347575'
+CJ = 'click-8287231-12347575'
 SCRIPT_PATH = '/wp-content/plugins/na-ryby-git-publisher/assets/nry-boat-load-v1.js'
 ASSET = Path(__file__).resolve().parents[1] / 'assets' / 'nry-boat-load-v1.js'
 
@@ -57,7 +58,7 @@ def fetch(url, size_limit):
 def source():
     post = json.loads(fetch(REST, 900000).decode('utf-8'))
     if (post.get('id') != 119598 or post.get('slug') != 'nejlepsi-nafukovaci-cluny-pro-rybare'
-            or post.get('status') != 'publish' or post.get('modified_gmt') != '2026-05-15T12:17:30'
+            or post.get('status') != 'publish' or post.get('modified_gmt') != '2026-12-06T18:26:03'
             or post.get('link') != URL):
         raise RuntimeError('REST_SOURCE_IDENTITY_OR_DATE_DRIFT')
     html = post.get('content', {}).get('rendered')
@@ -99,11 +100,32 @@ def public(rest_hrefs, deployed):
             'synthetic_clicks': 0}
 
 
+KAYAK_MARKER = 'data-nry-kayak-buyer-trust="119602-v1"'
+
+
+def kayak_source():
+    """Before release: apply the reviewed panel to today's article, no write.
+
+    An old pin switches the panel off on the site, so requiring it live before
+    release would block its own repair.
+    """
+    post=json.loads(fetch(SITE+'/wp-json/wp/v2/posts/119602?_fields=content',900000).decode('utf-8'))
+    code=('define("ABSPATH",__DIR__);require "kayak-buyer-trust-119602-v1.php";'
+          'echo NRY_Kayak_Buyer_Trust_119602_V1::candidate(stream_get_contents(STDIN));')
+    return subprocess.run(['php','-r',code],input=post['content']['rendered'].encode('utf-8'),
+                          stdout=subprocess.PIPE,check=True,cwd=ASSET.parents[1]).stdout.decode('utf-8')
+
+
 def kayak(deployed):
     url=SITE+'/rybarsky-kajak-pro-koho-dava-smysl-a-jak-vybrat/'
     page=fetch(url,2000000).decode('utf-8')
     parsed=Links();parsed.feed(page)
-    if parsed.canonical!=[url] or page.count('data-nry-kayak-buyer-trust="119602-v1"')!=1:
+    if parsed.canonical!=[url]:
+        raise RuntimeError('KAYAK_CANONICAL_DRIFT')
+    if not deployed and KAYAK_MARKER not in page:
+        page=kayak_source()
+        parsed=Links();parsed.feed(page)
+    if page.count(KAYAK_MARKER)!=1:
         raise RuntimeError('KAYAK_SOURCE_PANEL_DRIFT')
     if parsed.hrefs.count(SITE+'/echolot-na-kajak-a-belly-boat-jak-vybrat-kompaktni-sonar/')!=1:
         raise RuntimeError('KAYAK_ORIGINAL_GUIDE_DRIFT')

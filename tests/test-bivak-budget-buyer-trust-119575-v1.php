@@ -3,7 +3,7 @@
 define('ABSPATH',__DIR__);
 $GLOBALS['nry_mode']=array('id'=>119575,'type'=>'post','status'=>'publish',
     'slug'=>'nejlepsi-rybarske-bivaky-do-10-000-kc',
-    'modified'=>'2026-05-13 14:09:39','singular'=>true,
+    'modified'=>'2026-12-06 15:28:21','singular'=>true,
     'admin'=>false,'preview'=>false,'site'=>'https://na-ryby.eu/',
     'permalink'=>'https://na-ryby.eu/nejlepsi-rybarske-bivaky-do-10-000-kc/');
 function add_filter($name,$callback,$priority=10){$GLOBALS['nry_filter']=compact('name','callback','priority');}
@@ -25,7 +25,7 @@ $source.=$c::ANCHOR.' padding:24px">';
 foreach($c::changes() as $old=>$replacement){$source.=str_repeat('<div>'.$old.'</div>',$replacement[1]);}
 $source.='<p>Prologic C-Series 2 Man; Mivardi Entrix XL; Delphin Panorama Eazy</p>';
 for($i=0;$i<22;$i++){
-    $source.='<a href="https://www.tkqlhce.com/click-100927011-12347575?url=https%3A%2F%2Fwww.chytapust.cz%2FBivaky%2FModel-'
+    $source.='<a href="https://www.tkqlhce.com/click-8287231-12347575?url=https%3A%2F%2Fwww.chytapust.cz%2FBivaky%2FModel-'
         .$i.'">Ověřit aktuální detail</a>';
 }
 $source.=str_repeat('<p>Podle délky výpravy a skutečných rozměrů vybíráme konstrukci.</p>',430).'</div>';
@@ -51,8 +51,8 @@ foreach(array($c::ANCHOR,'Nejlevnější 2man volba','Delphin Panorama Eazy') as
     verify($c::render(str_replace($key,'changed by editor',$source))===str_replace($key,'changed by editor',$source),
         'source drift refuses partial change '.substr(md5($key),0,7));
 }
-verify($c::render(str_replace('click-100927011-12347575','unverified-other-identity',$source))===
-    str_replace('click-100927011-12347575','unverified-other-identity',$source),
+verify($c::render(str_replace('click-8287231-12347575','unverified-other-identity',$source))===
+    str_replace('click-8287231-12347575','unverified-other-identity',$source),
     'historical affiliate context change blocks stale transform');
 verify($c::render(str_replace($c::ANCHOR,$c::ANCHOR.$c::ANCHOR,$source))===
     str_replace($c::ANCHOR,$c::ANCHOR.$c::ANCHOR,$source),'duplicate source anchor blocked');

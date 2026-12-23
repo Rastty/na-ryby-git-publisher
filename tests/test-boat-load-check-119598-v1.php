@@ -5,7 +5,7 @@ $GLOBALS['nry_boat'] = array(
     'id'=>119598,'singular'=>true,'admin'=>false,'preview'=>false,
     'site'=>'https://na-ryby.eu/','type'=>'post','status'=>'publish',
     'slug'=>'nejlepsi-nafukovaci-cluny-pro-rybare',
-    'modified'=>'2026-05-15 12:17:30',
+    'modified'=>'2026-12-06 18:26:03',
     'permalink'=>'https://na-ryby.eu/nejlepsi-nafukovaci-cluny-pro-rybare/',
 );
 function add_filter($name,$callback,$priority=10){$GLOBALS['boat_filter']=compact('name','callback','priority');}
@@ -28,7 +28,7 @@ $c='NRY_Boat_Load_Check_119598_V1';
 verify(($GLOBALS['boat_filter']['name']??'')==='the_content','frontend content filter registered');
 verify(($GLOBALS['boat_action']['name']??'')==='wp_enqueue_scripts','frontend asset action registered');
 $html='<div><h1>Nafukovací čluny pro rybáře</h1>'.$c::ANCHOR.'<p>Rychlý orientační výpočet zátěže.</p>';
-for($i=0;$i<13;$i++)$html.='<a href="https://www.tkqlhce.com/click-100927011-12347575?url=example-'.$i.'">Nabídka</a>';
+for($i=0;$i<13;$i++)$html.='<a href="https://www.tkqlhce.com/click-8287231-12347575?url=example-'.$i.'">Nabídka</a>';
 $html.='<a href="https://na-ryby.eu/poradce-vybavy/">Poradce</a>';
 $html.=str_repeat('<p>Praktické podklady pro výběr nafukovacího člunu a vybavení.</p>',400).'</div>';
 $next=$c::render($html);

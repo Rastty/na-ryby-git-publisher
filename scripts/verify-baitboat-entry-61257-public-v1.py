@@ -13,7 +13,7 @@ PAGE=BASE+"/zavazeci-lodky-pro-rybare/"
 TARGET=BASE+"/jak-vybrat-zavazeci-lodku/"
 API=BASE+"/wp-json/wp/v2/posts?"+urlencode({"slug":"zavazeci-lodky-pro-rybare","_fields":"id,slug,modified_gmt,status,link"})
 MARKER='data-nry-baitboat-choice-link="v1"'
-MODIFIED="2026-05-13T10:22:17"
+MODIFIED="2026-12-06T15:29:38"
 
 def get(url,limit):
  req=Request(url,headers={"User-Agent":"NaRyby-Baitboat-Entry-IndependentGET/1.0","Cache-Control":"no-cache,no-store"})

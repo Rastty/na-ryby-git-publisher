@@ -8,7 +8,7 @@ final class NRY_Kayak_Buyer_Trust_119602_V1 {
     const ID = 119602;
     const SLUG = 'rybarsky-kajak-pro-koho-dava-smysl-a-jak-vybrat';
     const URL = 'https://na-ryby.eu/rybarsky-kajak-pro-koho-dava-smysl-a-jak-vybrat/';
-    const GMT = '2026-05-24 22:01:58';
+    const GMT = '2026-12-06 08:45:03';
     const HEADING = 'Rybářský kajak: pro koho dává smysl a jak vybrat stabilitu, nosnost a výbavu';
     const NOTE = 'Poznámka k obrázkům: níže jsou připravené produktové bloky pro obrázky z Chyť a pusť. Do atributu src vlož URL konkrétní produktové fotky z Chyť a pusť nebo fotku nahraj do médií ve WordPressu. Vyhneš se tím nefunkčním obrázkům a problémům s hotlinkováním.';
     const MARKER = 'data-nry-kayak-buyer-trust="119602-v1"';

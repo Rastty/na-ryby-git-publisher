@@ -13,7 +13,7 @@ URL = 'https://na-ryby.eu/nejlepsi-rybarske-bivaky-do-10-000-kc/'
 GUIDE = 'https://na-ryby.eu/jak-vybrat-rybarsky-bivak-pruvodce-materialy-konstrukci-a-velikosti/'
 REST = 'https://na-ryby.eu/wp-json/wp/v2/posts/119575?_fields=id,slug,status,modified_gmt,link,content'
 MARKER = 'data-nry-bivak-budget-buyer="v1"'
-CJ = 'click-100927011-12347575'
+CJ = 'click-8287231-12347575'
 ANCHOR = '<div style="background: linear-gradient(135deg,#ecfeff,#f8fafc); border: 1px solid #67e8f9;'
 CLAIMS = {
     'Nejlevnější 2man volba': 2,
@@ -58,7 +58,7 @@ def source():
     post = json.loads(fetch(REST, 900000))
     if (post.get('id') != 119575 or post.get('status') != 'publish'
             or post.get('slug') != 'nejlepsi-rybarske-bivaky-do-10-000-kc'
-            or post.get('modified_gmt') != '2026-05-13T14:09:39'
+            or post.get('modified_gmt') != '2026-12-06T15:28:21'
             or post.get('link') != URL):
         raise RuntimeError('WORDPRESS_SOURCE_IDENTITY_DRIFT')
     content = post.get('content', {}).get('rendered')
