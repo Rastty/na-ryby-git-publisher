@@ -24,42 +24,87 @@ final class NRY_Baitboat_Video_Link_Review_V1 {
         return is_array($state) && !empty($state['approved']) && !empty($state['ready'])
             && empty($state['conflict']) && ($state['sha256']??'')===self::SOURCE;
     }
+    // Immutable date embedded in the exact reviewed V5 source; same 7-day rule
+    // as the unchanged strict public verifier. Never renew a stock snapshot here.
+    const STOCK_SNAPSHOT = '2026-11-13T00:00:00Z';
+    const STOCK_MAX_AGE_DAYS = 7;
+    public static function stock_fresh() {
+        $now=current_time('timestamp',true);
+        if (!is_int($now)) {return false;}
+        $age=(int)floor(($now-strtotime(self::STOCK_SNAPSHOT))/86400);
+        return $age>=0 && $age<=self::STOCK_MAX_AGE_DAYS;
+    }
+    const V6_APPROVAL = 'nry_baitboat_compromise_v1_approval';
+    const V6_RECEIPT = 'nry_baitboat_compromise_v1_receipt';
+    const V6_EPOCH = 'nry_baitboat_video_pro112_v6_epoch';
+    private static function generation_valid($g) {
+        return $g==='initial' || (is_string($g) && preg_match('/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/D',$g)===1);
+    }
+    public static function state() {
+        $missing=new stdClass;
+        $s=get_option(self::APPROVAL,$missing);
+        if ($s===$missing) {return array('status'=>'disarmed','generation'=>'initial');}
+        if (!is_array($s) || !in_array($s['status']??'',array('disarmed','claimed','armed'),true)
+            || !self::generation_valid($s['generation']??null)) {return false;}
+        return $s;
+    }
+    public static function v6_snapshot() {
+        // Any actual V6 option, even a malformed/conflicting approval, excludes the overlay.
+        // Fail closed independent of whether the optional V6 class has been loaded.
+        $missing=new stdClass;
+        if (get_option(self::V6_APPROVAL,$missing)!==$missing) {return false;}
+        $epoch=get_option(self::V6_EPOCH,'initial');
+        if (!self::generation_valid($epoch)) {return false;}
+        // Receipt change independently detects native V6 activation/disable history.
+        return hash('sha256',serialize(array($epoch,get_option(self::V6_RECEIPT,false))));
+    }
+    public static function observe_v6_change($name) {
+        // Native V6 still owns all its changes. Write only our own invalidation epoch.
+        if ($name!==self::V6_APPROVAL) {return;}
+        update_option(self::V6_EPOCH,wp_generate_uuid4(),false);
+    }
     public static function approval_exact($approval) {
-        return is_array($approval) && ($approval['source_sha256']??'')===self::SOURCE
+        $v6=self::v6_snapshot();
+        return self::stock_fresh() && is_array($approval) && ($approval['status']??'')==='armed'
+            && self::generation_valid($approval['generation']??null)
+            && ($approval['source_sha256']??'')===self::SOURCE
             && ($approval['candidate_sha256']??'')===self::CANDIDATE
             && ($approval['scope']??'')==='PRO-112-video-link-only'
-            && isset($approval['approved_by']) && is_int($approval['approved_by']) && $approval['approved_by']>0;
+            && isset($approval['approved_by']) && is_int($approval['approved_by']) && $approval['approved_by']>0
+            && $v6!==false && ($approval['v6_snapshot']??'')===$v6;
     }
     // Called only inside V5 serve after all existing request/approval/source checks.
-    // Always return unchanged V5 on a missing/corrupt approval, source or candidate.
+    // Always return unchanged V5 on a missing/corrupt approval, source, V6 presence/history or candidate.
     public static function render($html,$v5_state) {
-        if (!self::v5_exact($v5_state) || !self::approval_exact(get_option(self::APPROVAL,false))) { return $html; }
+        if (!self::v5_exact($v5_state) || !self::approval_exact(self::state())) { return $html; }
         $candidate=self::exact_candidate($html);
         return $candidate!==false ? $candidate : $html;
     }
     private static function ready() {
         $state=NRY_Baitboat_Stock_Guard_V1::inspection();
-        if (!self::v5_exact($state)) { return false; }
+        if (!self::v5_exact($state) || self::v6_snapshot()===false || !self::stock_fresh()) { return false; }
         $source=NRY_Baitboat_Release_V3::approved_asset_bytes($state['source_sha']);
         $v4=$source!==false ? NRY_Baitboat_Affiliate_Release_V1::selector_html($source) : false;
         $v5=$v4!==false ? NRY_Baitboat_Stock_Guard_V1::selector_html($v4) : false;
         return self::exact_candidate($v5)!==false;
     }
-    private static function nonce_action($operation) {
-        return 'nry_baitboat_video_pro112_'.$operation.'_'.self::SOURCE.'_'.self::CANDIDATE;
+    private static function nonce_action($operation,$generation) {
+        return 'nry_baitboat_video_pro112_'.$operation.'_'.self::SOURCE.'_'.self::CANDIDATE.'_'.$generation;
     }
     private static function actor() {return is_user_logged_in() && current_user_can('manage_options');}
-    public static function exact_request($body,$action) {
+    public static function exact_request($body,$action,$generation) {
         return is_array($body) && ($body['source_sha256']??'')===self::SOURCE
             && ($body['candidate_sha256']??'')===self::CANDIDATE
-            && ($body['attestation']??'')===$action;
+            && ($body['attestation']??'')===$action
+            && self::generation_valid($generation) && ($body['generation']??'')===$generation;
     }
-    private static function form($operation,$attestation,$label) {
+    private static function form($operation,$attestation,$label,$generation) {
         echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'">';
         echo '<input type="hidden" name="action" value="nry_baitboat_video_pro112_'.esc_attr($operation).'">';
         echo '<input type="hidden" name="source_sha256" value="'.esc_attr(self::SOURCE).'">';
         echo '<input type="hidden" name="candidate_sha256" value="'.esc_attr(self::CANDIDATE).'">';
-        wp_nonce_field(self::nonce_action($operation));
+        echo '<input type="hidden" name="generation" value="'.esc_attr($generation).'">';
+        wp_nonce_field(self::nonce_action($operation,$generation));
         echo '<label>Pro potvrzení napište <code>'.esc_html($attestation).'</code> <input type="text" name="attestation" autocomplete="off" required></label>';
         submit_button($label,$operation==='disable'?'secondary':'primary'); echo '</form>';
     }
@@ -69,21 +114,24 @@ final class NRY_Baitboat_Video_Link_Review_V1 {
     public static function admin_page() {
         if (!self::actor()) { wp_die('Access denied'); }
         $ready=self::ready();
-        $approval=get_option(self::APPROVAL,false);
+        $state=self::state();
         $receipt=get_option(self::RECEIPT,false);
         echo '<div class="wrap"><h1>PRO-112: video Boatman Actor</h1>';
-        echo '<p>Jediný ověřený odkaz na YouTube před FAQ. Žádné změny skladového filtru, cen, affiliate, CSP, původních schválení ani WP obsahu. Nejdříve ověřte veřejný V5 a veřejné video. Schválení je vázáno na oba přesné otisky.</p>';
+        echo '<p>Jediný ověřený odkaz na YouTube před FAQ. Žádné změny skladového filtru, cen, affiliate, CSP, původních schválení ani WP obsahu. Nejdříve ověřte veřejný V5 a veřejné video. Schválení je vázáno na oba přesné otisky a jedinou aktuální generaci. Přítomnost nebo změna V6 blokuje překryv.</p>';
         echo '<p>V5 SHA256 <code>'.esc_html(self::SOURCE).'</code><br>PRO-112 SHA256 <code>'.esc_html(self::CANDIDATE).'</code></p>';
-        echo '<p>Stav: '.esc_html($ready && self::approval_exact($approval)?'approved_pending_public_readback':($approval===false?($ready?'disarmed_ready':'disarmed_source_blocked'):'blocked_approval_or_source')).'</p>';
+        if (!self::stock_fresh()) {echo '<p>BLOCKED: STOCK_SNAPSHOT_TOO_OLD_RECHECK_MERCHANT_AND_REVIEW_EXCLUSIONS</p>';}
+        echo '<p>Stav: '.esc_html($ready && self::approval_exact($state)?'approved_pending_public_readback':($state!==false&&$state['status']==='disarmed'?($ready?'disarmed_ready':'disarmed_source_or_v6_blocked'):'blocked_claim_approval_or_source')).'</p>';
         if (is_array($receipt)) { echo '<p>Poslední akce: '.esc_html($receipt['status']??'unknown').'</p>'; }
-        if ($ready && $approval===false) {self::form('apply','APPROVE_PRO112_VIDEO_LINK_V1','Schválit pouze PRO-112');}
-        if ($approval!==false) {self::form('disable','ROLLBACK_PRO112_VIDEO_LINK_V1','Odebrat pouze PRO-112');}
+        if ($state!==false && $state['status']==='disarmed' && $ready) {self::form('apply','APPROVE_PRO112_VIDEO_LINK_V1','Schválit pouze PRO-112',$state['generation']);}
+        if ($state!==false && $state['status']!=='disarmed') {self::form('disable','ROLLBACK_PRO112_VIDEO_LINK_V1','Odebrat pouze PRO-112',$state['generation']);}
         echo '</div>';
     }
-    private static function validated_request($operation,$attestation) {
-        if (!self::actor() || ($_SERVER['REQUEST_METHOD']??'')!=='POST') {wp_die('Access denied');}
-        check_admin_referer(self::nonce_action($operation));
-        if (!self::exact_request($_POST,$attestation)) {wp_die('Exact PRO-112 attestation required');}
+    private static function persist($state) {
+        $missing=new stdClass;
+        $old=get_option(self::APPROVAL,$missing);
+        if ($old===$missing) {add_option(self::APPROVAL,$state,'',false);}
+        else {update_option(self::APPROVAL,$state,false);}
+        return get_option(self::APPROVAL,$missing)===$state;
     }
     private static function lock() {
         $token=wp_generate_uuid4();
@@ -93,41 +141,59 @@ final class NRY_Baitboat_Video_Link_Review_V1 {
         $lock=get_option(self::LOCK,false);
         if (is_array($lock) && ($lock['token']??'')===$token) {delete_option(self::LOCK);}
     }
-    public static function apply() {
-        self::validated_request('apply','APPROVE_PRO112_VIDEO_LINK_V1');
+    // Real admin POST transition, also independently tested with WP mocks.
+    // No action handler accepts arbitrary state, content, source or destination.
+    public static function transition($operation,$body) {
+        if (!self::actor() || ($_SERVER['REQUEST_METHOD']??'')!=='POST') {wp_die('Access denied');}
+        if ($operation!=='apply' && $operation!=='disable') {wp_die('Invalid operation');}
+        $generation=$body['generation']??null;
+        $attestation=$operation==='apply'?'APPROVE_PRO112_VIDEO_LINK_V1':'ROLLBACK_PRO112_VIDEO_LINK_V1';
+        if (!self::exact_request($body,$attestation,$generation)) {wp_die('Exact PRO-112 attestation required');}
+        check_admin_referer(self::nonce_action($operation,$generation));
         $token=self::lock();
-        if (!$token) {wp_die('Writer lock busy; inspect existing work');}
+        if (!$token) {return 'writer_lock_busy';}
         try {
-            // One independent option, never re-arm or overwrite an unrelated approval.
-            $old=get_option(self::APPROVAL,false);
-            if (!self::ready() || ($old!==false && !self::approval_exact($old))) {
-                $status='blocked_preflight';
+            $s=self::state();
+            if ($s===false || $s['generation']!==$generation) {return 'stale_or_invalid_generation';}
+            if ($operation==='disable') {
+                if ($s['status']==='disarmed') {return 'already_disarmed';}
+                // Consume prior form and state in one persisted change. Never delete
+                // this option: a replayed valid WordPress nonce cannot re-arm.
+                $next=array('status'=>'disarmed','generation'=>wp_generate_uuid4());
+                $status=self::persist($next)?'disabled_pending_public_readback':'disable_uncertain_manual_review';
             } else {
-                $ok=$old===false ? add_option(self::APPROVAL,array(
+                if ($s['status']!=='disarmed') {return 'generation_already_consumed';}
+                $v6=self::v6_snapshot();
+                if ($v6===false || !self::ready()) {return 'blocked_preflight';}
+                // Persist claim before publishing approval. Interrupted/failed
+                // claims fail closed and need separate exact rollback + fresh form.
+                $claim=array('status'=>'claimed','generation'=>$generation,
                     'source_sha256'=>self::SOURCE,'candidate_sha256'=>self::CANDIDATE,
                     'scope'=>'PRO-112-video-link-only','approved_by'=>(int)get_current_user_id(),
-                    'at_utc'=>gmdate('c')),'',false) : true;
-                $verified=$ok && self::ready() && self::approval_exact(get_option(self::APPROVAL,false));
+                    'v6_snapshot'=>$v6,'at_utc'=>gmdate('c'));
+                if (!self::persist($claim)) {return 'claim_uncertain_manual_review';}
+                if (self::v6_snapshot()!==$v6 || !self::ready()) {return 'claimed_source_or_v6_changed';}
+                $approval=array_replace($claim,array('status'=>'armed'));
+                $verified=self::persist($approval) && self::ready() && self::approval_exact(self::state());
                 $status=$verified?'approved_pending_public_readback':'approval_uncertain_manual_review';
             }
             update_option(self::RECEIPT,array('status'=>$status,'source_sha256'=>self::SOURCE,
                 'candidate_sha256'=>self::CANDIDATE,'at_utc'=>gmdate('c')),false);
+            return $status;
         } finally {self::unlock($token);}
+    }
+    public static function apply() {
+        self::transition('apply',$_POST);
         wp_safe_redirect(admin_url('tools.php?page=nry-baitboat-video-pro112'));exit;
     }
     public static function disable() {
-        self::validated_request('disable','ROLLBACK_PRO112_VIDEO_LINK_V1');
-        $token=self::lock();
-        if (!$token) {wp_die('Writer lock busy; inspect existing work');}
-        try {
-            // Removes only this overlay flag. Never disables the existing V5 or changes V3/V4/V6.
-            delete_option(self::APPROVAL);
-            update_option(self::RECEIPT,array('status'=>get_option(self::APPROVAL,false)===false
-                ?'disabled_pending_public_readback':'disable_uncertain_manual_review','at_utc'=>gmdate('c')),false);
-        } finally {self::unlock($token);}
+        self::transition('disable',$_POST);
         wp_safe_redirect(admin_url('tools.php?page=nry-baitboat-video-pro112'));exit;
     }
 }
 add_action('admin_menu',array('NRY_Baitboat_Video_Link_Review_V1','admin_menu'));
 add_action('admin_post_nry_baitboat_video_pro112_apply',array('NRY_Baitboat_Video_Link_Review_V1','apply'));
 add_action('admin_post_nry_baitboat_video_pro112_disable',array('NRY_Baitboat_Video_Link_Review_V1','disable'));
+add_action('added_option',array('NRY_Baitboat_Video_Link_Review_V1','observe_v6_change'),10,1);
+add_action('updated_option',array('NRY_Baitboat_Video_Link_Review_V1','observe_v6_change'),10,1);
+add_action('deleted_option',array('NRY_Baitboat_Video_Link_Review_V1','observe_v6_change'),10,1);

@@ -444,6 +444,8 @@ on:
       - 'baitboat-affiliate-release-v1.php'
       - 'baitboat-stock-guard-v1.php'
       - 'baitboat-pro112-video-link-v1.php'
+      - 'scripts/verify-baitboat-pro112-live-v1.py'
+      - 'tests/test-baitboat-pro112-live-v1.py'
       - 'tests/test-baitboat-stock-guard-v1.php'
       - 'tests/test-baitboat-stock-guard-v1.cjs'
       - 'baitboat-choice-entry-61257-v1.php'
@@ -616,6 +618,8 @@ on:
       - 'baitboat-affiliate-release-v1.php'
       - 'baitboat-stock-guard-v1.php'
       - 'baitboat-pro112-video-link-v1.php'
+      - 'scripts/verify-baitboat-pro112-live-v1.py'
+      - 'tests/test-baitboat-pro112-live-v1.py'
       - 'baitboat-choice-entry-61257-v1.php'
       - 'powerbank-solar-fishing-guide-v1.php'
       - 'holdcarp-solar-decision-bridge-v1.php'
@@ -733,6 +737,7 @@ jobs:
           php -l baitboat-pro112-video-link-v1.php
           php tests/test-baitboat-stock-guard-v1.php
           node tests/test-baitboat-stock-guard-v1.cjs
+          python3 tests/test-baitboat-pro112-live-v1.py
   verify:
     # Public WordPress source/readback checks run only for authorized main
     # release; PRs use pr-offline + focused feature contracts instead.
@@ -1066,6 +1071,7 @@ jobs:
           php -l baitboat-pro112-video-link-v1.php
           php tests/test-baitboat-stock-guard-v1.php
           node tests/test-baitboat-stock-guard-v1.cjs
+          python3 tests/test-baitboat-pro112-live-v1.py
           php tests/guarded-auto-publisher-contract.php
           php tests/test-v5-native-release.php
           php tests/test-v6-chair-native-release.php
