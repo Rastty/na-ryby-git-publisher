@@ -38,6 +38,9 @@ check(substr_count($asset, $c::URL) >= 2,'canonical and self-link refer to exact
 check(substr_count($asset, 'https://www.foxint.com/home/product/')===2,
     'only two primary-source manufacturer product references');
 check(strpos($asset,'data-nry-whcalc="v1"')!==false,'self-contained Wh calculator');
+check(substr_count($asset,'data-nry-fox-compare="v1"')===1 &&
+    strpos($asset,'153,6 Wh (CEI230)')!==false && strpos($asset,'307,2 Wh (CEI231)')!==false,
+    'exact manufacturer nominal-energy comparison, same safe calculator route');
 check(strpos($asset,'Externí regulátor')===false,'no unqualified universal regulator claim');
 check(in_array(array('template_redirect',array($c,'serve'),-4),$GLOBALS['hooked'],true),
     'narrow pre-canonical static GET route registered');

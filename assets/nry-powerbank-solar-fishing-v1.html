@@ -18,9 +18,9 @@ a{color:#14583d;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{
 .wrap{width:min(1060px,calc(100% - 36px));margin:0 auto}.top{background:#123d2d;color:#fff;padding:14px 0}.top a{color:#fff}.top .wrap{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-size:1.15rem;font-weight:800;text-decoration:none}
 .hero{background:linear-gradient(130deg,#154832,#226846);color:#fff;padding:50px 0 56px}.hero h1{max-width:850px;font-size:clamp(2rem,4.3vw,3.3rem);line-height:1.15;margin:8px 0 17px}.hero p{max-width:830px;font-size:1.16rem;margin:0}.eyebrow{font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:#c7e8d2;font-weight:700}
 .section{margin:36px 0}.section h2{font-size:clamp(1.5rem,2.9vw,2.15rem);line-height:1.25;margin:0 0 17px}.section h3{line-height:1.3}.lead{max-width:850px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:0 8px 24px rgba(18,61,45,.04)}.card h3{margin:0 0 8px;font-size:1.2rem}.card p{margin:0;color:var(--muted)}.note{border-left:5px solid #e0a624;background:#fff9e9;padding:17px 21px;border-radius:6px}.muted{color:var(--muted)}
-.calculator{background:var(--paper);border:2px solid #a8cbb2;border-radius:18px;padding:24px}.calculator h2{margin-top:0}.rows{display:grid;grid-template-columns:minmax(160px,2fr) repeat(2,minmax(90px,1fr));align-items:center;gap:12px}.row-head{font-weight:700;color:#355346}.device{font-weight:600}.field{width:100%;max-width:170px;min-height:45px;border:1px solid #a4b7aa;border-radius:8px;background:#fff;padding:8px 10px;font-size:1rem;color:var(--ink)}.days{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:23px 0}.days label{font-weight:700}.result{padding:20px;border-radius:12px;background:#e8f3e9;border:1px solid #b5d6be}.result strong{font-size:clamp(1.8rem,4vw,2.45rem);color:#104a30;display:block;line-height:1.25}.result p{margin:8px 0 0}.formula{font-size:.92rem;color:var(--muted);margin:13px 0 0}
+.calculator{background:var(--paper);border:2px solid #a8cbb2;border-radius:18px;padding:24px}.calculator h2{margin-top:0}.rows{display:grid;grid-template-columns:minmax(160px,2fr) repeat(2,minmax(90px,1fr));align-items:center;gap:12px}.row-head{font-weight:700;color:#355346}.device{font-weight:600}.field{width:100%;max-width:170px;min-height:45px;border:1px solid #a4b7aa;border-radius:8px;background:#fff;padding:8px 10px;font-size:1rem;color:var(--ink)}.days{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:23px 0}.days label{font-weight:700}.result{padding:20px;border-radius:12px;background:#e8f3e9;border:1px solid #b5d6be}.result strong{font-size:clamp(1.8rem,4vw,2.45rem);color:#104a30;display:block;line-height:1.25}.result p{margin:8px 0 0}.formula{font-size:.92rem;color:var(--muted);margin:13px 0 0}.model-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:16px}.model-compare .card{padding:16px}.model-compare strong{display:block;color:#104a30}.model-compare p{margin:8px 0 0}
 .steps{counter-reset:step}.steps li{padding:0 0 14px 6px;margin-bottom:8px}.faq details{border-top:1px solid var(--line);padding:15px 2px}.faq summary{font-weight:700;cursor:pointer}.faq p{margin:10px 0 0}.cta{background:#e8f3e9;border:1px solid #bdd9c4;border-radius:15px;padding:20px 24px;margin-top:26px}.foot{margin-top:46px;background:#123d2d;color:#e3f1e8;padding:29px 0;font-size:.9rem}.foot a{color:#e3f1e8}
-@media(max-width:740px){body{font-size:16px}.grid{grid-template-columns:1fr}.calculator{padding:18px}.rows{grid-template-columns:minmax(102px,1.4fr) repeat(2,minmax(68px,1fr));gap:8px}.field{padding:8px;min-height:44px}.top .wrap{justify-content:flex-start}.hero{padding:34px 0 40px}}
+@media(max-width:740px){body{font-size:16px}.grid,.model-compare{grid-template-columns:1fr}.calculator{padding:18px}.rows{grid-template-columns:minmax(102px,1.4fr) repeat(2,minmax(68px,1fr));gap:8px}.field{padding:8px;min-height:44px}.top .wrap{justify-content:flex-start}.hero{padding:34px 0 40px}}
 @media(prefers-reduced-motion:no-preference){a,button{transition:color .15s ease}}
 </style>
 </head>
@@ -42,6 +42,14 @@ a{color:#14583d;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{
 <div class="days"><label for="nights">Délka výpravy:</label><select class="field" id="nights"><option value="1">1 noc</option><option value="2" selected>2 noci</option><option value="3">3 noci</option></select></div>
 <div class="result" aria-live="polite" aria-atomic="true"><span>Orientační potřebná jmenovitá kapacita zdroje</span><strong id="wh-result">328 Wh</strong><p id="wh-breakdown">Denní spotřeba 105 Wh × 2 dny, s 25% rezervou a odhadovanou účinností 80 %.</p></div>
 <p class="formula">Výpočet: (součet příkonů W × hodin provozu za den) × počet dnů × 1,25 ÷ 0,80. Výsledek je orientační kapacita ve Wh, ne záruka výdrže. U telefonu může skutečné nabíjení probíhat proměnlivým příkonem.</p>
+<h3>Porovnejte výsledek s kapacitou Fox Halo Wireless</h3>
+<p>Pokud na štítku hledáte údaj 48K nebo 96K, podle návodů výrobce má model CEI230 jmenovitou energii <strong>153,6 Wh</strong> a CEI231 <strong>307,2 Wh</strong>. Níže porovnáváme právě tuto jmenovitou energii s nezakrouhleným požadavkem kalkulačky, v němž už je zahrnuta odhadovaná účinnost a rezerva. Jde pouze o energetické porovnání, nikoli doporučení ke koupi či potvrzení kompatibility výstupu, nabíjení nebo skutečné výdrže.</p>
+<div class="model-compare" data-nry-fox-compare="v1" aria-live="polite" aria-atomic="true">
+<article class="card"><h3>Fox Halo 48K Wireless</h3><strong>153,6 Wh (CEI230)</strong><p id="fox48-result">V ukázkovém modelu chybí 174,5 Wh jmenovité kapacity.</p></article>
+<article class="card"><h3>Fox Halo 96K Wireless</h3><strong>307,2 Wh (CEI231)</strong><p id="fox96-result">V ukázkovém modelu chybí 20,9 Wh jmenovité kapacity.</p></article>
+</div>
+<p class="formula">Příklad: 40 Wh denně po dvě noci vychází na 125 Wh jmenovité potřeby; po tři noci už na 187,5 Wh. Za stejných modelových předpokladů tedy 48K stačí pro první situaci, ale nikoli druhou. U skutečné sestavy předem zkontrolujte výstupní proud, výkon, konektory, počasí a změřenou spotřebu. Nevyužívané zařízení zadejte jako nulu, nevyplněný nebo chybný údaj porovnání nevyhodnotí. <a href="https://foxcdn1.blob.core.windows.net/fox-media/23024/48k-halo-wireless-charger-instructions.pdf" rel="noopener noreferrer">Návod CEI230 (PDF)</a> · <a href="https://foxcdn1.blob.core.windows.net/fox-media/23023/96k-halo-wireless-charger-instructions.pdf" rel="noopener noreferrer">Návod CEI231 (PDF)</a>; ověřeno 24. 12. 2026.</p>
+<noscript><p class="note">Bez JavaScriptu zůstává zobrazena pouze výchozí ukázka, výsledek se nepřepočítá.</p></noscript>
 </section>
 <section class="section" aria-labelledby="wh"><h2 id="wh">Proč je Wh důležitější než samotné mAh?</h2><p class="lead">Kapacita v <strong>Wh</strong> říká, kolik energie je v akumulátoru. Údaj <strong>mAh</strong> bez známého napětí neumožní poctivé srovnání dvou zařízení: například článek, USB výstup a 12V zdroj mohou pracovat s jiným napětím. Pokud výrobce uvádí Wh na štítku, začněte právě tím. Zvolený výstup, elektronika a podmínky část energie spotřebují.</p><div class="note"><strong>Pozor:</strong> Žádná kalkulačka neurčí přesnou výdrž bez měření konkrétní sestavy. U bezpečnosti napájení vždy mají přednost štítek zařízení a aktuální návod výrobce.</div></section>
 <section class="section" aria-labelledby="solar"><h2 id="solar">Fox Halo Wireless 48K/96K a solární panel: co je skutečně ověřené?</h2><p>Výrobce Fox u modelů <strong>Halo 48K Wireless Power Pack</strong> a <strong>Halo 96K Wireless Power Pack</strong> uvádí vestavěné MPPT a podporu nabíjení solárním panelem do 80 W. Jde o konkrétní řadu <em>Wireless</em>, ne automaticky o každý starší zdroj Halo Power. Neznamená to, že je bezpečné zapojit jakýkoli 80W panel.</p>
@@ -60,12 +68,39 @@ a{color:#14583d;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{
 const ids=['phone-w','phone-h','lamp-w','lamp-h','other-w','other-h','nights'];
 const inputs=ids.map(id=>document.getElementById(id));
 const value=(id)=>{const n=Number(document.getElementById(id).value);return Number.isFinite(n)&&n>=0?n:0;};
+const limits={'phone-w':200,'phone-h':24,'lamp-w':200,'lamp-h':24,'other-w':500,'other-h':24,nights:3};
+const formatWh=n=>n.toLocaleString('cs-CZ',{maximumFractionDigits:1});
+function comparisonInputsValid(){
+  return ids.every(id=>{
+    const raw=String(document.getElementById(id).value).trim();
+    const n=Number(raw);
+    return raw!=='' && Number.isFinite(n) && n>=0 && n<=limits[id] &&
+      (id!=='nights'||(Number.isInteger(n)&&n>=1));
+  });
+}
+function displayModel(id, nominal, needed, valid){
+  let message='Nejdřív zadejte platnou spotřebu větší než 0 Wh.';
+  if(valid && needed>0){
+    const delta=nominal-needed;
+    if(Math.abs(delta)<0.05){
+      message='Prakticky na hranici vypočteného požadavku; nepočítejte s další rezervou.';
+    }else if(delta>0){
+      message='V modelu je nominální kapacita o '+formatWh(delta)+' Wh vyšší než požadavek.';
+    }else{
+      message='V modelu chybí '+formatWh(-delta)+' Wh jmenovité kapacity.';
+    }
+  }
+  document.getElementById(id).textContent=message;
+}
 function update(){
   const daily=value('phone-w')*Math.min(24,value('phone-h'))+value('lamp-w')*Math.min(24,value('lamp-h'))+value('other-w')*Math.min(24,value('other-h'));
   const days=Math.min(3,Math.max(1,value('nights')));
   const capacity=daily*days*1.25/0.80;
   document.getElementById('wh-result').textContent=Math.round(capacity).toLocaleString('cs-CZ')+' Wh';
   document.getElementById('wh-breakdown').textContent='Denní spotřeba '+Math.round(daily).toLocaleString('cs-CZ')+' Wh × '+days+(days===1?' den':' dny')+', s 25% rezervou a odhadovanou účinností 80 %.';
+  const valid=comparisonInputsValid();
+  displayModel('fox48-result',153.6,capacity,valid);
+  displayModel('fox96-result',307.2,capacity,valid);
 }
 inputs.forEach(input=>input.addEventListener('input',update));
 update();
