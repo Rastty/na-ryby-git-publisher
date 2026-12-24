@@ -1935,4 +1935,36 @@ jobs:
                   raise SystemExit('BLOCKED: public advisor hard-stop not independently visible')
               time.sleep(5)
           PY
-
+  pr-private-create-real-wp:
+    # Review-only integration: synthetic database and pinned upstream packages.
+    # This job cannot run on main/push/dispatch or access any production environment.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: changed
+        name: Select only private CREATE review changes
+        env:
+          NRY_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$NRY_BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git diff --name-only "$NRY_BASE_SHA" HEAD > "$RUNNER_TEMP/nry-private-review-paths.txt"
+          if grep -Eq '^docs/review/private-create-v1/|^\.github/workflows/guarded-deployer-push\.yml$' "$RUNNER_TEMP/nry-private-review-paths.txt"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Real pinned WordPress and Yoast synthetic draft only
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          php -l docs/review/private-create-v1/test-private-create-real-wp.php
+          bash -n docs/review/private-create-v1/test-private-create-real-wp.sh
+          bash docs/review/private-create-v1/test-private-create-real-wp.sh
