@@ -92,9 +92,18 @@ for filename in SCOPED:
         f'{filename}: specialized source trigger missing')
 
 for filename in CORE:
-    assert BOOTSTRAP in event_paths(
-        (WORKFLOWS / filename).read_text(encoding='utf8'), 'pull_request'
-    ), f'{filename}: core bootstrap coverage lost'
+    source = (WORKFLOWS / filename).read_text(encoding='utf8')
+    if filename == 'v5-php-contract.yml':
+        # The stable required check must run on every PR, not only bootstrap
+        # changes. Insist on the exact unfiltered trigger, not an empty parse
+        # caused by a missing or differently scoped pull_request event.
+        assert 'on:\n  pull_request:\n  push:\n' in source, (
+            f'{filename}: always-run required PR check lost')
+        assert not event_paths(source, 'pull_request'), (
+            f'{filename}: required PR check must not have a path filter')
+    else:
+        assert BOOTSTRAP in event_paths(source, 'pull_request'), (
+            f'{filename}: core bootstrap coverage lost')
 
 guard = (WORKFLOWS / 'guarded-deployer-push.yml').read_text(encoding='utf8')
 assert "if: github.event_name != 'pull_request'" in guard
