@@ -7,7 +7,9 @@ test "${RUNNER_OS:-}" = Linux
 test -n "${RUNNER_TEMP:-}" && test -d "$RUNNER_TEMP"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 tmp="$(mktemp -d "$RUNNER_TEMP/nry-private-create-synthetic.XXXXXXXX")"
-trap 'rm -rf -- "$tmp"' EXIT
+server_pid=''
+cleanup() { if [[ -n "$server_pid" ]]; then kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; fi; rm -rf -- "$tmp"; }
+trap cleanup EXIT
 cd "$tmp"
 # Public upstream archives, exact independently fetched bytes; no live article requests.
 curl --fail --silent --show-error --proto '=https' --max-time 100 --max-redirs 0 https://wordpress.org/wordpress-6.8.13.tar.gz -o wp.tar.gz
@@ -32,7 +34,7 @@ add_filter('pre_wp_mail', '__return_true', PHP_INT_MAX);
 PHP
 cat > wordpress/wp-config.php <<'PHP'
 <?php
-if (PHP_SAPI !== 'cli' || getenv('GITHUB_ACTIONS') !== 'true' || getenv('GITHUB_EVENT_NAME') !== 'pull_request' || !getenv('NRY_REVIEW_DB_PASSWORD')) exit(91);
+if ((PHP_SAPI !== 'cli' && (PHP_SAPI !== 'cli-server' || ($_SERVER['REMOTE_ADDR']??'') !== '127.0.0.1' || ($_SERVER['HTTP_HOST']??'') !== '127.0.0.1:9999')) || getenv('GITHUB_ACTIONS') !== 'true' || getenv('GITHUB_EVENT_NAME') !== 'pull_request' || !getenv('NRY_REVIEW_DB_PASSWORD')) exit(91);
 define('DB_NAME','nry_private_create_review');
 define('DB_USER','nry_review');
 define('DB_PASSWORD',getenv('NRY_REVIEW_DB_PASSWORD'));
@@ -40,7 +42,7 @@ define('DB_HOST','127.0.0.1');
 define('DB_CHARSET','utf8mb4');
 define('DB_COLLATE','');
 define('WP_HOME','https://na-ryby.eu'); // literal identity required by contract; never send HTTP
-define('WP_SITEURL','http://127.0.0.1:9999'); // no listening web server
+define('WP_SITEURL','http://127.0.0.1:9999'); // loopback synthetic fixture only
 define('WP_HTTP_BLOCK_EXTERNAL',true);
 define('DISABLE_WP_CRON',true);
 define('WP_AUTO_UPDATE_CORE',false);
@@ -56,3 +58,23 @@ flags=(-d allow_url_fopen=0 -d disable_functions=curl_exec,curl_multi_exec,fsock
 export NRY_REVIEW_WP_ROOT="$tmp/wordpress"
 php "${flags[@]}" "$here/test-private-create-real-wp.php" install
 php "${flags[@]}" "$here/test-private-create-real-wp.php" test
+
+# Exercise actual WordPress native Application Password authentication and JSON HTTP body
+# solely on loopback with synthetic credentials/content and fixture-only manifest.
+export NRY_REVIEW_TRANSPORT_FIXTURE="$tmp/private-transport.json"
+export NRY_REVIEW_PLUGIN_SOURCE="$here/private-create-v1.php"
+php "${flags[@]}" "$here/test-private-create-real-wp-transport.php" prepare
+cp "$here/test-private-create-real-wp-transport-mu.php" wordpress/wp-content/mu-plugins/nry-review-only-transport.php
+cat > "$tmp/router.php" <<'PHP'
+<?php
+if (PHP_SAPI !== 'cli-server' || ($_SERVER['REMOTE_ADDR']??'') !== '127.0.0.1' || ($_SERVER['HTTP_HOST']??'') !== '127.0.0.1:9999') { http_response_code(403); exit; }
+require __DIR__.'/wordpress/index.php';
+PHP
+php "${flags[@]}" -S 127.0.0.1:9999 -t "$tmp/wordpress" "$tmp/router.php" > "$tmp/transport-server.log" 2>&1 &
+server_pid=$!
+# Only loopback HTTP; Python never follows redirects and never logs credentials/body.
+python3 "$here/test-private-create-real-wp-transport.py"
+kill "$server_pid"
+wait "$server_pid" || true
+server_pid=''
+php "${flags[@]}" "$here/test-private-create-real-wp-transport.php" verify
