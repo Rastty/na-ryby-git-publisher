@@ -2,6 +2,7 @@ name: Na-Ryby Guarded Deployer Push-to-Deploy
 on:
   pull_request:
     paths:
+      - 'docs/review/private-create-v1/**'
       - 'manifest.json'
       - 'tests/test-carp-3m-54272-v8.php'
       - 'tests/test-54272-public-semantic.py'
@@ -654,6 +655,8 @@ jobs:
           python3 tests/test-deployer-trigger-parity.py
           php -l na-ryby-git-publisher.php
           php -l guarded-auto-publisher.php
+          php -l docs/review/private-create-v1/private-create-v1.php
+          php docs/review/private-create-v1/test-private-create-v1.php
           php -l cj-article-sid-v1.php
           php tests/test-cj-article-sid-v1.php
           php -l revir-archive-decision-entry-v1.php
