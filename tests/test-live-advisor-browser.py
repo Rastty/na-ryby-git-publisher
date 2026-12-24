@@ -6,7 +6,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from audit_live_advisor_browser import classify, classify_observed_local_ui, request_policy
+from audit_live_advisor_browser import (
+    classify, classify_observed_local_ui, passed, request_policy,
+)
 
 NOW = datetime(2026, 10, 31, 5, 0, tzinfo=timezone.utc)
 
@@ -58,6 +60,26 @@ class BrowserAuditContractTests(unittest.TestCase):
         # This is an observation in a quarantined browser, not permission to
         # lift the network restrictions or claim unrestricted product safety.
         self.assertEqual(snapshot["blocked_dynamic_get"], 11)
+
+    def test_exit_status_accepts_local_proof_and_rejects_every_other_verdict(self):
+        quarantined = {"blocked_third_party": 3, "blocked_non_get": 1,
+                       "blocked_dynamic_get": 11}
+        def outcome(**changes):
+            snapshot = {**safe(), **quarantined, **changes}
+            return passed({"state": classify(snapshot, NOW),
+                           "observed_local_ui_state": classify_observed_local_ui(snapshot, NOW)})
+        self.assertTrue(outcome())
+        for changes in (
+            {"visible_cards": 1}, {"scenarios_with_offers": 1},
+            {"rendered_scenarios_with_unapproved_links": 1},
+            {"rendered_scenario_count": 107}, {"engine_errors": 1},
+            {"blocked_synthetic_requests": 1}, {"visible_guidance": False},
+            {"price_visible_until": "2026-12-31T00:00:00Z"},
+        ):
+            with self.subTest(changes=changes):
+                self.assertFalse(outcome(**changes))
+        self.assertFalse(passed({"state": "RUNTIME_UNVERIFIABLE",
+                                 "observed_local_ui_state": "LOCAL_UI_UNVERIFIABLE"}))
 
     def test_quarantined_ui_verdict_fails_closed_on_real_safety_regression(self):
         for key, value in (

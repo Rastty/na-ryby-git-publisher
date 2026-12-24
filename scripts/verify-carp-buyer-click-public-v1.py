@@ -2,14 +2,17 @@
 """Independent GET-only evidence for existing carp buyer outbound telemetry.
 
 No merchant requests, clicks, analytics events, cookies or WordPress writes.
-Count existing merchant link shape only; it does not prove affiliate credit.
+Count the existing shop links only: since the 6 December 2026 link correction
+they go through this site's own CJ property to Chyť a pusť. The link shape does
+not prove a commission.
 """
 import hashlib
 import json
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -22,6 +25,28 @@ ASSET = '/wp-content/plugins/na-ryby-git-publisher/assets/nry-buyer-clicks-v1.js
 VERSION = 'ver=1.11.7'
 BASELINE_VERSION = 'ver=1.11.6'
 MARKER = 'data-nry-carp-choice-before-shop="v1"'
+SHOP = 'www.chytapust.cz'
+# Same hosts and property as `cj_product_link` in assets/nry-buyer-clicks-v1.js.
+CJ_HOSTS = frozenset({'www.kqzyfj.com', 'www.tkqlhce.com', 'www.jdoqocy.com',
+                      'www.dpbolvw.net', 'www.anrdoezrs.net'})
+CJ_PATH = re.compile(r'/click-8287231-[0-9]{6,16}')
+
+
+def plain_https(parts):
+    return (parts.scheme == 'https' and not parts.username
+            and not parts.password and not parts.port)
+
+
+def is_own_cj_shop_link(href):
+    parts = urlsplit(href)
+    if (not plain_https(parts) or parts.netloc not in CJ_HOSTS
+            or not CJ_PATH.fullmatch(parts.path)):
+        return False
+    targets = parse_qs(parts.query).get('url', [])
+    if len(targets) != 1:
+        return False
+    target = urlsplit(targets[0])
+    return plain_https(target) and target.netloc == SHOP and len(target.path) > 1
 
 
 class PublicPage(HTMLParser):
@@ -42,12 +67,8 @@ class PublicPage(HTMLParser):
                     or (not parts.scheme and not parts.netloc and src.startswith('/'))):
                 if parts.path == ASSET and not parts.fragment:
                     self.asset_versions.append(parts.query)
-        if tag == 'a':
-            parts = urlsplit(values.get('href') or '')
-            if (parts.scheme == 'https' and parts.netloc == 'www.chytapust.cz'
-                    and len(parts.path) > 1 and not parts.username
-                    and not parts.password and not parts.port):
-                self.merchant_links += 1
+        if tag == 'a' and is_own_cj_shop_link(values.get('href') or ''):
+            self.merchant_links += 1
 
 
 def verify(html, *, after, public_js=b'', reviewed_js=b''):
@@ -69,7 +90,7 @@ def verify(html, *, after, public_js=b'', reviewed_js=b''):
     return {
         'state': 'PUBLIC_CARP_BUYER_CLICK_ASSET_VERIFIED' if after
                  else 'PUBLIC_CARP_BUYER_CLICK_PREFLIGHT',
-        'existing_direct_merchant_ctas': page.merchant_links,
+        'existing_cj_merchant_ctas': page.merchant_links,
         'exact_script_version': VERSION if after else None,
         'installed_asset_byte_identical': after,
         'merchantRequests': 0, 'syntheticClicks': 0, 'wordpressWrites': 0,

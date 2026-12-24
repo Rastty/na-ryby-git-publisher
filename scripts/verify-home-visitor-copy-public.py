@@ -8,8 +8,12 @@ No merchant traffic, synthetic clicks, WordPress content writes or analytics.
 import json
 import sys
 from html.parser import HTMLParser
+from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import Request
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from readonly_urlopen_retry import guarded_urlopen
 
 HOME = "https://na-ryby.eu/"
 SOURCE = 'data-nry-home-trust="source-bound-118641-20261109-v1"'
@@ -103,17 +107,12 @@ def verify(html, preflight=False):
     }
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, request, fp, code, message, headers, newurl):
-        return None
-
-
 def fetch_public():
     req = Request(HOME, headers={
         "User-Agent": "NaRybyHomeVisitorCopyPublicReadOnly/1.0",
         "Accept": "text/html", "Cache-Control": "no-cache",
     })
-    with build_opener(NoRedirect).open(req, timeout=26) as response:
+    with guarded_urlopen(req, timeout=26) as response:
         if (response.status != 200 or response.geturl() != HOME
                 or "text/html" not in response.headers.get("Content-Type", "").lower()):
             raise ValueError("UNTRUSTED_PUBLIC_RESPONSE")
