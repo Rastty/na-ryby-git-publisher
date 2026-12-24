@@ -78,3 +78,7 @@ kill "$server_pid"
 wait "$server_pid" || true
 server_pid=''
 php "${flags[@]}" "$here/test-private-create-real-wp-transport.php" verify
+
+# Separate isolated *experimental* transactional promotion/rollback; server stopped.
+# No live endpoint, no production contract change; failure means keep CAS HOLD.
+php "${flags[@]}" "$here/test-private-create-real-wp-cas.php" experiment
