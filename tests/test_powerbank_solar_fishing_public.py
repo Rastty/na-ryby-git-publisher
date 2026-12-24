@@ -42,6 +42,7 @@ class PowerGuidePublicAuditContract(unittest.TestCase):
                                 'href="https://www.dpbolvw.net/click-000?u=https://www.foxint.com/', 1)
         self.assertFalse(AUDIT.validate(changed, ENTRY, AUDIT.SHA)["guide_has_no_affiliate_click_host"])
         self.assertFalse(AUDIT.validate(GUIDE.replace('data-nry-whcalc="v1"', ''), ENTRY, AUDIT.SHA)["calculator"])
+        self.assertFalse(AUDIT.validate(GUIDE.replace('data-nry-fox-compare="v1"', ''), ENTRY, AUDIT.SHA)["model_comparison"])
 
     def test_long_wordpress_entry_allowed_but_guide_stays_strict(self):
         class FakeResponse:

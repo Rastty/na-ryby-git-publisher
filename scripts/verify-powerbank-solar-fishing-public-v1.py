@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 
 GUIDE = "https://na-ryby.eu/powerbanka-nebo-solarni-panel-na-ryby/"
 ENTRY = "https://na-ryby.eu/zavazeci-lodky-pro-rybare/"
-SHA = "6a8823edae2ed37f041ec0b800afc548a144d4bedd3f4756956393c8a53671ee"
+SHA = "6a8a8ec657c0e2b178fe21348e658bc98c0cfdbdcb8058e63c50c160f4a5e607"
 MAX_GUIDE_BYTES = 200_000
 # The existing WordPress entry article contains a full long-form page shell.
 # Keep the exact new guide tightly bounded, but allow the legacy entry its own cap.
@@ -73,6 +73,8 @@ def validate(guide_html, entry_html, signature):
         "route_marker": guide.body_markers == ["v1"],
         "canonical": guide.canonical == [GUIDE],
         "calculator": guide_html.count('data-nry-whcalc="v1"') == 1,
+        "model_comparison": guide_html.count('data-nry-fox-compare="v1"') == 1 and
+            guide_html.count('id="fox48-result"') == 1 and guide_html.count('id="fox96-result"') == 1,
         "source_fox_48k": any("fox-halo-48k-wireless-power-pack" in x for x in guide.hrefs),
         "source_fox_96k": any("fox-halo-96k-wireless-power-pack" in x for x in guide.hrefs),
         "entry_discoverability": entry.hrefs.count(GUIDE) == 1,

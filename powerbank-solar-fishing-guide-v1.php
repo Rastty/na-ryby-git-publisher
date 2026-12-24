@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) { exit; }
 final class NRY_Powerbank_Solar_Fishing_Guide_V1 {
     const SLUG = 'powerbanka-nebo-solarni-panel-na-ryby';
     const URL = 'https://na-ryby.eu/powerbanka-nebo-solarni-panel-na-ryby/';
-    const ASSET_SHA256 = '6a8823edae2ed37f041ec0b800afc548a144d4bedd3f4756956393c8a53671ee';
+    const ASSET_SHA256 = '6a8a8ec657c0e2b178fe21348e658bc98c0cfdbdcb8058e63c50c160f4a5e607';
     const ENTRY_POST = 61257;
     const ENTRY_SLUG = 'zavazeci-lodky-pro-rybare';
     const ENTRY_MODIFIED_GMT = '2026-12-06 15:29:38';
