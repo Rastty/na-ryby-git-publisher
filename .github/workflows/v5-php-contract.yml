@@ -1,14 +1,6 @@
 name: Publisher V5-V7 PHP Contract
 on:
   pull_request:
-    paths:
-      - 'na-ryby-git-publisher.php'
-      - 'manifest.json'
-      - 'tests/**'
-      - 'buyer-click-telemetry-v1.php'
-      - 'assets/nry-buyer-clicks-v1.js'
-      - '.github/workflows/v5-php-contract.yml'
-      - '.github/workflows/**'
   push:
     branches: [main]
     paths:
