@@ -6,9 +6,12 @@ test "${GITHUB_EVENT_NAME:-}" = pull_request
 test "${RUNNER_OS:-}" = Linux
 test -n "${RUNNER_TEMP:-}" && test -d "$RUNNER_TEMP"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+php -l "$here/../../../native-shared-writer-lock.php"
+php -l "$here/test-shared-lock-myisam.php"
 tmp="$(mktemp -d "$RUNNER_TEMP/nry-private-create-synthetic.XXXXXXXX")"
 server_pid=''
-cleanup() { if [[ -n "$server_pid" ]]; then kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; fi; rm -rf -- "$tmp"; }
+db_container=''
+cleanup() { if [[ -n "$server_pid" ]]; then kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true; fi; if [[ "$db_container" =~ ^[a-f0-9]{64}$ ]]; then docker rm -f -v "$db_container" >/dev/null 2>&1 || true; fi; rm -rf -- "$tmp"; }
 trap cleanup EXIT
 cd "$tmp"
 # Public upstream archives, exact independently fetched bytes; no live article requests.
@@ -20,11 +23,22 @@ unzip -q yoast.zip -d wordpress/wp-content/plugins
 test -f wordpress/wp-load.php
 test -f wordpress/wp-content/plugins/wordpress-seo/wp-seo.php
 php -r 'if (!extension_loaded("mysqli")) exit(1); echo "PHP ".PHP_VERSION." (runner only)\n";'
-# Standard ephemeral Ubuntu runner MySQL service (no existing site data, no production secrets).
-sudo systemctl start mysql.service
-mysql -h127.0.0.1 -uroot -proot -N -e 'SELECT VERSION()'
+# Exact official MariaDB 10.11.18 amd64 image on the ephemeral PR runner only.
+# https://hub.docker.com/layers/library/mariadb/10.11.18/images/sha256-161be354206906ea8584929bde5ac59cdce0770fbfd5dd76131429f7dd80aab5
+# No production secrets, host bind only 127.0.0.1, disposable volume/user scoped to test DB.
+sudo systemctl stop mysql.service
 export NRY_REVIEW_DB_PASSWORD="$(openssl rand -hex 24)"
-mysql -h127.0.0.1 -uroot -proot -e "CREATE DATABASE nry_private_create_review CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER 'nry_review'@'127.0.0.1' IDENTIFIED BY '$NRY_REVIEW_DB_PASSWORD'; GRANT ALL PRIVILEGES ON nry_private_create_review.* TO 'nry_review'@'127.0.0.1';"
+export MARIADB_PASSWORD="$NRY_REVIEW_DB_PASSWORD"
+db_container="$(docker run -d --rm -p 127.0.0.1:3306:3306   -e MARIADB_RANDOM_ROOT_PASSWORD=1 -e MARIADB_DATABASE=nry_private_create_review   -e MARIADB_USER=nry_review -e MARIADB_PASSWORD   docker.io/library/mariadb@sha256:161be354206906ea8584929bde5ac59cdce0770fbfd5dd76131429f7dd80aab5)"
+unset MARIADB_PASSWORD
+[[ "$db_container" =~ ^[a-f0-9]{64}$ ]]
+version=''
+for attempt in $(seq 1 60); do
+  if version="$(MYSQL_PWD="$NRY_REVIEW_DB_PASSWORD" mysql --protocol=tcp -h127.0.0.1 -unry_review -D nry_private_create_review --connect-timeout=2 -N -e 'SELECT VERSION()' 2>/dev/null)"; then break; fi
+  sleep 1
+done
+[[ "$version" == 10.11.18-MariaDB* ]]
+printf 'Synthetic MariaDB %s (isolated; version checked)\n' "$version"
 mkdir -p wordpress/wp-content/mu-plugins
 cat > wordpress/wp-content/mu-plugins/nry-review-only-no-http.php <<'PHP'
 <?php
@@ -79,6 +93,12 @@ wait "$server_pid" || true
 server_pid=''
 php "${flags[@]}" "$here/test-private-create-real-wp-transport.php" verify
 
+# Dedicated disposable MyISAM claim fixture, not content promotion or live parity.
+php "${flags[@]}" "$here/test-shared-lock-myisam.php" experiment
+
 # Separate isolated *experimental* transactional promotion/rollback; server stopped.
 # No live endpoint, no production contract change; failure means keep CAS HOLD.
 php "${flags[@]}" "$here/test-private-create-real-wp-cas.php" experiment
+
+# Final isolated production-engine draft-only experiment (never production tables).
+php "${flags[@]}" "$here/test-private-create-real-wp.php" myisam

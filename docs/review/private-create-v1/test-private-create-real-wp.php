@@ -22,7 +22,7 @@ if ($mode==='install') {
     update_option('active_plugins',array('wordpress-seo/wp-seo.php'));
     exit;
 }
-if ($mode!=='test') exit(92);
+if (!in_array($mode,array('test','myisam'),true)) exit(92);
 define('REST_REQUEST',true);
 require $root.'/wp-load.php';
 require __DIR__.'/private-create-v1.php';
@@ -32,12 +32,29 @@ must(defined('WPSEO_VERSION')&&WPSEO_VERSION==='26.3','exact Yoast plugin loaded
 must(home_url('/')==='https://na-ryby.eu/','exact synthetic canonical identity without public HTTP');
 $actor=get_user_by('login','nry_fixture_admin');
 must($actor && user_can($actor,'manage_options')&&user_can($actor,'publish_posts'),'native actor');
-$author_result=wp_insert_user(array('user_login'=>'nry_fixture_author','user_pass'=>wp_generate_password(24),'user_email'=>'author@example.invalid','role'=>'author'));
-must(!is_wp_error($author_result)&&is_int($author_result)&&$author_result>0,'synthetic author');
-$author=$author_result;
-$term=wp_insert_term('Synthetic only','category',array('slug'=>'synthetic-only'));
-must(!is_wp_error($term),'synthetic category');
-$cat=(int)$term['term_id'];
+if ($mode==='myisam') {
+    // This is the disposable fixture database alone, after all other experiments.
+    // The production website, its database and its storage are never touched.
+    global $wpdb;
+    must(DB_USER==='nry_review'&&WP_ENVIRONMENT_TYPE==='local'&&DISABLE_WP_CRON&&WP_HTTP_BLOCK_EXTERNAL&&$wpdb->prefix==='nry_review_','MyISAM synthetic scope only');
+    foreach (array('nry_review_posts','nry_review_postmeta','nry_review_term_relationships','nry_review_term_taxonomy','nry_review_options') as $table) {
+        must($wpdb->query("ALTER TABLE `$table` ENGINE=MyISAM")!==false,'convert one disposable fixture table');
+        $engine=$wpdb->get_var($wpdb->prepare("SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s AND TABLE_NAME=%s",DB_NAME,$table));
+        must($engine==='MyISAM','actual synthetic MyISAM table');
+    }
+    $a=get_user_by('login','nry_fixture_author');
+    $term=get_term_by('slug','synthetic-only','category');
+    must($a && $term,'reuse only synthetic author/category');
+    $author=(int)$a->ID;
+    $cat=(int)$term->term_id;
+} else {
+    $author_result=wp_insert_user(array('user_login'=>'nry_fixture_author','user_pass'=>wp_generate_password(24),'user_email'=>'author@example.invalid','role'=>'author'));
+    must(!is_wp_error($author_result)&&is_int($author_result)&&$author_result>0,'synthetic author');
+    $author=$author_result;
+    $term=wp_insert_term('Synthetic only','category',array('slug'=>'synthetic-only'));
+    must(!is_wp_error($term),'synthetic category');
+    $cat=(int)$term['term_id'];
+}
 wp_set_current_user($actor->ID);
 update_option('nry_gp_auto_enabled_v1','yes',false);
 $dispatch=new ReflectionMethod(NRY_Private_Create_Reviewed_V1::class,'dispatch'); // fixture only, NOT an exposed route
@@ -66,6 +83,19 @@ function run_case($tag,$actor,$author,$cat,$status,$dispatch,$modify=null) {
 }
 function row_option($m,$suffix) {
     return get_option('nry_reviewed_create_v1_'.$suffix.'_'.hash('sha256',$m['release_id']),false);
+}
+if ($mode==='myisam') {
+    [$m,$req,$c,$r]=run_case('myisam-exact',$actor->ID,$author,$cat,'draft_verified_publish_hold_cas_unproven',$dispatch);
+    $id=$r['post_id']; $p=get_post($id);
+    must($id>0&&$p&&$p->post_status==='draft'&&$p->post_name===$c['slug']&&$p->post_content===$c['content_html']&&$p->post_title===$c['title'],'MyISAM exact draft/raw Unicode/quotes');
+    must((int)$p->post_author===$author&&wp_get_post_categories($id)===array($cat),'MyISAM exact author/category');
+    must(get_post_meta($id,'_yoast_wpseo_title',true)===$c['seo_title']&&get_post_meta($id,'_yoast_wpseo_metadesc',true)===$c['seo_description'],'MyISAM exact Yoast metadata raw');
+    must(row_option($m,'snapshot')['prior']==='absent'&&row_option($m,'receipt')['post_id']===$id,'MyISAM immutable absence and receipt');
+    must($dispatch->invoke(null,$m,$req)['status']==='one_use_already_consumed','MyISAM replay rejected');
+    must(NRY_Shared_Claim_V1::absent(NRY_Private_Create_Reviewed_V1::LOCK),'MyISAM own lock released');
+    must((int)$GLOBALS['wpdb']->get_var("SELECT COUNT(*) FROM {$GLOBALS['wpdb']->posts} WHERE post_name LIKE 'nry-fixture-%' AND post_status='publish'")===0,'no fixture publicly promoted after MyISAM draft');
+    echo "PASS synthetic MariaDB/MyISAM actual WordPress draft only. No live or public promotion proof.\n";
+    exit;
 }
 [$m,$req,$c]=fixture('disabled',$actor->ID,$author,$cat);
 must(NRY_Private_Create_Reviewed_V1::rest_permission($req)===false,'public handler remains disarmed');

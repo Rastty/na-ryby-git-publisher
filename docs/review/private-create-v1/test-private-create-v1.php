@@ -1,6 +1,7 @@
 <?php
 /** Synthetic WordPress API double, no network, no database, no article data. */
 define('ABSPATH', '/synthetic/');
+define('ARRAY_A','ARRAY_A');
 define('WPSEO_VERSION','synthetic');
 define('REST_REQUEST',true);
 $_SERVER['REQUEST_METHOD']='POST';
@@ -49,7 +50,8 @@ function sanitize_text_field($s){return trim(strip_tags($s));}
 function sanitize_title($s){return strtolower(preg_replace('/[^a-z0-9-]/i','',$s));}
 function wp_kses_post($s){return g()['bad_kses']?strip_tags($s):preg_replace('/<script\b[^>]*>.*?<\/script>/is','',$s);}
 function wp_slash($x){return $x;}
-function wp_generate_uuid4(){return 'fixture-lock';}
+function wp_generate_uuid4(){return '11111111-1111-4111-8111-111111111111';}
+function wp_cache_delete($key,$group){return true;}
 function is_wp_error($o){return $o instanceof WP_Error;}
 function get_option($k,$d=false){
     $g=&g();
@@ -79,15 +81,49 @@ function update_option($k,$v,$autoload=false){
 function delete_option($k){$g=&g();unset($g['opts'][$k]);return true;}
 final class MockDB {
     public $posts='wp_posts';
+    public $options='wp_options';
     public $last_error='';
+    private $args=array();
     public function esc_like($s){return addcslashes($s,'_%\\');}
     public function prepare($fmt,...$args){
         // Recheck after draft insert must exclude ONLY the owned post.
-        if (g()['post'] && $args[0]!==8001) throw new RuntimeException('owned id not excluded from collision query');
+        if (str_starts_with($fmt,'SELECT ID') && g()['post'] && $args[0]!==8001)
+            throw new RuntimeException('owned id not excluded from collision query');
+        $this->args=$args;
         return $fmt;
     }
     public function get_var($q){$this->last_error=g()['db_error']?'synthetic error':'';return g()['collision']?321:null;}
+    public function get_results($q,$type){
+        $this->last_error='';
+        if (str_starts_with($q,'SHOW INDEX'))
+            return array(array('Key_name'=>'option_name','Non_unique'=>'0','Seq_in_index'=>'1','Column_name'=>'option_name','Sub_part'=>null));
+        if (!str_starts_with($q,'SELECT option_name, option_value')) throw new RuntimeException('unexpected query');
+        $key=$this->args[0];
+        if (g()['snapshot_readback_error']&&str_contains($key,'_snapshot_')&&isset(g()['opts'][$key])) {
+            $this->last_error='synthetic readback error';return null;
+        }
+        if (!array_key_exists($key,g()['opts'])) return array();
+        $value=g()['opts'][$key];
+        return array(array('option_name'=>$key,'option_value'=>is_array($value)?serialize($value):$value));
+    }
+    public function suppress_errors($value){return false;}
+    public function query($q){
+        $this->last_error='';
+        if (str_starts_with($q,'INSERT INTO')) {
+            if (add_option($this->args[0],unserialize($this->args[1],array('allowed_classes'=>false)),'','no')) return 1;
+            $this->last_error='synthetic duplicate or blocked';return false;
+        }
+        if (str_starts_with($q,'DELETE FROM')) {
+            $key=$this->args[0];
+            if($key===$this->args[1] && isset(g()['opts'][$key]) && serialize(g()['opts'][$key])===$this->args[2]){
+                delete_option($key); return 1;
+            }
+            return 0;
+        }
+        throw new RuntimeException('unexpected mutation');
+    }
 }
+
 function wp_insert_post($a,$err=true){
     $g=&g();$g['insert_count']++;$g['event_log'][]='insert_draft';
     $snapshot=false;

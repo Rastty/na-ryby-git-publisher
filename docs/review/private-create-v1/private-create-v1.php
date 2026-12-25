@@ -7,6 +7,7 @@
  * The current source cannot authorize a draft, let alone publish.
  */
 if (!defined('ABSPATH')) { exit; }
+require_once dirname(__DIR__,3).'/native-shared-writer-lock.php'; // review tree only
 
 final class NRY_Private_Create_Reviewed_V1 {
     const SITE = 'https://na-ryby.eu';
@@ -81,7 +82,7 @@ final class NRY_Private_Create_Reviewed_V1 {
 
     /** Respect the actual guarded-auto publisher's administrator disable and safety stop. */
     private static function running() {
-        return get_option(self::ENABLED,'no') === 'yes';
+        return NRY_Shared_Claim_V1::mode() === 'enabled';
     }
 
     // Proposed permission callback only. Nothing here registers a route or hook.
@@ -167,9 +168,9 @@ final class NRY_Private_Create_Reviewed_V1 {
             && defined('WPSEO_VERSION') && $author && (int)$author->ID===$m['author_id']
             && !is_wp_error($term) && is_array($term) && (int)($term['term_id']??0)===$m['category_id']
             && !self::collision($m['slug'],$c['title'])
-            && get_option(self::option_name($m,'receipt'),false) === false
-            && get_option(self::option_name($m,'snapshot'),false) === false
-            && ($inside_lock || get_option(self::LOCK,false) === false);
+            && NRY_Shared_Claim_V1::absent(self::option_name($m,'receipt'))
+            && NRY_Shared_Claim_V1::absent(self::option_name($m,'snapshot'))
+            && ($inside_lock || NRY_Shared_Claim_V1::absent(self::LOCK));
     }
 
     /** Conservative site-wide collision query across all statuses/types, incl. trash suffixes. */
@@ -185,9 +186,7 @@ final class NRY_Private_Create_Reviewed_V1 {
     }
 
     private static function owns_lock($token) {
-        $held=get_option(self::LOCK,false);
-        return is_array($held) && ($held['token']??'')===$token
-            && is_int($held['expires']??null) && $held['expires']>time();
+        return NRY_Shared_Claim_V1::owns($token);
     }
 
     private static function same_post($id,$m,$c,$status) {
@@ -207,7 +206,7 @@ final class NRY_Private_Create_Reviewed_V1 {
             'candidate_sha256'=>$m['candidate_sha256'],'at_utc'=>gmdate('c'));
         try {
             update_option(self::option_name($m,'receipt'),$r,false);
-            if (get_option(self::option_name($m,'receipt'),false) === $r)
+            if (NRY_Shared_Claim_V1::matches(self::option_name($m,'receipt'),$r))
                 return self::result($status,$id);
         } catch (\Throwable $e) { /* Sanitized failure, no error/HTML response. */ }
         return self::result('receipt_persistence_failed_manual_review',$id);
@@ -226,13 +225,13 @@ final class NRY_Private_Create_Reviewed_V1 {
         if (!self::running()) return self::result('publisher_disabled');
         $c=self::decode($raw,$m);
         if (!$c) return self::result('candidate_mismatch_or_unsafe');
-        if (get_option(self::option_name($m,'receipt'),false)!==false
-            || get_option(self::option_name($m,'snapshot'),false)!==false) {
+        if (!NRY_Shared_Claim_V1::absent(self::option_name($m,'receipt'))
+            || !NRY_Shared_Claim_V1::absent(self::option_name($m,'snapshot'))) {
             return self::result('one_use_already_consumed');
         }
         if (!self::ready($m,$c)) return self::result('preflight_blocked');
-        $token=wp_generate_uuid4();
-        if (!add_option(self::LOCK,array('token'=>$token,'expires'=>time()+600),'','no'))
+        $token=NRY_Shared_Claim_V1::acquire();
+        if (!$token)
             return self::result('writer_lock_busy');
         $id=0;
         try {
@@ -245,7 +244,7 @@ final class NRY_Private_Create_Reviewed_V1 {
                 'slug'=>$m['slug'],'candidate_sha256'=>$m['candidate_sha256'],
                 'release_id'=>$m['release_id'],'at_utc'=>gmdate('c'));
             $sn=self::option_name($m,'snapshot');
-            if (!add_option($sn,$snap,'','no') || get_option($sn,false)!==$snap)
+            if (!NRY_Shared_Claim_V1::claim_snapshot($sn,$snap) || !NRY_Shared_Claim_V1::matches($sn,$snap))
                 return self::result('snapshot_persistence_failed');
             // Recheck authority/stop/lock and apparent prior absence after the
             // snapshot, immediately before the only permitted synthetic write.
@@ -275,8 +274,7 @@ final class NRY_Private_Create_Reviewed_V1 {
         } catch (\Throwable $e) {
             return self::save_receipt($m,'exception_manual_review',$id);
         } finally {
-            $held=get_option(self::LOCK,false);
-            if (is_array($held) && ($held['token']??'')===$token) delete_option(self::LOCK);
+            NRY_Shared_Claim_V1::release($token);
         }
     }
 }
