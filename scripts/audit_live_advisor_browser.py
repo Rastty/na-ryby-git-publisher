@@ -185,6 +185,41 @@ def classify(snapshot, now):
 
 
 
+# Products the owner confirmed as in stock on 2026-12-25 and approved for
+# price-free display (prometheus-growth-os PR 3258). Any other card, a price or
+# another link target is still reported as an exposed expired offer.
+VERIFIED_OFFER_PATHS = (
+    "/Volnobezna-brzda-203/Delphin-Navijak-Bingo-6T-DP-6000",
+    "/Predni-brzda-211/Delphin-Navijak-Magix-6T-DP-6000",
+    "/Feederove-pruty-1620/Delphin-Prut-Wasabi-Feeder-NXT-270cm-80g",
+    "/Predni-brzda-211/Delphin-Navijak-Technix-2T-DP-2000",
+    "/Predni-brzda-211/Delphin-Navijak-Elixir-3T-3000",
+)
+VERIFIED_OFFERS_STATE = "OBSERVED_108_UI_VERIFIED_PRICE_FREE_OFFERS_ONLY"
+
+
+def without_verified_offers(snapshot):
+    """Copy with verified cards discounted, or None when any card is unverified."""
+    cards = snapshot.get("rendered_scenarios_with_cards")
+    if (type(cards) is not int or cards < 1
+            or snapshot.get("rendered_scenarios_with_verified_offers") != cards
+            or snapshot.get("scenarios_with_offers") != cards
+            or snapshot.get("rendered_scenarios_with_external_clickouts") != cards
+            or snapshot.get("rendered_scenarios_with_unapproved_links") != cards):
+        return None
+    clean = dict(snapshot)
+    for key in ("scenarios_with_offers", "visible_cards", "visible_clickouts",
+                "visible_external_clickouts", "rendered_cards",
+                "rendered_external_clickouts", "rendered_scenarios_with_cards",
+                "rendered_scenarios_with_external_clickouts",
+                "rendered_scenarios_with_unapproved_links"):
+        clean[key] = 0
+    funnel = clean.get("synthetic_funnel_events")
+    if isinstance(funnel, dict) and type(funnel.get("offer_view")) is int:
+        clean["synthetic_funnel_events"] = {**funnel, "offer_view": 0}
+    return clean
+
+
 def classify_observed_local_ui(snapshot, now):
     """Additional quarantined-browser evidence, never a production-safe verdict.
 
@@ -216,6 +251,10 @@ def classify_observed_local_ui(snapshot, now):
     isolated = dict(snapshot)
     for key in ("blocked_third_party", "blocked_non_get", "blocked_dynamic_get"):
         isolated[key] = 0
+    verified_only = without_verified_offers(isolated)
+    if (verified_only is not None
+            and classify(verified_only, now) == "EXPIRED_OFFERS_SUPPRESSED"):
+        return VERIFIED_OFFERS_STATE
     strict_local_result = classify(isolated, now)
     if strict_local_result == "EXPIRED_OFFERS_SUPPRESSED":
         return "OBSERVED_108_UI_SAFE_ONLY_NETWORK_DEPENDENCIES_UNVERIFIED"
@@ -233,8 +272,9 @@ def passed(report):
     108-scenario proof; the strict state stays in the report unchanged.
     """
     return (report["state"] == "EXPIRED_OFFERS_SUPPRESSED"
-            or report["observed_local_ui_state"]
-            == "OBSERVED_108_UI_SAFE_ONLY_NETWORK_DEPENDENCIES_UNVERIFIED")
+            or report["observed_local_ui_state"] in (
+                "OBSERVED_108_UI_SAFE_ONLY_NETWORK_DEPENDENCIES_UNVERIFIED",
+                VERIFIED_OFFERS_STATE))
 
 
 def inspect_browser():
@@ -384,14 +424,14 @@ def inspect_browser():
             # Exercise the actual visitor renderer for every option combination,
             # not only the deterministic engine. No merchant clicks or WP writes.
             # Suppress synthetic GA4 events so this QA cannot pollute funnels.
-            rendered = page.evaluate("""() => {
+            rendered = page.evaluate("""verifiedPaths => {
               // Keep the local-only gtag counter installed for all 108 forms.
               const root = document.querySelector('.nry-setup');
               const form = root?.querySelector('form');
               const panel = root?.querySelector('[data-nry-results]');
               const engine = window.NaRybySetupEngine;
               const keys = ['style', 'water', 'travel', 'experience', 'budget'];
-              let count = 0, guidance = 0, matching = 0, matchingGuides = 0, unexpectedLinks = 0, unexpectedActions = 0, cards = 0, external = 0, errors = 0;
+              let count = 0, guidance = 0, matching = 0, matchingGuides = 0, unexpectedLinks = 0, unexpectedActions = 0, cards = 0, verifiedOffers = 0, external = 0, errors = 0;
               if (!form || !panel || !engine?.OPTIONS) {
                 return {rendered_scenario_count: 0, rendered_scenario_errors: 1};
               }
@@ -478,6 +518,23 @@ def inspect_browser():
                     if (!exactCopy || panel.querySelector('[onclick], [data-href], [data-url], [ping], [download], [formaction], form')) unexpectedActions++;
                     if (matches && guidesMatch && panel.textContent.trim().length > 100) guidance++;
                     if (panel.querySelector('.nry-offer, .nry-offer__cta')) cards++;
+                    // Every non-guide link must be the single link of a verified,
+                    // price-free card that goes to the approved CJ destination.
+                    const offers = [...panel.querySelectorAll('.nry-offer')];
+                    const offerLinks = allResultLinks.filter(link => !actualGuides.includes(link));
+                    if (offers.length > 0 && offerLinks.length === offers.length
+                        && offers.every((card, i) => {
+                          const target = new URL(offerLinks[i].href);
+                          const merchant = new URL(target.searchParams.get('url'));
+                          return card.contains(offerLinks[i])
+                            && offerLinks[i].relList.contains('sponsored')
+                            && !/\\d\\s*Kč/.test(card.textContent)
+                            && target.protocol === 'https:'
+                            && target.pathname === '/click-8287231-15734253'
+                            && target.searchParams.size === 1
+                            && merchant.origin === 'https://www.chytapust.cz'
+                            && !merchant.search && verifiedPaths.includes(merchant.pathname);
+                        })) verifiedOffers++;
                     if ([...panel.querySelectorAll('a[href]')].some(a => {
                       try { return new URL(a.href, location.href).origin !== location.origin; }
                       catch (_) { return true; }
@@ -500,10 +557,11 @@ def inspect_browser():
                 rendered_scenarios_with_unapproved_links: unexpectedLinks,
                 rendered_scenarios_with_unapproved_actions: unexpectedActions,
                 rendered_scenarios_with_cards: cards,
+                rendered_scenarios_with_verified_offers: verifiedOffers,
                 rendered_scenarios_with_external_clickouts: external,
                 rendered_scenario_errors: errors
               };
-            }""")
+            }""", list(VERIFIED_OFFER_PATHS))
             snapshot.update(rendered)
             # Counts only; no event properties or personal inputs leave browser QA.
             snapshot["synthetic_funnel_events"] = page.evaluate(

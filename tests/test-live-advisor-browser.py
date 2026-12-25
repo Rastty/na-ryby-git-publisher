@@ -50,6 +50,30 @@ def safe():
 
 class BrowserAuditContractTests(unittest.TestCase):
 
+    def test_only_fully_verified_price_free_offers_pass(self):
+        live = {**safe(), "blocked_third_party": 3, "blocked_non_get": 1,
+                "blocked_dynamic_get": 11, "visible_cards": 1,
+                "visible_clickouts": 1, "visible_external_clickouts": 1,
+                "rendered_cards": 1, "rendered_external_clickouts": 1}
+        for key in ("scenarios_with_offers", "rendered_scenarios_with_cards",
+                    "rendered_scenarios_with_verified_offers",
+                    "rendered_scenarios_with_external_clickouts",
+                    "rendered_scenarios_with_unapproved_links"):
+            live[key] = 76
+        def verdict(**changes):
+            snapshot = {**live, **changes}
+            state = classify_observed_local_ui(snapshot, NOW)
+            return state, passed({"state": classify(snapshot, NOW),
+                                  "observed_local_ui_state": state})
+        self.assertEqual(verdict(), ("OBSERVED_108_UI_VERIFIED_PRICE_FREE_OFFERS_ONLY", True))
+        for change in ({"rendered_scenarios_with_verified_offers": 75},
+                       {"rendered_scenarios_with_verified_offers": None},
+                       {"scenarios_with_offers": 77},
+                       {"rendered_scenarios_with_unapproved_links": 77}):
+            self.assertEqual(verdict(**change), ("EXPIRED_OFFERS_EXPOSED", False), change)
+        self.assertFalse(verdict(rendered_scenarios_with_unapproved_actions=1)[1])
+        self.assertFalse(verdict(rendered_scenario_errors=1)[1])
+
     def test_quarantined_form_observations_are_reported_without_green_full_audit(self):
         snapshot = safe()
         snapshot.update({"blocked_third_party": 3, "blocked_non_get": 1,
