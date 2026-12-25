@@ -426,6 +426,7 @@ def inspect_browser():
             # Suppress synthetic GA4 events so this QA cannot pollute funnels.
             rendered = page.evaluate("""verifiedPaths => {
               // Keep the local-only gtag counter installed for all 108 forms.
+              const offerProblems = {};
               const root = document.querySelector('.nry-setup');
               const form = root?.querySelector('form');
               const panel = root?.querySelector('[data-nry-results]');
@@ -522,19 +523,28 @@ def inspect_browser():
                     // price-free card that goes to the approved CJ destination.
                     const offers = [...panel.querySelectorAll('.nry-offer')];
                     const offerLinks = allResultLinks.filter(link => !actualGuides.includes(link));
-                    if (offers.length > 0 && offerLinks.length === offers.length
-                        && offers.every((card, i) => {
-                          const target = new URL(offerLinks[i].href);
-                          const merchant = new URL(target.searchParams.get('url'));
-                          return card.contains(offerLinks[i])
-                            && offerLinks[i].relList.contains('sponsored')
-                            && !/\\d\\s*Kč/.test(card.textContent)
-                            && target.protocol === 'https:'
-                            && target.pathname === '/click-8287231-15734253'
-                            && target.searchParams.size === 1
-                            && merchant.origin === 'https://www.chytapust.cz'
-                            && !merchant.search && verifiedPaths.includes(merchant.pathname);
-                        })) verifiedOffers++;
+                    const problems = new Set();
+                    if (offerLinks.length !== offers.length) problems.add('link_count');
+                    offers.forEach((card, i) => {
+                      const link = offerLinks[i];
+                      if (!link || !card.contains(link)) { problems.add('link_position'); return; }
+                      const target = new URL(link.href);
+                      const keys = [...target.searchParams.keys()];
+                      let merchant = null;
+                      try { merchant = new URL(target.searchParams.get('url')); } catch (_) { /* reported below */ }
+                      if (!link.relList.contains('sponsored')) problems.add('rel');
+                      if (/\\d\\s*Kč/.test(card.textContent)) problems.add('price');
+                      if (target.protocol !== 'https:'
+                          || target.pathname !== '/click-8287231-15734253') problems.add('cj_path');
+                      if (keys.length !== 1 || keys[0] !== 'url') problems.add('cj_parameters');
+                      if (merchant?.origin !== 'https://www.chytapust.cz' || merchant.search
+                          || !verifiedPaths.includes(merchant.pathname)) problems.add('merchant');
+                    });
+                    if (offers.length > 0 && !problems.size) verifiedOffers++;
+                    // Reasons only, never destinations.
+                    if (offers.length > 0) problems.forEach(x => {
+                      offerProblems[x] = (offerProblems[x] || 0) + 1;
+                    });
                     if ([...panel.querySelectorAll('a[href]')].some(a => {
                       try { return new URL(a.href, location.href).origin !== location.origin; }
                       catch (_) { return true; }
@@ -558,6 +568,7 @@ def inspect_browser():
                 rendered_scenarios_with_unapproved_actions: unexpectedActions,
                 rendered_scenarios_with_cards: cards,
                 rendered_scenarios_with_verified_offers: verifiedOffers,
+                rendered_offer_problems: offerProblems,
                 rendered_scenarios_with_external_clickouts: external,
                 rendered_scenario_errors: errors
               };
