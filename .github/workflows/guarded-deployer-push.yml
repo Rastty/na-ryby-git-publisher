@@ -20,7 +20,9 @@ on:
       - 'tests/test-42401-public-semantic.py'
       - 'advisor-existing-page-release-v1.php'
       - 'guarded-auto-publisher.php'
+      - 'native-shared-writer-lock.php'
       - 'tests/test-native-kses-write-contract.php'
+      - 'tests/fixtures/native-shared-claim-wpdb-mock.php'
       - 'tests/test-buyer-hub-trust-repair-v8.php'
       - 'tests/test-echolot-budget-118455-v8.php'
       - 'tests/test-echolot-pillar-118553-v8.php'
@@ -477,6 +479,7 @@ on:
       - 'tests/v8-alarm-ranking-60354-claims-20261107-frozen.json'
       - 'advisor-existing-page-release-v1.php'
       - 'guarded-auto-publisher.php'
+      - 'native-shared-writer-lock.php'
       - 'na-ryby-git-publisher.php'
       - 'nry-navazce-release-v1.php'
       - 'naryby-navazce-20261218.json'
@@ -654,6 +657,7 @@ jobs:
           python3 tests/test-ci-trigger-scoping.py
           python3 tests/test-deployer-trigger-parity.py
           php -l na-ryby-git-publisher.php
+          php -l native-shared-writer-lock.php
           php -l guarded-auto-publisher.php
           php -l docs/review/private-create-v1/private-create-v1.php
           php docs/review/private-create-v1/test-private-create-v1.php
@@ -873,6 +877,7 @@ jobs:
           php tests/test-family-stays-59271-v1.php
           python3 tests/test-family-stays-59271-public.py
           python3 tests/test-jizni-morava-stays-public-v1.py
+          php -l native-shared-writer-lock.php
           php -l guarded-auto-publisher.php
           php -l home-trust-cleanup-118641-v1.php
           php -l carp-pillar-source-proof-118541-v1.php
@@ -1031,6 +1036,7 @@ jobs:
           python3 tests/test-wellness-srub-click-public-17536.py
           php tests/test-three-chair-guides-v8.php
           php tests/test-evergreen-chair-v8.php
+          php -l native-shared-writer-lock.php
           php -l guarded-auto-publisher.php
           php -l seo-snippet-pilot.php
           php -l seo-pipaky-beginner-35755-v1.php

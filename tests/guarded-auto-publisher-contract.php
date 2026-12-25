@@ -18,7 +18,7 @@ function add_option($k, $v, $deprecated = '', $autoload = 'yes') {
     return true;
 }
 function delete_option($k) { unset($GLOBALS['options'][$k]); return true; }
-function wp_generate_uuid4() { return 'test-uuid-' . (++$GLOBALS['uuid_counter']); }
+function wp_generate_uuid4() { return sprintf('00000000-0000-4000-8000-%012d', ++$GLOBALS['uuid_counter']); }
 function wp_json_encode($data) { return json_encode($data); }
 function get_transient($k) { return $GLOBALS['transients'][$k] ?? false; }
 function set_transient($k, $v, $ttl = 0) { $GLOBALS['transients'][$k] = $v; return true; }
@@ -41,6 +41,7 @@ final class NRY_Git_Publisher {
         return self::$result;
     }
 }
+require __DIR__ . '/fixtures/native-shared-claim-wpdb-mock.php';
 require __DIR__ . '/../guarded-auto-publisher.php';
 function ok($test, $description) {
     if (!$test) { fwrite(STDERR, "FAIL: $description\n"); exit(1); }
@@ -105,12 +106,12 @@ NRY_Git_Publisher::$result = array('status' => 'uncertain');
 NRY_Guarded_Auto_Publisher::tick();
 ok($GLOBALS['exec_calls'] === 1 && get_option(NRY_Guarded_Auto_Publisher::ENABLED) === 'no', 'uncertain write disables automation');
 reset_case();
-$GLOBALS['options'][NRY_Guarded_Auto_Publisher::LOCK] = array('token' => 'other-worker', 'expires' => time() + 300);
+$GLOBALS['options'][NRY_Guarded_Auto_Publisher::LOCK] = array('token' => '11111111-1111-4111-8111-111111111111', 'expires' => time() + 300);
 NRY_Guarded_Auto_Publisher::tick();
 ok($GLOBALS['exec_calls'] === 0 && get_option(NRY_Guarded_Auto_Publisher::ENABLED) === 'yes',
     'existing atomic lock prevents overlapping execution without disabling a healthy publisher');
 reset_case();
-$GLOBALS['options'][NRY_Guarded_Auto_Publisher::LOCK] = array('token' => 'abandoned-worker', 'expires' => time() - 1);
+$GLOBALS['options'][NRY_Guarded_Auto_Publisher::LOCK] = array('token' => '22222222-2222-4222-8222-222222222222', 'expires' => time() - 1);
 NRY_Guarded_Auto_Publisher::tick();
 ok($GLOBALS['exec_calls'] === 0 && get_option(NRY_Guarded_Auto_Publisher::ENABLED) === 'no',
     'expired lock fail-closes without stealing a potentially live lock');
@@ -194,7 +195,7 @@ ok(get_option(NRY_Guarded_Auto_Publisher::ENABLED)==='no',
  'other safety stops never auto-recover');
 recovery_case();
 $GLOBALS['options'][NRY_Guarded_Auto_Publisher::LOCK]=array(
- 'token'=>'unknown','expires'=>time()-100);
+ 'token'=>'33333333-3333-4333-8333-333333333333','expires'=>time()-100);
 NRY_Guarded_Auto_Publisher::recover_price_manifest_after_update();
 ok(get_option(NRY_Guarded_Auto_Publisher::ENABLED)==='no'
  &&get_option(NRY_Guarded_Auto_Publisher::LOCK)!==false,
@@ -275,7 +276,7 @@ $GLOBALS['options'][NRY_Guarded_Auto_Publisher::RECEIPT]['reason']='preflight_bl
 NRY_Guarded_Auto_Publisher::recover_carp_3m_manifest_after_update();
 ok(get_option(NRY_Guarded_Auto_Publisher::ENABLED)==='no','other stop reasons cannot recover');
 carp_recovery_case();
-$GLOBALS['options'][NRY_Guarded_Auto_Publisher::LOCK]=array('token'=>'unknown','expires'=>time()-1);
+$GLOBALS['options'][NRY_Guarded_Auto_Publisher::LOCK]=array('token'=>'33333333-3333-4333-8333-333333333333','expires'=>time()-1);
 NRY_Guarded_Auto_Publisher::recover_carp_3m_manifest_after_update();
 ok(get_option(NRY_Guarded_Auto_Publisher::ENABLED)==='no','stale lock never stolen');
 carp_recovery_case();

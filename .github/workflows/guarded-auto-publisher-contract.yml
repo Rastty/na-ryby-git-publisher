@@ -4,6 +4,8 @@ on:
     paths:
       - 'guarded-auto-publisher.php'
       - 'na-ryby-git-publisher.php'
+      - 'native-shared-writer-lock.php'
+      - 'tests/fixtures/native-shared-claim-wpdb-mock.php'
       - 'tests/guarded-auto-publisher-contract.php'
       - '.github/workflows/guarded-auto-publisher-contract.yml'
   workflow_dispatch:
@@ -18,6 +20,8 @@ jobs:
         run: |
           php -l guarded-auto-publisher.php
           php -l na-ryby-git-publisher.php
+          php -l native-shared-writer-lock.php
+          php -l tests/fixtures/native-shared-claim-wpdb-mock.php
           php -l tests/guarded-auto-publisher-contract.php
           php -l tests/test-v8-generic-auto-release.php
       - name: Mocked WordPress safety contract

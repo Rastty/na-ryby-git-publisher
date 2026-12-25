@@ -4,6 +4,7 @@
  * No network endpoint or remote authentication surface. Disabled by default.
  */
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/native-shared-writer-lock.php';
 
 final class NRY_Guarded_Auto_Publisher {
     const ENABLED = 'nry_gp_auto_enabled_v1';

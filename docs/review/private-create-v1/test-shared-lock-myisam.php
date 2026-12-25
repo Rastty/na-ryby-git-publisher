@@ -97,7 +97,7 @@ try {
     };
     add_filter('query',$intercept);
     try { $released=NRY_Shared_Claim_V1::release($winner); } finally { remove_filter('query',$intercept); }
-    ok_lock_fixture($injected&&!$released&&NRY_Shared_Claim_V1::owns($other),'race replacement survives original owner's conditional DELETE');
+    ok_lock_fixture($injected&&!$released&&NRY_Shared_Claim_V1::owns($other),'race replacement survives exact owner conditional DELETE');
     ok_lock_fixture(NRY_Shared_Claim_V1::release($other)&&NRY_Shared_Claim_V1::absent(NRY_Shared_Claim_V1::LOCK),'exact owner releases only its own row');
     $expired=array('token'=>wp_generate_uuid4(),'expires'=>time()-1);
     must_lock_fixture($wpdb->query($wpdb->prepare("INSERT INTO `$table` (option_name,option_value,autoload) VALUES (%s,%s,'no')",NRY_Shared_Claim_V1::LOCK,serialize($expired)))===1,'inject stale synthetic row');

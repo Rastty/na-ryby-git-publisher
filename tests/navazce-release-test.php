@@ -37,7 +37,7 @@ function add_option($key, $value, $unused = '', $autoload = '') {
 }
 function update_option($key, $value, $autoload = '') { $GLOBALS['options'][$key] = $value; return true; }
 function delete_option($key) { unset($GLOBALS['options'][$key]); return true; }
-function wp_generate_uuid4() { return 'test-token'; }
+function wp_generate_uuid4() { return '00000000-0000-4000-8000-000000000001'; }
 function wp_slash($value) { return $value; }
 function wp_insert_post($a, $error) {
     $id = count($GLOBALS['posts']) + 1;
@@ -56,6 +56,7 @@ function get_permalink($id) { return 'https://na-ryby.eu/' . get_post($id)->post
 function admin_url($path) { return $path; }
 function wp_safe_redirect($url) { throw new TestRedirect($url); }
 function verify($condition, $message) { if (!$condition) { throw new Exception($message); } }
+require __DIR__ . '/fixtures/native-shared-claim-wpdb-mock.php';
 require __DIR__ . '/../nry-navazce-release-v1.php';
 
 // A fresh checkout contains both copies; production packages only the root JSON.
@@ -77,7 +78,7 @@ $options['nry_gp_auto_enabled_v1'] = 'yes';
 try { NRY_Navazce_Release_V1::apply(); } catch (TestRedirect $e) {}
 verify(count($posts) === 0 && get_option(NRY_Navazce_Release_V1::RECEIPT)['status'] === 'preflight_blocked', 'auto gate');
 verify(NRY_Navazce_Release_V1::rest_permission(), 'REST admin permission');
-$options[NRY_Navazce_Release_V1::LOCK] = array('token'=>'other', 'expires'=>time()+600);
+$options[NRY_Navazce_Release_V1::LOCK] = array('token'=>'11111111-1111-4111-8111-111111111111', 'expires'=>time()+600);
 $busy = NRY_Navazce_Release_V1::rest_apply(new TestRequest(array('candidate_sha256'=>NRY_Navazce_Release_V1::SHA)));
 verify($busy['status'] === 'preflight_blocked' && count($posts) === 0, 'shared lock gate');
 unset($options[NRY_Navazce_Release_V1::LOCK]);

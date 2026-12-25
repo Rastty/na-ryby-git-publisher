@@ -1,6 +1,7 @@
 <?php
 /** Fixed, administrator-approved creation of one editorial post. */
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/native-shared-writer-lock.php';
 
 final class NRY_Navazce_Release_V1 {
     const SLUG = 'fluorocarbon-na-okouna-a-candata-jak-vybrat-prumer-navazce';
