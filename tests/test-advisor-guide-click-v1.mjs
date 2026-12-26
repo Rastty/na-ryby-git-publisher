@@ -97,7 +97,7 @@ console.log('PASS: real advisor V4 internal-guide clicks only, no synthetic even
 function feederHarness({style='feeder', title='Feeder – sestava pro řeku',
   originalHref='https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/',
   label='Průvodce výběrem rybářského navijáku →', visible=true,
-  anchorsCount=1, expectedForm=true, trusted=true, expired=false, second=null}={}) {
+  anchorsCount=1, expectedForm=true, trusted=true, expired=false, offers=false, second=null}={}) {
   const callbacks=[], appended=[];
   const anchor={
     href:originalHref,textContent:label,
@@ -119,6 +119,7 @@ function feederHarness({style='feeder', title='Feeder – sestava pro řeku',
     querySelector(name){
       if(name==='.nry-result__title')return {textContent:title};
       if(name==='.nry-result__links')return links;
+      if(name==='.nry-offer')return offers?{}:null;
       return null;
     }
   };
@@ -305,3 +306,12 @@ for(const drift of [{expired:false},{trusted:false},{visible:false},{title:'Edit
   assert.equal(feederHarness({...carp,...drift}).appended.length,0,'carp exact expired context required');
 }
 console.log('PASS: carp expired result adds one budget comparison, retains original guides');
+
+for(const [context,guides] of [[{},2],[spinning,1],[carp,1]]){
+  const shown=feederHarness({...context,expired:false,offers:true});
+  assert.deepEqual(shown.appended.map(x=>x.href),feederHarness({...context,expired:true}).appended.map(x=>x.href),'same guides next to verified offers');
+  assert.equal(shown.appended.length,guides);
+  assert.equal(feederHarness({...context,expired:false,offers:true,trusted:false}).appended.length,0);
+  assert.equal(feederHarness({...context,expired:false,offers:true,title:'Editor changed result'}).appended.length,0);
+}
+console.log('PASS: comparison guide is kept next to verified offers');

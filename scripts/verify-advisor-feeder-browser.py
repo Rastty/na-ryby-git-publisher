@@ -17,6 +17,23 @@ SPIN_REEL = "https://na-ryby.eu/nejlepsi-privlacove-navijaky-jak-vybrat/"
 SPIN_ROD = "https://na-ryby.eu/nejlepsi-privlacove-pruty-do-3-000-kc/"
 CARP_BUDGET = "https://na-ryby.eu/nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber/"
 
+CTA = "https://www.anrdoezrs.net/click-8287231-15734253?url="
+UNSAFE = ", ".join("a[%s]:not(.nry-offer a)" % name for name in ("ping", "download", "onclick", "target", "data-affiliate"))
+
+def count_unverified_cards(panel):
+    # Owner-approved offers carry one sponsored link with the advisor's own ad
+    # and no price. The live advisor audit checks the exact products.
+    return panel.evaluate("""(panel, prefix) => {
+        const cards = [...panel.querySelectorAll('.nry-offer')];
+        const bad = cards.filter(card => {
+            const links = [...card.querySelectorAll('a[href]')];
+            return links.length !== 1 || !links[0].href.startsWith(prefix) ||
+                !links[0].relList.contains('sponsored') || links[0].ping || links[0].download ||
+                links[0].hasAttribute('onclick') || /\\d\\s*Kč/.test(card.textContent);
+        }).length;
+        return bad + [...panel.querySelectorAll('.nry-offer__cta')].filter(a => !a.closest('.nry-offer')).length;
+    }""", CTA)
+
 def inspect_links(panel):
     return panel.locator(".nry-result__links a[href]").evaluate_all(
         """nodes => nodes.map(a => ({href:a.href, text:a.textContent.trim(),
@@ -39,11 +56,11 @@ def validate(feeder, carp, hidden_on_change, cards, unsafe_count):
         "Jak vybrat rybářský naviják →",
         "Kaprové pruty do 3 000 Kč: porovnat možnosti →"
     ], "CARP_TEXT_DRIFT"
-    assert cards == 0, "EXPIRED_MERCHANT_OFFERS_EXPOSED"
+    assert cards == 0, "UNVERIFIED_MERCHANT_OFFERS_EXPOSED"
     assert unsafe_count == 0 and all(not a.get("unsafe") for a in feeder+carp), "UNAPPROVED_LINK_OR_ACTION"
     return {"state": "PUBLIC_FEEDER_BUYER_ROUTE_BROWSER_VERIFIED",
             "feeder_guides": 3, "carp_guides": 3,
-            "expired_product_cards": 0, "merchant_clicks": 0,
+            "unverified_product_cards": 0, "merchant_clicks": 0,
             "analytics_delivery_proven": False, "wordpress_writes": 0}
 
 def validate_spinning(spinning, cards, unsafe_count):
@@ -87,7 +104,7 @@ def main():
             page.locator(submit).first.click(timeout=12000)
             assert panel.is_visible(), "FEEDER_RESULT_NOT_VISIBLE"
             feeder = inspect_links(panel)
-            cards = panel.locator(".nry-offer, .nry-offer__cta").count()
+            cards = count_unverified_cards(panel)
             page.locator(selector).select_option("kapr")
             change_state = page.evaluate("""() => {
                 const panel = document.querySelector('.nry-setup [data-nry-results]');
@@ -109,8 +126,8 @@ def main():
             page.locator(submit).first.click(timeout=12000)
             assert panel.is_visible(), "CARP_RESULT_NOT_VISIBLE"
             carp = inspect_links(panel)
-            cards += panel.locator(".nry-offer, .nry-offer__cta").count()
-            unsafe_count = panel.locator("a[ping], a[download], a[onclick], a[target], a[data-affiliate]").count()
+            cards += count_unverified_cards(panel)
+            unsafe_count = panel.locator(UNSAFE).count()
             report = validate(feeder, carp, stale_hidden, cards, unsafe_count)
             page.locator(selector).select_option("privlac")
             assert panel.is_hidden() or panel.get_attribute("hidden") is not None, "SPINNING_CHANGE_MUST_HIDE_STALE_RESULT"
@@ -118,8 +135,8 @@ def main():
             assert panel.is_visible(), "SPINNING_RESULT_NOT_VISIBLE"
             spinning = inspect_links(panel)
             report["spinning_guides"] = validate_spinning(spinning,
-                panel.locator(".nry-offer, .nry-offer__cta").count(),
-                panel.locator("a[ping], a[download], a[onclick], a[target], a[data-affiliate]").count())
+                count_unverified_cards(panel),
+                panel.locator(UNSAFE).count())
             report["blocked_dependency_counts"] = counters
             print(json.dumps(report, sort_keys=True, ensure_ascii=False))
             context.close()
