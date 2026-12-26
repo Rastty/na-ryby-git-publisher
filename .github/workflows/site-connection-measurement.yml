@@ -1,0 +1,24 @@
+name: Site Connection Measurement
+# Only opens and closes TLS connections; it never loads a page or changes a site.
+on:
+  pull_request:
+    paths:
+      - 'scripts/measure_tls_connect.py'
+      - '.github/workflows/site-connection-measurement.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/measure_tls_connect.py --selftest
+      - run: python3 scripts/measure_tls_connect.py
