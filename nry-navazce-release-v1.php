@@ -1,6 +1,7 @@
 <?php
 /** Fixed, administrator-approved creation of one editorial post. */
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/native-shared-writer-lock.php';
 
 final class NRY_Navazce_Release_V1 {
     const SLUG = 'fluorocarbon-na-okouna-a-candata-jak-vybrat-prumer-navazce';
@@ -37,9 +38,9 @@ final class NRY_Navazce_Release_V1 {
             'origin'=>rtrim(home_url('/'), '/') === 'https://na-ryby.eu',
             'candidate'=>self::candidate() !== false,
             'no_collision'=>!self::collision(),
-            'no_snapshot'=>get_option(self::SNAP, false) === false,
-            'writer_mode'=>$shared_writer || get_option('nry_gp_auto_enabled_v1', 'no') !== 'yes',
-            'no_lock'=>get_option(self::LOCK, false) === false,
+            'no_snapshot'=>NRY_Shared_Claim_V1::absent(self::SNAP),
+            'writer_mode'=>$shared_writer || NRY_Shared_Claim_V1::mode() === 'disabled',
+            'no_lock'=>NRY_Shared_Claim_V1::absent(self::LOCK),
             'permalinks'=>in_array(get_option('permalink_structure'), array('/%postname%/', '/%postname%'), true),
             'yoast'=>defined('WPSEO_VERSION'),
             'publish_permission'=>current_user_can('publish_posts'),
@@ -72,7 +73,7 @@ final class NRY_Navazce_Release_V1 {
         } else {
             echo '<p>Vydání blokováno nebo již zahájeno. Zkontrolujte stav a zálohu.</p>';
         }
-        if (get_option(self::SNAP, false) !== false) {
+        if (!NRY_Shared_Claim_V1::absent(self::SNAP)) {
             echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">'
                 . '<input type="hidden" name="action" value="nry_navazce_v1_rollback">';
             wp_nonce_field('nry_navazce_v1_rollback');
@@ -83,14 +84,11 @@ final class NRY_Navazce_Release_V1 {
     }
 
     private static function lock($shared_writer = false) {
-        if (!$shared_writer && get_option('nry_gp_auto_enabled_v1', 'no') === 'yes') { return false; }
-        $token = wp_generate_uuid4();
-        return add_option(self::LOCK, array('token'=>$token, 'expires'=>time()+600), '', 'no')
-            ? $token : false;
+        if (!$shared_writer && NRY_Shared_Claim_V1::mode() !== 'disabled') { return false; }
+        return NRY_Shared_Claim_V1::acquire();
     }
     private static function unlock($token) {
-        $held = get_option(self::LOCK, null);
-        if (is_array($held) && ($held['token'] ?? '') === $token) { delete_option(self::LOCK); }
+        NRY_Shared_Claim_V1::release($token);
     }
     private static function receipt($status, $id = 0) {
         update_option(self::RECEIPT, array('status'=>$status, 'post_id'=>(int)$id,
@@ -150,7 +148,7 @@ final class NRY_Navazce_Release_V1 {
     }
 
     private static function execute($shared_writer = false) {
-        if (get_option(self::SNAP, false) !== false) { return; }
+        if (!NRY_Shared_Claim_V1::absent(self::SNAP)) { return; }
         if (!self::ready($shared_writer)) { self::receipt('preflight_blocked'); return; }
         // The opt-in REST writer shares the auto publisher's atomic lock.
         // The manual admin path still requires the automatic writer to be off.
@@ -159,17 +157,19 @@ final class NRY_Navazce_Release_V1 {
         $id = 0;
         try {
             $c = self::candidate();
-            if (!$c || self::collision() || get_option(self::SNAP, false) !== false
-                || (!$shared_writer && get_option('nry_gp_auto_enabled_v1', 'no') === 'yes')
+            if (!$c || self::collision() || !NRY_Shared_Claim_V1::absent(self::SNAP)
+                || !NRY_Shared_Claim_V1::owns($token)
+                || (!$shared_writer && NRY_Shared_Claim_V1::mode() !== 'disabled')
                 || !in_array(get_option('permalink_structure'), array('/%postname%/', '/%postname%'), true)
                 || rtrim(home_url('/'), '/') !== 'https://na-ryby.eu') {
                 self::receipt('preflight_blocked'); return;
             }
             // Private, non-autoloaded record of the verified prior absence.
-            if (!add_option(self::SNAP, array('prior'=>'absent', 'slug'=>self::SLUG,
-                'sha256'=>self::SHA, 'at_utc'=>gmdate('c')), '', 'no')) {
+            if (!NRY_Shared_Claim_V1::claim_snapshot(self::SNAP, array('prior'=>'absent', 'slug'=>self::SLUG,
+                'sha256'=>self::SHA, 'at_utc'=>gmdate('c')))) {
                 self::receipt('snapshot_failed'); return;
             }
+            if (!NRY_Shared_Claim_V1::owns($token)) { self::receipt('writer_lock_lost_hold'); return; }
             $result = wp_insert_post(wp_slash(array('post_type'=>'post', 'post_status'=>'draft',
                 'post_name'=>self::SLUG, 'post_title'=>$c['title'],
                 'post_content'=>$c['contentHtml'], 'meta_input'=>array(self::MARK=>self::SHA))), true);
@@ -192,12 +192,13 @@ final class NRY_Navazce_Release_V1 {
                 || get_post_meta($id, '_yoast_wpseo_metadesc', true) !== $c['seo']['description']) {
                 self::receipt('draft_readback_failed', $id); return;
             }
+            if (!NRY_Shared_Claim_V1::owns($token) || (!$shared_writer && NRY_Shared_Claim_V1::mode() !== 'disabled')) { self::receipt('writer_authority_lost_hold', $id); return; }
             $published = wp_update_post(array('ID'=>$id, 'post_status'=>'publish'), true);
             $post = get_post($id);
             if (is_wp_error($published) || !$post || $post->post_status !== 'publish'
                 || rtrim(get_permalink($id), '/') !== 'https://na-ryby.eu/' . self::SLUG
                 || $post->post_content !== $c['contentHtml']) {
-                wp_update_post(array('ID'=>$id, 'post_status'=>'draft'), true);
+                if (NRY_Shared_Claim_V1::owns($token)) wp_update_post(array('ID'=>$id, 'post_status'=>'draft'), true);
                 self::receipt('publication_failed_check_draft', $id); return;
             }
             self::receipt('published_pending_public_readback', $id);
@@ -225,6 +226,7 @@ final class NRY_Navazce_Release_V1 {
                 || $post->post_content !== $c['contentHtml'] || $post->post_name !== self::SLUG) {
                 self::receipt('rollback_blocked_manual_review', $id); return;
             }
+            if (!NRY_Shared_Claim_V1::owns($token) || NRY_Shared_Claim_V1::mode() !== 'disabled') { self::receipt('rollback_authority_lost_hold', $id); return; }
             $result = wp_update_post(array('ID'=>$id, 'post_status'=>'draft'), true);
             self::receipt(!is_wp_error($result) && get_post_status($id) === 'draft'
                 ? 'rolled_back_to_draft' : 'rollback_failed', $id);

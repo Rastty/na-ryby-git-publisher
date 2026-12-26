@@ -50,7 +50,16 @@ must($id===59891,'trusted writer did not return exact ID');
 must(count($observed)===1,'expected only one mock update');
 must($observed[0]['data']['post_content']==='WP_SLASHED:'.$html,
     'trusted writer did not slash expected post bytes');
-must(count($observed[0]['filters'])===1
+// The plugin may register additional unrelated render filters at bootstrap.
+$expectedDuring=$before;
+foreach (array('content_save_pre|wp_filter_post_kses',
+    'content_save_pre|wp_filter_global_styles_post',
+    'content_filtered_save_pre|wp_filter_post_kses',
+    'content_filtered_save_pre|wp_filter_global_styles_post') as $key) {
+    must(array_key_exists($key,$before),'fixture must start with each KSES filter');
+    unset($expectedDuring[$key]);
+}
+must($observed[0]['filters']===$expectedDuring
     && ($observed[0]['filters']['content_save_pre|custom_safety_filter']??null)===15,
     'trusted writer detached unrelated filters or left KSES on during exact write');
 must($filters==$before,'trusted writer did not restore original priorities');

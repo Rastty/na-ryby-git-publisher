@@ -2,6 +2,7 @@ name: Na-Ryby Guarded Deployer Push-to-Deploy
 on:
   pull_request:
     paths:
+      - 'docs/review/private-create-v1/**'
       - 'manifest.json'
       - 'tests/test-carp-3m-54272-v8.php'
       - 'tests/test-54272-public-semantic.py'
@@ -19,7 +20,9 @@ on:
       - 'tests/test-42401-public-semantic.py'
       - 'advisor-existing-page-release-v1.php'
       - 'guarded-auto-publisher.php'
+      - 'native-shared-writer-lock.php'
       - 'tests/test-native-kses-write-contract.php'
+      - 'tests/fixtures/native-shared-claim-wpdb-mock.php'
       - 'tests/test-buyer-hub-trust-repair-v8.php'
       - 'tests/test-echolot-budget-118455-v8.php'
       - 'tests/test-echolot-pillar-118553-v8.php'
@@ -476,6 +479,7 @@ on:
       - 'tests/v8-alarm-ranking-60354-claims-20261107-frozen.json'
       - 'advisor-existing-page-release-v1.php'
       - 'guarded-auto-publisher.php'
+      - 'native-shared-writer-lock.php'
       - 'na-ryby-git-publisher.php'
       - 'nry-navazce-release-v1.php'
       - 'naryby-navazce-20261218.json'
@@ -653,7 +657,10 @@ jobs:
           python3 tests/test-ci-trigger-scoping.py
           python3 tests/test-deployer-trigger-parity.py
           php -l na-ryby-git-publisher.php
+          php -l native-shared-writer-lock.php
           php -l guarded-auto-publisher.php
+          php -l docs/review/private-create-v1/private-create-v1.php
+          php docs/review/private-create-v1/test-private-create-v1.php
           php -l cj-article-sid-v1.php
           php tests/test-cj-article-sid-v1.php
           php -l revir-archive-decision-entry-v1.php
@@ -870,6 +877,7 @@ jobs:
           php tests/test-family-stays-59271-v1.php
           python3 tests/test-family-stays-59271-public.py
           python3 tests/test-jizni-morava-stays-public-v1.py
+          php -l native-shared-writer-lock.php
           php -l guarded-auto-publisher.php
           php -l home-trust-cleanup-118641-v1.php
           php -l carp-pillar-source-proof-118541-v1.php
@@ -1028,6 +1036,7 @@ jobs:
           python3 tests/test-wellness-srub-click-public-17536.py
           php tests/test-three-chair-guides-v8.php
           php tests/test-evergreen-chair-v8.php
+          php -l native-shared-writer-lock.php
           php -l guarded-auto-publisher.php
           php -l seo-snippet-pilot.php
           php -l seo-pipaky-beginner-35755-v1.php
@@ -1933,4 +1942,36 @@ jobs:
                   raise SystemExit('BLOCKED: public advisor hard-stop not independently visible')
               time.sleep(5)
           PY
-
+  pr-private-create-real-wp:
+    # Review-only integration: synthetic database and pinned upstream packages.
+    # This job cannot run on main/push/dispatch or access any production environment.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: changed
+        name: Select only private CREATE review changes
+        env:
+          NRY_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$NRY_BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git diff --name-only "$NRY_BASE_SHA" HEAD > "$RUNNER_TEMP/nry-private-review-paths.txt"
+          if grep -Eq '^docs/review/private-create-v1/|^\.github/workflows/guarded-deployer-push\.yml$' "$RUNNER_TEMP/nry-private-review-paths.txt"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Real pinned WordPress and Yoast synthetic draft only
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          php -l docs/review/private-create-v1/test-private-create-real-wp.php
+          bash -n docs/review/private-create-v1/test-private-create-real-wp.sh
+          bash docs/review/private-create-v1/test-private-create-real-wp.sh

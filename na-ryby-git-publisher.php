@@ -8,6 +8,7 @@
  * License: GPL-2.0-or-later
  */
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/native-shared-writer-lock.php';
 require_once __DIR__ . '/nry-navazce-release-v1.php';
 require_once __DIR__ . '/seo-snippet-pilot.php';
 require_once __DIR__ . '/seo-pipaky-beginner-35755-v1.php';
@@ -1774,7 +1775,7 @@ final class NRY_Git_Publisher {
         }
         if ($autoEnabled) {
             echo '<p>Nejdříve je nutné standardně vypnout hlavní automatiku v Nástroje → Na-Ryby Auto Publisher. Dva souběžné publikační režimy nejsou povoleny.</p>';
-        } elseif (get_option('nry_gp_auto_lock_v1', null) !== null) {
+        } elseif (!NRY_Shared_Claim_V1::absent(NRY_Shared_Claim_V1::LOCK)) {
             echo '<p>Publikační zámek je obsazen; neprovádějte zápis ani automatický reset bez kontroly.</p>';
         } elseif (!$ready) {
             echo '<p>Zdroj článku se změnil nebo neprošel kontrolou. Zápis je blokován.</p>';
@@ -1868,16 +1869,14 @@ final class NRY_Git_Publisher {
         if (get_option('nry_gp_auto_enabled_v1', 'no') === 'yes') {
             wp_die('Nejprve vypněte automatiku v Nástroje → Na-Ryby Auto Publisher.');
         }
-        // Use the EXISTING auto publisher's atomic writer lock, even though
-        // this is a manually authorized and separate fixed manifest.
-        $token = wp_generate_uuid4();
-        $lock = array('token'=>$token,'expires'=>time()+10*MINUTE_IN_SECONDS);
-        if (!add_option('nry_gp_auto_lock_v1', $lock, '', 'no')) {
+        // All publisher entry points share a non-upserting unique DB claim.
+        $token = NRY_Shared_Claim_V1::acquire();
+        if (!$token) {
             wp_die('Publikační zámek obsazen. Před dalším pokusem ověřte stav.');
         }
         try {
-            if (get_option('nry_gp_auto_enabled_v1', 'no') === 'yes') {
-                $receipt = array('status'=>'auto_enabled_no_writes', 'writes'=>0);
+            if (NRY_Shared_Claim_V1::mode() !== 'disabled' || !NRY_Shared_Claim_V1::owns($token)) {
+                $receipt = array('status'=>'auto_enabled_or_lock_unverified_no_writes', 'writes'=>0);
             } else {
                 $manifest = self::fishing_stays_manifest();
                 $receipt = is_wp_error($manifest) ? array('status'=>'manifest_invalid_no_writes','writes'=>0)
@@ -1891,10 +1890,7 @@ final class NRY_Git_Publisher {
             update_option(self::FISHING_STAYS_RECEIPT,
                 array('status'=>'unexpected_exception_manual_review','writes'=>'unknown'), false);
         } finally {
-            $held = get_option('nry_gp_auto_lock_v1', null);
-            if (is_array($held) && ($held['token'] ?? null) === $token) {
-                delete_option('nry_gp_auto_lock_v1');
-            }
+            NRY_Shared_Claim_V1::release($token);
         }
         wp_safe_redirect(admin_url('tools.php?page=nry-git-publisher'));
         exit;
@@ -1905,8 +1901,20 @@ final class NRY_Git_Publisher {
         if (get_option('nry_gp_auto_enabled_v1', 'no') === 'yes') {
             wp_die('Nejprve vypněte automatiku v Nástroje → Na-Ryby Auto Publisher.');
         }
-        $receipt = self::execute(self::manifest());
-        update_option(self::RECEIPT, is_wp_error($receipt) ? array('status' => 'manifest_invalid') : $receipt, false);
+        $token = NRY_Shared_Claim_V1::acquire();
+        if (!$token) { wp_die('Publikační zámek obsazen. Před dalším pokusem ověřte stav.'); }
+        try {
+            if (NRY_Shared_Claim_V1::mode() !== 'disabled' || !NRY_Shared_Claim_V1::owns($token)) {
+                $receipt = array('status'=>'auto_enabled_or_lock_unverified_no_writes','writes'=>0);
+            } else {
+                $receipt = self::execute(self::manifest());
+            }
+            update_option(self::RECEIPT, is_wp_error($receipt) ? array('status' => 'manifest_invalid') : $receipt, false);
+        } catch (\Throwable $e) {
+            update_option(self::RECEIPT,array('status'=>'unexpected_exception_manual_review','writes'=>'unknown'),false);
+        } finally {
+            NRY_Shared_Claim_V1::release($token);
+        }
         wp_safe_redirect(admin_url('tools.php?page=nry-git-publisher')); exit;
     }
 }
