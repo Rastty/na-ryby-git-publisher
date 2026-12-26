@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 from urllib.parse import urlsplit
 import sys
+import time
 
 HOME="https://na-ryby.eu/"
 ADVISOR="https://na-ryby.eu/poradce-vybavy/"
@@ -86,13 +87,21 @@ def verify(html):
             "problem_shortcuts_count":8,"gift_entry_count":1,
             "merchant_requests":0,"wordpress_writes":0,"analytics_events":0}
 
-def verify_targets(fetch):
-    """Only the six exact internal routes; no merchant or tracking clicks."""
+def verify_targets(fetch,verified=None):
+    """Only the exact internal routes; no merchant or tracking clicks.
+
+    `verified` remembers routes that already passed every assertion, so a retry
+    after one slow page does not reload the pages that were fine.
+    """
+    verified=set() if verified is None else verified
     for target in ROUTES.values():
+        if target in verified:
+            continue
         status,final_url,body=fetch(target)
         assert status==200 and final_url==target, "TARGET_NOT_200_CANONICAL_URL: "+target
         h=Tags();h.feed(body)
         assert h.canonicals==[target], "TARGET_CANONICAL_DRIFT: "+target
+        verified.add(target)
     return len(ROUTES)
 
 def verify_gift_target(fetch):
@@ -108,26 +117,35 @@ def fetch_public(url):
     assert parts.scheme=='https' and parts.netloc=='na-ryby.eu' and not parts.query and not parts.fragment, "FIRST_PARTY_URL_ONLY"
     req=Request(url,headers={"User-Agent":"NaRybyHomeAdvisorEntryReadOnly/1.1",
                              "Cache-Control":"no-cache, no-store"})
-    with opener.open(req,timeout=24) as response:
-        assert response.status==200 and response.geturl()==url, "WRONG_LIVE_URL"
-        return response.status,response.geturl(),response.read(1300000).decode('utf-8','replace')
+    started=time.monotonic()
+    outcome="FAILED"
+    try:
+        with opener.open(req,timeout=24) as response:
+            assert response.status==200 and response.geturl()==url, "WRONG_LIVE_URL"
+            body=response.read(1300000).decode('utf-8','replace')
+            outcome="OK"
+            return response.status,response.geturl(),body
+    finally:
+        print("PAGE",outcome,"%.1fs"%(time.monotonic()-started),parts.path,flush=True)
 
 if __name__=="__main__":
-    import time
+    verified=set()
     for attempt in range(3):
         try:
-            verify_gift_target(fetch_public)
+            if GIFT_URL not in verified:
+                verify_gift_target(fetch_public)
+                verified.add(GIFT_URL)
             if '--targets-only' in sys.argv:
-                print({"state":"TARGETS_PREFLIGHT_VERIFIED","routes":verify_targets(fetch_public),
+                print({"state":"TARGETS_PREFLIGHT_VERIFIED","routes":verify_targets(fetch_public,verified),
                        "merchant_requests":0,"wordpress_writes":0})
             else:
                 status,final,html=fetch_public(HOME)
                 receipt=verify(html)
-                receipt["target_http_200_canonical"]=verify_targets(fetch_public)
+                receipt["target_http_200_canonical"]=verify_targets(fetch_public,verified)
                 print(receipt)
             break
         except Exception as error:
-            print("PUBLIC_RETRY",attempt+1,type(error).__name__,flush=True)
+            print("PUBLIC_RETRY",attempt+1,type(error).__name__,str(error)[:200],flush=True)
             if attempt==2:
                 raise SystemExit("BLOCKED: homepage advisor entry not independently verified")
             time.sleep(5)

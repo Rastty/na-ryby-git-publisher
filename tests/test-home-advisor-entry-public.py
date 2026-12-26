@@ -18,6 +18,18 @@ assert x["verify"](html)["problem_shortcuts_count"]==8
 def target_fixture(url):
     return (200,url,'<html><head><link rel="canonical" href="'+url+'"></head></html>')
 assert x["verify_targets"](target_fixture)==8
+# A retry after one slow page loads only the pages that have not passed yet.
+calls=[];seen=set();slow=list(x["ROUTES"].values())[3]
+def one_timeout(url):
+    calls.append(url)
+    if url==slow and calls.count(slow)==1: raise TimeoutError("slow page")
+    return target_fixture(url)
+try: x["verify_targets"](one_timeout,seen)
+except TimeoutError: pass
+else: raise AssertionError("TIMEOUT_MUST_NOT_PASS")
+assert slow not in seen and len(seen)==3
+assert x["verify_targets"](one_timeout,seen)==8 and len(seen)==8
+assert len(calls)==9 and calls.count(slow)==2
 for faulty in [
     lambda url:(404,url,'<html></html>'),
     lambda url:(200,url+'?redirected=1','<html></html>'),
