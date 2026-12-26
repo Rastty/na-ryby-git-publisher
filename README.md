@@ -1,10 +1,17 @@
 # Na-Ryby Git Publisher
 
+## 26 December 2026 — CJ links on shop products (candidate)
+
+`cj-article-sid-v1.php` now also covers shop products and buy buttons. At render
+time it gives them `sid=nr-<product id>` and, for links to chytapust.cz only,
+replaces the Parys.cz ad (`8287231-12923227`) and the owner's other CJ property
+(`7745769-12347575`) with `8287231-12347575`. Stored products do not change.
+
 ## 22 December 2026 — CJ article SID (candidate)
 
 `cj-article-sid-v1.php` adds `sid=nr-<post id>` at render time to links of this
 site's own CJ property `8287231` that have no SID, so the weekly ledger can name
-the article behind a commission. Posts only; stored content, destinations and
+the article behind a commission. Stored content, destinations and
 existing SIDs stay unchanged. Excluded posts are listed in the file. Rollback:
 remove its `require_once` and redeploy. It measures commissions, it does not
 raise them by itself.

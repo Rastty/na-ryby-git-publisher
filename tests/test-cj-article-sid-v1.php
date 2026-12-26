@@ -1,7 +1,7 @@
 <?php
 // Offline contract: no WordPress, network or merchant requests.
 define('ABSPATH', __DIR__);
-$GLOBALS['env'] = array('admin'=>false,'feed'=>false,'preview'=>false,'single'=>true,
+$GLOBALS['env'] = array('admin'=>false,'feed'=>false,'preview'=>false,'single'=>'post',
     'home'=>'https://na-ryby.eu/','queried'=>119746,'loop'=>119746);
 $GLOBALS['hooks'] = array();
 function add_action($n,$c,$p=10){$GLOBALS['hooks'][$n]=array($c,$p);}
@@ -9,7 +9,7 @@ function add_filter($n,$c,$p=10){$GLOBALS['hooks'][$n]=array($c,$p);}
 function is_admin(){return $GLOBALS['env']['admin'];}
 function is_feed(){return $GLOBALS['env']['feed'];}
 function is_preview(){return $GLOBALS['env']['preview'];}
-function is_singular($t){return $t==='post' && $GLOBALS['env']['single'];}
+function is_singular($t){return $t===$GLOBALS['env']['single'];}
 function home_url($p='/'){return $GLOBALS['env']['home'];}
 function get_queried_object_id(){return $GLOBALS['env']['queried'];}
 function get_the_ID(){return $GLOBALS['env']['loop'];}
@@ -19,10 +19,18 @@ require __DIR__.'/../cj-article-sid-v1.php';
 must($GLOBALS['hooks']['wp'][1]===PHP_INT_MAX && !isset($GLOBALS['hooks']['the_content']),'late registration only');
 NRY_CJ_Article_SID_V1::register();
 must($GLOBALS['hooks']['the_content'][1]===PHP_INT_MAX,'filter runs after other modules');
-foreach(array('admin'=>true,'feed'=>true,'preview'=>true,'single'=>false,'home'=>'https://example.test/') as $key=>$value){
+foreach(array('admin'=>true,'feed'=>true,'preview'=>true,'single'=>'page','home'=>'https://example.test/') as $key=>$value){
     $saved=$GLOBALS['env'];unset($GLOBALS['hooks']['the_content']);$GLOBALS['env'][$key]=$value;
     NRY_CJ_Article_SID_V1::register();
     must(!isset($GLOBALS['hooks']['the_content']),"not registered: $key");
+    $GLOBALS['env']=$saved;
+}
+
+foreach(array('post'=>array(true,false,false),'product'=>array(true,true,true),'page'=>array(false,true,false)) as $type=>$want){
+    $saved=$GLOBALS['env'];$GLOBALS['hooks']=array();$GLOBALS['env']['single']=$type;
+    NRY_CJ_Article_SID_V1::register();
+    $got=array();foreach(array('the_content','woocommerce_product_add_to_cart_url','woocommerce_short_description') as $n)$got[]=isset($GLOBALS['hooks'][$n]);
+    must($got===$want,"filters on $type");
     $GLOBALS['env']=$saved;
 }
 
@@ -54,6 +62,28 @@ foreach(array(
 ) as $label=>$html)must($tag($html)===$html,"untouched: $label");
 foreach(NRY_CJ_Article_SID_V1::EXCLUDED as $id)must($tag($link,$id)===$link,"excluded post $id");
 must($tag(null)===null,'non-string passes through');
+// Shop products: known import defects are repaired, then the product is named.
+final class Fake_Product{private $id;function __construct($id){$this->id=$id;}function get_id(){return $this->id;}}
+$cj='https://www.dpbolvw.net/click-';$shop='https://www.chytapust.cz/Bivaky/A';
+$a=function($u){return '<p><a href="'.$u.'">x</a></p>';};
+$product=function($html){return NRY_CJ_Article_SID_V1::product($html);};
+$fixed=$a($cj.'8287231-12347575?sid=nr-119746&amp;url='.$shop);
+must($product($a($cj.'8287231-12923227?url='.$shop))===$fixed,'wrong merchant ad repaired');
+must($product($a($cj.'7745769-12347575?url='.$shop))===$fixed,'other own property repaired');
+must($product($a('http://www.dpbolvw.net/click-7745769-12347575-1442911256000?url='.$shop))===$a('http://www.dpbolvw.net/click-8287231-12347575?sid=nr-119746&amp;url='.$shop),'old import with a feed item number repaired');
+must($product($fixed)===$fixed,'repair is stable');
+must($product($a($cj.'7745769-12347575?url=https%3A%2F%2Fwww.chytapust.cz%2FA'))===$a($cj.'8287231-12347575?sid=nr-119746&amp;url=https%3A%2F%2Fwww.chytapust.cz%2FA'),'encoded destination repaired');
+must($product($a($cj.'8287231-12923227?url=https://www.parys.cz/a/?cid=5'))===$a($cj.'8287231-12923227?sid=nr-119746&amp;url=https://www.parys.cz/a/?cid=5'),'Parys link keeps its ad');
+foreach(array($cj.'7745769-12347575?url=https://www.parys.cz/a',$cj.'100927011-12347575?url='.$shop,$cj.'7745769-12347575?url=https://www.chytapust.cz.evil.tld/a','https://example.com/click-7745769-12347575?url='.$shop) as $u)
+    must($product($a($u))===$a($u),"product link untouched: $u");
+must(NRY_CJ_Article_SID_V1::render($a($cj.'7745769-12347575?url='.$shop))===$a($cj.'7745769-12347575?url='.$shop),'articles are not repaired');
+$GLOBALS['env']['loop']=5;must($product($fixed)===$fixed && $product($a($cj.'8287231-12923227?url='.$shop))===$a($cj.'8287231-12923227?url='.$shop),'other products in the page untouched');$GLOBALS['env']['loop']=119746;
+$button=function($u,$p=null){return NRY_CJ_Article_SID_V1::button($u,$p?:new Fake_Product(77));};
+must($button($cj.'7745769-12347575?url='.$shop)===$cj.'8287231-12347575?sid=nr-77&url='.$shop,'button repaired and named');
+must($button($cj.'8287231-12347575')===$cj.'8287231-12347575?sid=nr-77','button without query');
+foreach(array($cj.'8287231-12347575?sid=x&url='.$shop,'https://chata.cz/a','?add-to-cart=5','') as $u)must($button($u)===$u,"button untouched: $u");
+must(NRY_CJ_Article_SID_V1::button('https://chata.cz/a')==='https://chata.cz/a' && $button(null)===null,'unexpected button input passes through');
+
 $big=str_repeat('<p>Dlouhý článek o rybaření.</p>',20000).str_repeat($link,60);
 $start=microtime(true);$out=$tag($big);
 must(substr_count($out,'sid=nr-')===60 && microtime(true)-$start<1,'large article is fast');
