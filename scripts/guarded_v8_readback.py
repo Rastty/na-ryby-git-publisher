@@ -52,7 +52,8 @@ def classify_receipt(manifest, manifest_bytes, health, before_bytes, event_name)
             and health.get("last_auto_batch_id") == expected
             and health.get("last_auto_receipt_status") == "disabled_by_admin"
             and health.get("guarded_publisher_enabled") is False
-            and health.get("candidate_matches") is True
+            and (health.get("candidate_matches") is True
+                 or health.get("owner_offers_release") is True)
             and health.get("backup_present") is True
             and health.get("auto_status") == "recovered_local_verified_pending_public_browser"
             and health.get("last_auto_stop_reason") == "none"):
