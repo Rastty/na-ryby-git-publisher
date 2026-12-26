@@ -220,6 +220,11 @@ final class NRY_Git_Publisher {
                     if (is_wp_error($check)) return $check;
                     continue;
                 }
+                if (($e['placement'] ?? '') === 'fg_steps_only') {
+                    $check = self::validate_fg_steps_correction($e, $data);
+                    if (is_wp_error($check)) return $check;
+                    continue;
+                }
                 if (($e['placement'] ?? '') === 'ranking_claims_only') {
                     $check=self::validate_alarm_ranking_correction($e,$data);
                     if (is_wp_error($check)) return $check;
@@ -409,6 +414,66 @@ final class NRY_Git_Publisher {
      * No generic product/price replacement API or affiliate URL changes.
      */
     /** Eight fixed historic claim classes, no generic source editing. */
+    private static function validate_fg_steps_correction($edit, $manifest) {
+        $scope = array(
+            'post_id' => 119239,
+            'slug' => 'fg-knot-albright-palomar-a-2-dalsi-uzly-co-opravdu-staci-umet-a-kdy-ktery-pouzit',
+            'source_modified_gmt' => '2026-04-15 14:23:03',
+            'source_bytes' => 39890,
+            'source_sha256' => '669b0f78841d27aaf7d13f159c636fa778ea3b81fe98fa0414b6baa9e188b70c',
+            'edit_id' => 'fg-119239-20261216-v1',
+            'placement' => 'fg_steps_only',
+        );
+        if (($manifest['batch_id'] ?? '') !== 'fg-119239-20261216-v1'
+            || count($manifest['edits']) !== 1
+            || count($edit) !== count($scope) + 2
+            || !is_string($edit['old_html'] ?? null)
+            || !is_string($edit['new_html'] ?? null)
+            || $edit['old_html'] !== '<ol style="margin:0;padding-left:22px;line-height:1.95;color:#24352b;">
+    <li>Napni fluorocarbon tak, aby byl rovný a nekroutil se.</li>
+    <li>Pletenku polož přes něj a začni ji střídavě ovíjet jednou z jedné, jednou z druhé strany.</li>
+    <li>Udělej dostatek pravidelných ovinů. Ne ledabylé tři čtyři, ale poctivou sérii.</li>
+    <li>Po ovinutí uzel předběžně přitáhni tak, aby se šňůra opravdu zakousla do návazce.</li>
+    <li>Pak spoj zajisti několika půluzly na pletené šňůře.</li>
+    <li>Odstřihni konec fluorocarbonu co nejčistěji a uzel finálně dotáhni.</li>
+  </ol>'
+            || $edit['new_html'] !== '<ol style="margin:0;padding-left:22px;line-height:1.95;color:#24352b;">
+    <li>Napni pletenku pomocí bezpečného držáku nebo prutu a přilož k ní fluorocarbon. Udržuj napětí pletenky i během vázání. Tenkou šňůru nikdy neutahuj kolem holých prstů nebo zubů.</li>
+    <li>Veď fluorocarbon střídavě pod jedním a pod druhým ramenem napnuté pletenky. Po každém překřížení srovnej návazec. Výsledný výplet z pletenky obepíná rovný fluorocarbon.</li>
+    <li>Pro tuto variantu začni s přibližně 16–20 jednotlivými střídavými oviny podle návodu Sunline. Závity průběžně srovnávej a posouvej k sobě, aby nevznikaly mezery. Počet přizpůsob použitému materiálu a návodu výrobce; nepočítej pár ovinů jako jeden ovin.</li>
+    <li>Pracovním koncem pletenky udělej 4–8 zajišťovacích půluzlů kolem obou materiálů. Následně bezpečně a plynule zatáhni za hlavní pletenku a návazec, aby se výplet opravdu usadil. Použij vhodné utahovací pomůcky, ne holé ruce.</li>
+    <li>Teprve po usazení a ověření, že výplet neklouže, opatrně odstřihni přečnívající konec fluorocarbonu bez zásahu do pletenky. Udělej ještě 2–3 zajišťovací půluzly kolem samotné hlavní pletenky. Volným koncem pletenky ji obejdi, vrať konec vlastní smyčkou a půluzel přitáhni k předchozímu. Ověř celý spoj a zkrať volný konec šňůry.</li>
+    <li>Zkontroluj, zda se výplet neposunuje, návazec nejeví známky poškození a zakončení se nerozvíjí. Pokud máš pochybnosti, uzel odstřihni a uvaž znovu.</li>
+  </ol>') {
+            return new WP_Error('fg_steps_scope', 'Unapproved FG steps correction.');
+        }
+        foreach ($scope as $key => $value) {
+            if (($edit[$key] ?? null) !== $value) {
+                return new WP_Error('fg_steps_scope', 'Unapproved FG steps correction.');
+            }
+        }
+        return true;
+    }
+
+    private static function build_fg_steps_candidate($source, $edit) {
+        $target_sha = '401dc504cd83002c8be480de1fbd63c598b0c75b9cddddb10e4963a0c2aebac2';
+        if (hash('sha256', $source) === $target_sha) {
+            return array('already' => true);
+        }
+        if (hash('sha256', $source) !== '669b0f78841d27aaf7d13f159c636fa778ea3b81fe98fa0414b6baa9e188b70c'
+            || !is_string($edit['old_html'] ?? null)
+            || $edit['old_html'] === ''
+            || !is_string($edit['new_html'] ?? null)
+            || substr_count($source, $edit['old_html']) !== 1) {
+            return array('error' => 'fg_steps_source_drift');
+        }
+        $candidate = str_replace($edit['old_html'], $edit['new_html'], $source);
+        if (hash('sha256', $candidate) !== $target_sha) {
+            return array('error' => 'fg_steps_candidate_drift');
+        }
+        return array('candidate' => $candidate);
+    }
+
     private static function alarm_ranking_corrections() {
         return array(
             array('old_text'=>'⭐⭐⭐⭐⭐','new_text'=>'bez zveřejněného testovacího skóre'),
@@ -1232,7 +1297,9 @@ final class NRY_Git_Publisher {
         if (isset($edit['placement'])) {
             // The source is captured on the actual WordPress server. No
             // outbound REST authentication or WPVibe is needed.
-            $built = ($edit['placement']==='sonar_spec_bonus_only')
+            $built = ($edit['placement'] === 'fg_steps_only')
+                ? self::build_fg_steps_candidate($source, $edit)
+                : (($edit['placement']==='sonar_spec_bonus_only')
                 ? self::build_sonar_spec_bonus_candidate($source,$edit)
                 : (($edit['placement']==='historic_sonar_offers_only')
                 ? self::build_sonar_historic_offer_candidate($source,$edit)
@@ -1242,7 +1309,7 @@ final class NRY_Git_Publisher {
                     ? self::build_alarm_score_candidate($source,$edit)
                     : (($edit['placement']==='price_corrections_only')
                         ? self::build_pipaky_price_candidate($source,$edit)
-                        : self::build_v5_candidate($source,$edit)))));
+                        : self::build_v5_candidate($source,$edit))))));
             if (isset($built['already'])) {
                 return array('id' => $post->ID, 'status' => 'already_applied');
             }
