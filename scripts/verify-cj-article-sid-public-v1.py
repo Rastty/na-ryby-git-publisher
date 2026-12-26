@@ -19,7 +19,7 @@ FROZEN = (38064, 42671)
 HOSTS = re.compile(r'(?:www\.)?(?:jdoqocy\.com|tkqlhce\.com|kqzyfj\.com|anrdoezrs\.net|dpbolvw\.net)')
 PATH = re.compile(r'/click-8287231-[0-9]{4,20}')
 
-WRONG_AD = re.compile(r'/click-(?:8287231-12923227|7745769-12347575)\?(?:sid=[^&"]*&(?:amp;|#0?38;)?)?'
+WRONG_AD = re.compile(r'/click-(?:8287231-12923227|7745769-12347575(?:-\d+)?)\?(?:sid=[^&"]*&(?:amp;|#0?38;)?)?'
                       r'url=https?(?:://|%3A%2F%2F)(?:www\.)?chytapust\.cz', re.I)
 
 
@@ -80,7 +80,7 @@ def selftest():
         raise AssertionError('UNSAFE_PAGE_ACCEPTED')
     shop = '<a href="https://www.dpbolvw.net/click-%s?url=https://www.chytapust.cz/a">x</a>'
     assert check_product(7, good) == 1
-    for pair in ('8287231-12923227', '7745769-12347575'):
+    for pair in ('8287231-12923227', '7745769-12347575', '7745769-12347575-1442911256000'):
         try:
             check_product(7, good + shop % pair)
         except RuntimeError:
@@ -103,7 +103,7 @@ def product_samples():
     """Stored product text is unchanged, so REST still shows which ones need repair."""
     wanted = {'Parys link': re.compile(r'click-8287231-12923227\?url=https?://(?:www\.)?parys\.cz'),
               'wrong ad': re.compile(r'click-8287231-12923227\?url=https?://(?:www\.)?chytapust\.cz'),
-              'other property': re.compile(r'click-7745769-12347575\?url=https?(?:://|%3A%2F%2F)(?:www\.)?chytapust\.cz')}
+              'other property': re.compile(r'click-7745769-12347575(?:-\d+)?\?url=https?(?:://|%3A%2F%2F)(?:www\.)?chytapust\.cz')}
     found = {}
     for offset in range(0, 27500, 1100):
         rows = json.loads(get('%s/wp-json/wp/v2/product?per_page=5&offset=%d&_fields=id,link,content' % (SITE, offset)))

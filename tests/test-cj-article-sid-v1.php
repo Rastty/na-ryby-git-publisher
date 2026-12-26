@@ -70,6 +70,7 @@ $product=function($html){return NRY_CJ_Article_SID_V1::product($html);};
 $fixed=$a($cj.'8287231-12347575?sid=nr-119746&amp;url='.$shop);
 must($product($a($cj.'8287231-12923227?url='.$shop))===$fixed,'wrong merchant ad repaired');
 must($product($a($cj.'7745769-12347575?url='.$shop))===$fixed,'other own property repaired');
+must($product($a('http://www.dpbolvw.net/click-7745769-12347575-1442911256000?url='.$shop))===$a('http://www.dpbolvw.net/click-8287231-12347575?sid=nr-119746&amp;url='.$shop),'old import with a feed item number repaired');
 must($product($fixed)===$fixed,'repair is stable');
 must($product($a($cj.'7745769-12347575?url=https%3A%2F%2Fwww.chytapust.cz%2FA'))===$a($cj.'8287231-12347575?sid=nr-119746&amp;url=https%3A%2F%2Fwww.chytapust.cz%2FA'),'encoded destination repaired');
 must($product($a($cj.'8287231-12923227?url=https://www.parys.cz/a/?cid=5'))===$a($cj.'8287231-12923227?sid=nr-119746&amp;url=https://www.parys.cz/a/?cid=5'),'Parys link keeps its ad');

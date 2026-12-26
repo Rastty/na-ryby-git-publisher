@@ -17,8 +17,8 @@ final class NRY_CJ_Article_SID_V1 {
     const EXCLUDED = array(38064, 42671, 45602, 115678, 118218, 118507, 118554, 119594, 119598);
     const LINK = '~(<a\s(?:[^>"\']|"[^"]*"|\'[^\']*\')*?(?<![\w-])href\s*=\s*)(["\'])(https?://(?:www\.)?(?:jdoqocy\.com|tkqlhce\.com|kqzyfj\.com|anrdoezrs\.net|dpbolvw\.net)/click-8287231-[0-9]{4,20})(\?.*?)?\2~is';
 
-    // Any CJ click URL whose destination is chytapust.cz, up to that host name.
-    const SHOP_LINK = '~(https?://(?:www\.)?(?:jdoqocy\.com|tkqlhce\.com|kqzyfj\.com|anrdoezrs\.net|dpbolvw\.net)/click-)(?:8287231-12923227|7745769-12347575)(?=\?url=https?(?:://|%3A%2F%2F)(?:www\.)?chytapust\.cz(?:[/?"\'&\s]|%2F|$))~i';
+    // CJ click URLs that lead to chytapust.cz. Old imports end with a feed item number.
+    const SHOP_LINK = '~(https?://(?:www\.)?(?:jdoqocy\.com|tkqlhce\.com|kqzyfj\.com|anrdoezrs\.net|dpbolvw\.net)/click-)(?:8287231-12923227|7745769-12347575(?:-[0-9]{4,20})?)(?=\?url=https?(?:://|%3A%2F%2F)(?:www\.)?chytapust\.cz(?:[/?"\'&\s]|%2F|$))~i';
 
     public static function boot() {
         // Registered late so that it also sees links added by other modules.
