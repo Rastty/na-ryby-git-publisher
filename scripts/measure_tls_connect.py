@@ -3,8 +3,8 @@
 
 Opens a TCP connection and completes the TLS handshake, then closes it. No HTTP
 request is sent: no page load, WordPress work, analytics event or merchant call.
-Attempts are sequential and paced. The control host shows whether the runner's
-own network is at fault.
+Attempts are sequential and paced. The control hosts show whether the runner's
+own network (GitHub) or the route to the Czech Republic (Seznam) is at fault.
 """
 import collections
 import json
@@ -14,7 +14,7 @@ import sys
 import time
 
 SITES = ("na-ryby.eu", "chytryrybar.cz")
-CONTROL = "api.github.com"
+CONTROLS = ("api.github.com", "www.seznam.cz")
 ATTEMPTS = 24
 TIMEOUT = 8.0
 PAUSE = 0.4
@@ -48,7 +48,11 @@ def summarise(samples):
         "phases": dict(collections.Counter(phase for phase, _, _ in samples)),
         "median_s": round(good[len(good) // 2], 3) if good else None,
         "slowest_ok_s": round(good[-1], 3) if good else None,
-        "addresses": sorted({address for _, _, address in samples if address}),
+        "failed_by_address": {
+            address: "%d/%d" % (
+                sum(1 for phase, _, a in samples if a == address and phase != "OK"),
+                sum(1 for _, _, a in samples if a == address))
+            for address in sorted({a for _, _, a in samples if a})},
     }
 
 
@@ -67,7 +71,8 @@ def selftest():
     result = measure(("x",), 3, lambda host: next(replies), lambda seconds: None)["x"]
     assert result["attempts"] == 3 and result["failed"] == 1
     assert result["phases"] == {"OK": 2, "TLS:TimeoutError": 1}
-    assert result["slowest_ok_s"] == 0.3 and len(result["addresses"]) == 2
+    assert result["slowest_ok_s"] == 0.3 and result["failed_by_address"] == {
+        "192.0.2.1": "1/2", "192.0.2.2": "0/1"}
     assert summarise([("TCP:TimeoutError", 8.0, None)])["median_s"] is None
     print("PASS TLS connection measurement selftest")
 
@@ -76,5 +81,5 @@ if __name__ == "__main__":
     if "--selftest" in sys.argv:
         selftest()
     else:
-        for name, row in measure(SITES + (CONTROL,)).items():
+        for name, row in measure(SITES + CONTROLS).items():
             print("CONNECT", name, json.dumps(row, sort_keys=True), flush=True)
