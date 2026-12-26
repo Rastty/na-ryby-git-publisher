@@ -19,6 +19,9 @@ FROZEN = (38064, 42671)
 HOSTS = re.compile(r'(?:www\.)?(?:jdoqocy\.com|tkqlhce\.com|kqzyfj\.com|anrdoezrs\.net|dpbolvw\.net)')
 PATH = re.compile(r'/click-8287231-[0-9]{4,20}')
 
+WRONG_AD = re.compile(r'/click-(?:8287231-12923227|7745769-12347575)\?(?:sid=[^&"]*&(?:amp;|#0?38;)?)?'
+                      r'url=https?(?:://|%3A%2F%2F)(?:www\.)?chytapust\.cz', re.I)
+
 
 class Links(HTMLParser):
     def __init__(self):
@@ -50,6 +53,13 @@ def check(post_id, source, tagged):
     return len(found)
 
 
+def check_product(post_id, source):
+    count = check(post_id, source, True)
+    if WRONG_AD.search(source):
+        raise RuntimeError('WRONG_AD_ON_PRODUCT_%d' % post_id)
+    return count
+
+
 def get(url):
     request = urllib.request.Request(url, headers={
         'Cache-Control': 'no-cache', 'User-Agent': 'NaRybyCjSidReadback/1.0'})
@@ -68,22 +78,54 @@ def selftest():
         except RuntimeError:
             continue
         raise AssertionError('UNSAFE_PAGE_ACCEPTED')
+    shop = '<a href="https://www.dpbolvw.net/click-%s?url=https://www.chytapust.cz/a">x</a>'
+    assert check_product(7, good) == 1
+    for pair in ('8287231-12923227', '7745769-12347575'):
+        try:
+            check_product(7, good + shop % pair)
+        except RuntimeError:
+            continue
+        raise AssertionError('WRONG_AD_ACCEPTED')
     print('PASS offline selftest')
+
+
+def read_until_ready(link, passes):
+    for attempt in range(3):
+        try:
+            return passes(get(htmllib.unescape(link) + '?nry_sid_check=%d' % time.time()))
+        except RuntimeError:
+            if attempt == 2:
+                raise
+            time.sleep(5)
+
+
+def product_samples():
+    """Stored product text is unchanged, so REST still shows which ones need repair."""
+    wanted = {'Parys link': re.compile(r'click-8287231-12923227\?url=https?://(?:www\.)?parys\.cz'),
+              'wrong ad': re.compile(r'click-8287231-12923227\?url=https?://(?:www\.)?chytapust\.cz'),
+              'other property': re.compile(r'click-7745769-12347575\?url=https?(?:://|%3A%2F%2F)(?:www\.)?chytapust\.cz')}
+    found = {}
+    for offset in range(0, 27500, 1100):
+        rows = json.loads(get('%s/wp-json/wp/v2/product?per_page=5&offset=%d&_fields=id,link,content' % (SITE, offset)))
+        for row in rows:
+            for name, pattern in wanted.items():
+                if name not in found and pattern.search(row['content']['rendered']):
+                    found[name] = (row['id'], row['link'])
+        if len(found) == len(wanted):
+            return found
+        time.sleep(1)
+    raise RuntimeError('PRODUCT_SAMPLES_MISSING_%s' % sorted(set(wanted) - set(found)))
 
 
 def main():
     for post_id in TAGGED + FROZEN:
         link = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=link' % (SITE, post_id)))['link']
-        for attempt in range(3):
-            try:
-                count = check(post_id, get(htmllib.unescape(link) + '?nry_sid_check=%d' % time.time()),
-                              post_id in TAGGED)
-                break
-            except RuntimeError:
-                if attempt == 2:
-                    raise
-                time.sleep(5)
+        count = read_until_ready(link, lambda source: check(post_id, source, post_id in TAGGED))
         print('PASS', post_id, 'own CJ links:', count)
+    for name, (post_id, link) in product_samples().items():
+        print('PRODUCT', name, post_id, flush=True)
+        count = read_until_ready(link, lambda source: check_product(post_id, source))
+        print('PASS product', post_id, 'own CJ links:', count)
 
 
 if __name__ == '__main__':
