@@ -100,8 +100,10 @@
       if (!form || event.target !== form || !panel || panel.hidden !== false) return;
       const expiredHandoff = repairExpiredGuideHandoff(panel);
       if (expiredHandoff) measureStaleHandoff();
+      // The extra comparison guide helps next to verified offers as well.
+      const extraGuide = expiredHandoff || !!panel.querySelector('.nry-offer');
       if (form.elements?.style?.value === 'kapr') {
-        if (!expiredHandoff) return;
+        if (!extraGuide) return;
         const title = panel.querySelector('.nry-result__title');
         const group = panel.querySelector('.nry-result__links');
         const links = group?.querySelectorAll('a[href]');
@@ -118,7 +120,7 @@
         return;
       }
       if (form.elements?.style?.value === 'privlac') {
-        if (!expiredHandoff) return;
+        if (!extraGuide) return;
         const title = panel.querySelector('.nry-result__title');
         const group = panel.querySelector('.nry-result__links');
         const links = group?.querySelectorAll('a[href]');
@@ -150,9 +152,9 @@
       supplemental.textContent = 'Obecný průvodce výběrem navijáku →';
       old.href = ORIGIN + '/nejlepsi-feederove-navijaky-srovnani/';
       old.textContent = 'Feederové navijáky: praktické srovnání →';
-      // Only expand the exact expired result. Never present an unverified
-      // product or replace an existing merchant/guide destination.
-      if (expiredHandoff) {
+      // Never present an unverified product or replace an existing
+      // merchant/guide destination.
+      if (extraGuide) {
         const rod = document.createElement('a');
         rod.href = ORIGIN + '/nejlepsi-feederove-pruty-do-2-000-kc-pro-zacatecnika/';
         rod.textContent = 'Začínáte s feederem? Průvodce výběrem prutu →';
