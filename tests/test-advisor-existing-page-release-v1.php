@@ -270,6 +270,11 @@ $recovery=get_option($c::AUTO_REPAIR_STATE,false);
 ok(is_array($recovery) && $recovery['status']==='blocked_missing_verified_backup',
     'anonymous recovery refuses a backup not matching the exact owner-provided source SHA');
 ok($GLOBALS['mutations']===$beforeRecoveryMutations,'forged backup cannot trigger WordPress recovery write');
+$engine='<script data-nry-engine="nry-advisor-live-v1">';$offers='// nry-verified-offers-v5 ';
+$stop="if(!fresh)return {offers:[],status:'x'};";
+ok($c::owner_offers_release($engine.$offers.$stop),'owner-approved offers page is recognised');
+foreach (array($engine.$stop,$engine.$offers.$offers.$stop,$engine.$offers,
+    $offers.$stop,'',null) as $page) ok(!$c::owner_offers_release($page),'incomplete advisor page is refused');
 unlink($fixtureDir.'/advisor-existing-page-v1.json');
 unlink($assetDir.'/advisor-existing-page-v1.html');rmdir($assetDir);
 unlink($fixtureDir.'/advisor-existing-page-release-v1.php');rmdir($fixtureDir);

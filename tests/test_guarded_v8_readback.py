@@ -82,6 +82,11 @@ class V8GuardTests(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertEqual(self.mode(health={**self.health, field: value}), "blocked")
 
+    def test_owner_offers_release_replaces_the_pinned_page(self):
+        page = {**self.health, "candidate_matches": False}
+        self.assertEqual(self.mode(health={**page, "owner_offers_release": True}), "historical_disabled")
+        self.assertEqual(self.mode(health={**page, "owner_offers_release": False}), "blocked")
+
     def test_non_v8_manifest_does_not_inherit_v8_receipt_gate(self):
         self.assertEqual(self.mode(manifest={"schema_version": 9}), "not_v8")
 

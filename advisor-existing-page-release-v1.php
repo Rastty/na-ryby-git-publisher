@@ -349,6 +349,16 @@ final class NRY_Advisor_Existing_Page_Release_V1 {
         return in_array($reason,$safe,true)?$reason:'unrecognized_stop_reason';
     }
 
+    // The owner-approved offers release of 25 December 2026 replaced the pinned
+    // candidate. It keeps the page structure, the expiry stop and one offers block.
+    // Offers themselves are checked by the live browser audit, not here.
+    public static function owner_offers_release($content) {
+        return is_string($content)
+            && substr_count($content,'nry-verified-offers-v5')===1
+            && substr_count($content,'<script data-nry-engine="nry-advisor-live-v1">')===1
+            && substr_count($content,'if(!fresh)return {offers:[],')===1;
+    }
+
     public static function public_release_health() {
         if (!isset($_GET['nry_release_health']) || $_GET['nry_release_health'] !== '1'
             || !function_exists('is_page') || !is_page(self::SLUG)) return;
@@ -365,6 +375,7 @@ final class NRY_Advisor_Existing_Page_Release_V1 {
             'page_id'=>self::ID,'auto_status'=>$status,
             'source_matches'=>($current!=='' && hash_equals(self::AUTO_SOURCE_SHA,$current)),
             'candidate_matches'=>($current!=='' && hash_equals(self::AUTO_CANDIDATE_SHA,$current)),
+            'owner_offers_release'=>($current!=='' && self::owner_offers_release($post->post_content)),
             'backup_present'=>get_option(self::BACKUP,false)!==false,
             'recovery_attempted'=>get_option(self::AUTO_REPAIR_STATE,false)!==false,
             'guarded_publisher_enabled'=>get_option('nry_gp_auto_enabled_v1','no')==='yes',
