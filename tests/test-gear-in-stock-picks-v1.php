@@ -1,7 +1,9 @@
 <?php
 define('ABSPATH', __DIR__);
 $id = 48584; $loop = 48584; $single = true; $slug = 'nejlepsi-rybarska-kresla-s-nosnosti-200-kg-porovnani-a-recenze';
-function add_filter() {}
+$hooks = array();
+function add_action($h, $cb) { global $hooks; $hooks[$h] = $cb; }
+function add_filter($h, $cb) { global $hooks; $hooks[$h] = $cb; }
 function is_admin() { return false; }
 function is_feed() { return false; }
 function is_preview() { return false; }
@@ -31,3 +33,4 @@ foreach ($c::sets() as $post => $set) {
 }
 foreach (array(38064, 42671, 44102) as $frozen) { must($c::insert($html, $frozen) === $html, "$frozen untouched"); }
 must(substr_count(file_get_contents(__DIR__ . '/../na-ryby-git-publisher.php'), "/gear-in-stock-picks-v1.php'") === 1, 'loaded once');
+$hooks['wp'](); must(isset($hooks['the_content']), 'registered on an article');

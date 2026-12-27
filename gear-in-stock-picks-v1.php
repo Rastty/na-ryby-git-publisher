@@ -15,7 +15,11 @@ final class NRY_Gear_In_Stock_Picks_V1 {
     const SHOPS = array('www.chytapust.cz' => 'Chyť a pusť', 'www.parys.cz' => 'Parys');
 
     public static function boot() {
-        if (function_exists('add_filter')) { add_filter('the_content', array(__CLASS__, 'render'), 90); }
+        if (function_exists('add_action')) { add_action('wp', array(__CLASS__, 'register')); }
+    }
+
+    public static function register() {
+        if (is_singular('post')) { add_filter('the_content', array(__CLASS__, 'render'), 90); }
     }
 
     public static function sets() {

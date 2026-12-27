@@ -35,7 +35,7 @@ def main(preview):
     for post_id in POSTS:
         row = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=link,content' % (SITE, post_id)))
         if preview:
-            stub = ("define('ABSPATH','x');function add_filter(){}require 'gear-in-stock-picks-v1.php';"
+            stub = ("define('ABSPATH','x');function add_action(){}require 'gear-in-stock-picks-v1.php';"
                     "echo NRY_Gear_In_Stock_Picks_V1::insert(stream_get_contents(STDIN),(int)$argv[1]);")
             text = row['content']['rendered']
             result = subprocess.run(['php', '-r', stub, '--', str(post_id)], input=text, text=True, capture_output=True,
