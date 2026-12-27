@@ -127,7 +127,7 @@ final class NRY_Bedchair_Load_Decision_V1 {
     const LIST='nejlepsi-rybarska-lehatka-pro-tezsi-postavy-jak-vybrat-spravne';
     const TRIP='nejlepsi-rybarska-lehatka-pro-delsi-vypravy-top-vyber-a-srovnani';
     public static function routes(){return array(
-        self::SCENARIO=>array('id'=>118779,'modified'=>'2026-12-27 07:24:53','date'=>'2026-03-24','title'=>'Jaké rybářské lehátko pro těžší rybáře | Jak vybrat správně','h1'=>'Jaké rybářské lehátko pro těžší rybáře','anchor'=>'Co je v této situaci opravdu důležité','role'=>'scenario'),
+        self::SCENARIO=>array('id'=>118779,'modified'=>'2026-12-27 16:20:39','date'=>'2026-03-24','title'=>'Jaké rybářské lehátko pro těžší rybáře | Jak vybrat správně','h1'=>'Jaké rybářské lehátko pro těžší rybáře','anchor'=>'Co je v této situaci opravdu důležité','role'=>'scenario'),
         self::LIST=>array('id'=>118569,'modified'=>'2026-12-27 08:15:00','date'=>'2026-03-21','title'=>'Nejlepší rybářská lehátka pro těžší postavy | Jak vybrat správně','h1'=>'Nejlepší rybářská lehátka pro těžší postavy','anchor'=>'Podle čeho jsem vybíral lehátka pro těžší postavy','role'=>'shortlist'),
         self::TRIP=>array('id'=>118571,'modified'=>'2026-12-27 08:14:42','date'=>'2026-03-21','title'=>'Nejlepší rybářská lehátka pro delší výpravy: top výběr a srovnání','h1'=>'Nejlepší rybářská lehátka pro delší výpravy','anchor'=>'Podle čeho jsem vybíral','role'=>'trip'),
     );}
