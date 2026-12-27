@@ -53,7 +53,7 @@ def check(html):
     nav = html.index(MARKER)
     first_cta = html.index('Zjistit cenu', nav)
     assert owner < nav < first_cta, 'NAVIGATION_NOT_BEFORE_BUYER_CTA'
-    assert 'go.dognet.com' in html and 'www.chytapust.cz' in html, 'ORIGINAL_MERCHANT_ROUTES_ABSENT'
+    assert 'www.tkqlhce.com/click-8287231-12923227?' in html and 'www.chytapust.cz' in html, 'ORIGINAL_MERCHANT_ROUTES_ABSENT'
     nav_end = html.find('</nav>', nav)
     assert nav_end > nav and nav_end - nav < 2500, 'NAV_REGION_NOT_BOUNDED'
     visible = ' '.join(unescape(re.sub(r'<[^>]+>', ' ', html[nav:nav_end])).split())

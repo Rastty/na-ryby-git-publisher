@@ -44,7 +44,7 @@ def verify(html):
     shop=html.find('Zjistit cenu',start)
     assert shop<0 or end<shop,'ADVICE_AFTER_SHOPPING_CTA'
     assert INTRO in html,'BUYER_ANSWER_MISSING'
-    assert 'go.dognet.com' in html,'EXISTING_MONETIZATION_ROUTE_MISSING'
+    assert 'www.tkqlhce.com/click-8287231-12923227?' in html,'EXISTING_MONETIZATION_ROUTE_MISSING'
     return {'state':'PUBLIC_VERIFIED','owner_first_handoff':1,
             'new_merchant_requests':0,'wordpress_writes':0}
 
