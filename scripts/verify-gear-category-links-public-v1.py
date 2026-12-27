@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GET-only check of the shop category links. Opens the shop categories themselves only in preview, never a CJ link."""
+"""GET-only check of the shop category links. Never opens a shop or CJ link."""
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
@@ -38,14 +38,6 @@ def check(slug, page, links, post_id=None):
         raise RuntimeError('SID_MISSING_%s' % slug)
 
 
-def shop(path):
-    page = get('https://www.parys.cz/%s/' % path)
-    title = re.search(r'<h1\b[^>]*>(.*?)</h1>', page, re.S)
-    if not title:
-        raise RuntimeError('SHOP_PAGE_%s' % path)
-    return 'SHOP %s %s' % (path, re.sub(r'<[^>]+>', '', title.group(1)).strip())
-
-
 def article(slug, links, preview):
     rows = json.loads(get('%s/wp-json/wp/v2/posts?slug=%s&_fields=id,link,content' % (SITE, slug)))
     if len(rows) != 1:
@@ -59,7 +51,7 @@ def article(slug, links, preview):
             raise RuntimeError('ARTICLE_CHANGED_%s' % slug)
         before = ' '.join(re.sub(r'<[^>]+>', ' ', result[:result.index('<section data-nry-gear-c')]).split())
         after = ' '.join(re.sub(r'<[^>]+>', ' ', SECTION.split(result)[1]).split())
-        return 'PREVIEW %d %s | %d %% | %s [PANEL] %s' % (row['id'], slug, 100 * len(before) // (len(before) + len(after) + 1), before[-110:], after[:90])
+        return 'PREVIEW %d %s | %d %% | %s [PANEL] %s' % (row['id'], slug, 100 * len(before) // (len(before) + len(after) + 1), ' '.join(result[:result.index('<section data-nry-gear-c')][-170:].split()), after[:60])
     for attempt in range(3):
         try:
             check(slug, get(row['link'] + '?nry_categories_check=%d' % time.time()), links, row['id'])
@@ -74,8 +66,6 @@ def main(preview):
     sets = json.loads(php('echo json_encode($c::sets());'))
     with ThreadPoolExecutor(3) as pool:
         jobs = [pool.submit(article, slug, len(row[2]), preview) for slug, row in sets.items()]
-        if preview:
-            jobs += [pool.submit(shop, path) for path in sorted({path for row in sets.values() for path in row[2]})]
         for job in jobs:
             print(job.result(), flush=True)
 
