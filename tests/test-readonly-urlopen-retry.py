@@ -2,13 +2,14 @@
 """Offline regression of the exact-origin GET-only WordPress transport retry."""
 import ssl
 import sys
+import tempfile
 import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.readonly_urlopen_retry import guarded_urlopen
+from scripts.readonly_urlopen_retry import guarded_urlopen, wait_for_turn
 
 
 URL = "https://na-ryby.eu/poradce-vybavy/?nry_evergreen_source_proof=1"
@@ -124,6 +125,23 @@ class ReadonlyTransportContract(unittest.TestCase):
             with self.assertRaises(ValueError):
                 guarded_urlopen(REQUEST, timeout=t, open_impl=lambda *_args, **_kw:
                                 self.fail("network should not be used"))
+
+    def test_checks_after_a_deployment_take_turns(self):
+        slept = []
+        with tempfile.TemporaryDirectory() as folder:
+            env = {"GITHUB_EVENT_NAME": "workflow_run", "RUNNER_TEMP": folder,
+                   "GITHUB_WORKFLOW": "Check A", "GITHUB_JOB": "public"}
+            first = wait_for_turn(env, slept.append)
+            self.assertEqual(wait_for_turn(env, slept.append), 0)
+            self.assertEqual(slept, [first])
+            self.assertTrue(0 <= first <= 75)
+            for event in ("pull_request", "push", "workflow_dispatch"):
+                self.assertEqual(wait_for_turn(dict(env, GITHUB_EVENT_NAME=event), self.fail), 0)
+        delays = set()
+        for n in range(90):
+            with tempfile.TemporaryDirectory() as folder:
+                delays.add(wait_for_turn(dict(env, RUNNER_TEMP=folder, GITHUB_WORKFLOW="Check %d" % n), slept.append))
+        self.assertGreater(len(delays), 40)
 
 
 if __name__ == "__main__":

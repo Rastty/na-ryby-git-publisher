@@ -5,6 +5,9 @@ Only transient network failures are retried. No content/hash/identity assertion
 is weakened, no redirect is followed, and no POST/auth/merchant request uses
 this helper. A successful transport is NOT a verified production release.
 """
+import hashlib
+import os
+from pathlib import Path
 import ssl
 import time
 import urllib.error
@@ -20,6 +23,27 @@ class _NeverFollowRedirect(urllib.request.HTTPRedirectHandler):
 
 
 _OPENER = urllib.request.build_opener(_NeverFollowRedirect()).open
+
+
+_SPREAD_SECONDS = 75
+
+
+def wait_for_turn(env=os.environ, sleep=time.sleep):
+    """Once per job after a deployment: spread the start of some 90 checks.
+
+    GitHub starts them all within seconds and the site then answers HTTP 503,
+    to visitors too. Each workflow gets its own fixed delay from its name.
+    """
+    if env.get('GITHUB_EVENT_NAME') != 'workflow_run' or not env.get('RUNNER_TEMP'):
+        return 0
+    try:
+        (Path(env['RUNNER_TEMP']) / 'nry-check-turn').touch(exist_ok=False)
+    except OSError:
+        return 0
+    name = env.get('GITHUB_WORKFLOW', '') + '/' + env.get('GITHUB_JOB', '')
+    delay = int(hashlib.sha256(name.encode()).hexdigest(), 16) % (_SPREAD_SECONDS + 1)
+    sleep(delay)
+    return delay
 
 
 def guarded_urlopen(request, timeout=25, attempts=3, *, open_impl=None, sleep_impl=None):
@@ -39,6 +63,8 @@ def guarded_urlopen(request, timeout=25, attempts=3, *, open_impl=None, sleep_im
             or type(timeout) not in (int, float) or not 0 < timeout <= 45):
         raise ValueError("READONLY_RETRY_BOUNDS_INVALID")
 
+    if open_impl is None:
+        wait_for_turn()
     opener = open_impl if open_impl is not None else _OPENER
     sleeper = sleep_impl if sleep_impl is not None else time.sleep
     for attempt in range(attempts):
