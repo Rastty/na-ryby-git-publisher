@@ -28,7 +28,7 @@ final class NRY_Gear_Category_Links_V1 {
             array('Kde vybrat hlásič záběru',
                 'Než objednáte sadu, spočítejte, kolik prutů opravdu používáte, a ověřte, že hlásiče půjdou našroubovat na váš stojan.',
                 array('signalizatory-zaberu-c469' => 'Signalizátory záběru', 'sady-signalizatoru' => 'Sady signalizátorů'),
-                array(51918, 52458, 118316)),
+                array(51918, 52458)),
             array('Stojany a hlásiče',
                 'U stojanu porovnejte rozpětí hrazd s délkou svých prutů a stabilitu na povrchu, na kterém nejčastěji chytáte.',
                 array('stojany-na-pruty' => 'Stojany na pruty', 'signalizatory-zaberu-c469' => 'Signalizátory záběru'),

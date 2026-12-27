@@ -3,7 +3,7 @@
 ## 27 December 2026 — shop categories in gear articles (candidate)
 
 `gear-category-links-v1.php` adds a short box with own CJ links to matching
-Parys.cz categories in front of the second heading of 65 gear articles that
+Parys.cz categories in front of the second heading of 64 gear articles that
 people saw in Google and that had no commission link (first release: eleven).
 Recipes and articles of other modules are left out. An article that already has
 a partner link stays as it is. No prices. Stored posts do not change.
