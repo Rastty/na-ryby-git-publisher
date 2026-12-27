@@ -326,7 +326,9 @@ on:
       - '.github/workflows/boat-load-check-v1.yml'
       - 'boat-motor-click-observation-v1.php'
       - 'cj-article-sid-v1.php'
+      - 'gear-in-stock-picks-v1.php'
       - 'tests/test-cj-article-sid-v1.php'
+      - 'tests/test-gear-in-stock-picks-v1.php'
       - 'assets/nry-boat-motor-click-v1.js'
       - 'tests/test-boat-motor-click-observation-v1.php'
       - 'tests/test-boat-motor-click-observation-v1.mjs'
@@ -583,6 +585,7 @@ on:
       - 'assets/nry-boat-load-v1.js'
       - 'boat-motor-click-observation-v1.php'
       - 'cj-article-sid-v1.php'
+      - 'gear-in-stock-picks-v1.php'
       - 'assets/nry-boat-motor-click-v1.js'
       - 'gift-buyer-paths-v1.php'
       - 'gift-guide-45602-v1.php'
@@ -655,7 +658,9 @@ jobs:
           php -l na-ryby-git-publisher.php
           php -l guarded-auto-publisher.php
           php -l cj-article-sid-v1.php
+          php -l gear-in-stock-picks-v1.php
           php tests/test-cj-article-sid-v1.php
+          php tests/test-gear-in-stock-picks-v1.php
           php -l revir-archive-decision-entry-v1.php
           php tests/test-revir-archive-decision-entry-v1.php
           php -l gear-archive-buyer-entry-v1.php
@@ -914,7 +919,9 @@ jobs:
           php -l boat-motor-click-observation-v1.php
           php tests/test-boat-motor-click-observation-v1.php
           php -l cj-article-sid-v1.php
+          php -l gear-in-stock-picks-v1.php
           php tests/test-cj-article-sid-v1.php
+          php tests/test-gear-in-stock-picks-v1.php
           node --check assets/nry-boat-motor-click-v1.js
           node tests/test-boat-motor-click-observation-v1.mjs
           python3 -m py_compile scripts/verify-boat-motor-click-public-v1.py

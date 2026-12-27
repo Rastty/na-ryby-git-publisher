@@ -1,5 +1,12 @@
 # Na-Ryby Git Publisher
 
+## 27 December 2026 — goods in stock in four gear articles (candidate)
+
+`gear-in-stock-picks-v1.php` adds three goods with own CJ links after the first
+paragraph of posts 48584, 42419, 47222 and 36350, which had no shop link.
+Parameters come from the shops' feeds, read that day. No prices. Stored posts do
+not change. Rollback: remove its `require_once`.
+
 ## 27 December 2026 — bare shop links in posts (candidate)
 
 In posts, `cj-article-sid-v1.php` now turns links straight to chytapust.cz into
