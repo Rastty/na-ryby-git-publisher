@@ -65,7 +65,10 @@ def check_product(post_id, source):
 
 
 def check_converted(post_id, source):
-    count = check(post_id, source, True)
+    # The theme prints one own CJ link outside the article; the module does not name that one.
+    count = sids(source).count(['nr-%d' % post_id])
+    if not count:
+        raise RuntimeError('SID_MISSING_%d' % post_id)
     if BARE.search(source):
         raise RuntimeError('BARE_SHOP_LINK_%d' % post_id)
     return count
@@ -97,7 +100,7 @@ def selftest():
         except RuntimeError:
             continue
         raise AssertionError('WRONG_AD_ACCEPTED')
-    assert check_converted(7, good) == 1
+    assert check_converted(7, good) == 1 and check_converted(7, good + bare) == 1
     try:
         check_converted(7, good + '<a class="b" href="https://www.chytapust.cz/a">x</a>')
     except RuntimeError:
