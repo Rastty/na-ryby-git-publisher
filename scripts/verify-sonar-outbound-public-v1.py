@@ -31,6 +31,8 @@ VERSION = "ver=1.11.7"
 BASELINE_VERSION = "ver=1.11.7"
 OWN_CJ_HOST = re.compile(r"www\.(?:jdoqocy\.com|tkqlhce\.com|kqzyfj\.com|anrdoezrs\.net|dpbolvw\.net)")
 OWN_CJ_PATH = re.compile(r"/click-8287231-[0-9]{4,20}")
+# Parys replaced OKfish (Dognet) in the budget guide on 2026-12-27.
+PARYS_AD = "/click-8287231-12923227"
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -40,7 +42,7 @@ class Page(HTMLParser):
         self.tags = []
         self.canonicals = []
         self.practical_links = 0
-        self.dognet_links = 0
+        self.parys_links = 0
         self.merchant_links = 0
         self.merchant_bare_links = 0
         self.merchant_affiliate_parameter_hints = 0
@@ -73,12 +75,12 @@ class Page(HTMLParser):
                 self.internal_guide_paths.append(parsed.path)
             if parsed.scheme != "https" or parsed.username or parsed.password or parsed.port:
                 return
-            if parsed.hostname == "go.dognet.com" and (
-                len(parsed.path) > 1 or len(parsed.query) > 1):
-                self.dognet_links += 1
             if OWN_CJ_HOST.fullmatch(parsed.hostname or "") and OWN_CJ_PATH.fullmatch(parsed.path):
                 # cj-article-sid-v1.php turns bare shop links into our own CJ links.
                 goal = urlsplit((parse_qs(parsed.query).get("url") or [""])[0])
+                if (goal.scheme == "https" and goal.netloc == "www.parys.cz" and len(goal.path) > 1
+                        and parsed.path == PARYS_AD):
+                    self.parys_links += 1
                 if goal.scheme == "https" and goal.netloc == "www.chytapust.cz" and len(goal.path) > 1:
                     self.merchant_links += 1
                     self.merchant_affiliate_parameter_hints += 1
@@ -113,7 +115,7 @@ def verify(html: bytes, installed_js: bytes, reviewed_js: bytes):
     page.feed(html.decode("utf-8", "replace"))
     assert page.canonicals == [ORIGIN + PAGE], "CANONICAL_MISMATCH"
     assert page.tags == [VERSION], "BUYER_JS_TAG_MISSING_OR_VERSION_DRIFT"
-    assert page.dognet_links > 0, "DOGNET_CTA_NOT_OBSERVABLE"
+    assert page.parys_links > 0, "PARYS_CTA_NOT_OBSERVABLE"
     assert page.merchant_links > 0, "DIRECT_MERCHANT_CTA_NOT_OBSERVABLE"
     assert (page.merchant_bare_links + page.merchant_affiliate_parameter_hints
             + page.merchant_campaign_only_links
@@ -122,7 +124,7 @@ def verify(html: bytes, installed_js: bytes, reviewed_js: bytes):
     assert hashlib.sha256(installed_js).digest() == hashlib.sha256(reviewed_js).digest(), (
         "INSTALLED_JS_BYTES_DIFFER_FROM_REVIEWED_SOURCE")
     return {"status": "PUBLIC_ASSET_VERIFIED", "buyer_page": "echolot_budget",
-            "dognet_cta_count": page.dognet_links,
+            "parys_cta_count": page.parys_links,
             "merchant_cta_count": page.merchant_links,
             "merchant_distinct_destination_count": len(page._merchant_distinct_targets),
             "merchant_bare_url_count": page.merchant_bare_links,

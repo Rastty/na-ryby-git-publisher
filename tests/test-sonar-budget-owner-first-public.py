@@ -8,7 +8,7 @@ html=('<html><head><link rel="canonical" href="'+m['URL']+'"></head><body>'
       +m['OLD']+'<aside '+m['MARKER']+'><p>'+m['COPY']+
       ' řešte podle '+m['CAUTION']+'<a href="'+m['TARGET']+'">Návod</a>'
       +'</p></aside><h2>'+m['INTRO']+'</h2>'
-      +'<p><a href="https://go.dognet.com/test">Zjistit cenu</a></p></body></html>')
+      +'<p><a href="https://www.tkqlhce.com/click-8287231-12923227?url=test">Zjistit cenu</a></p></body></html>')
 assert m['verify'](html)['state']=='PUBLIC_VERIFIED'
 for bad in (
     html.replace(m['MARKER'],''),
@@ -19,8 +19,8 @@ for bad in (
     html.replace(m['CAUTION'],'MISSING'),
     html.replace(m['URL'],'https://na-ryby.eu/another/'),
     html.replace(m['INTRO'],'MISSING'),
-    html.replace('go.dognet.com','another.invalid'),
-    html.replace('<p><a href="https://go.dognet.com/test">Zjistit cenu</a></p>',
+    html.replace('click-8287231-12923227','click-1-1'),
+    html.replace('<p><a href="https://www.tkqlhce.com/click-8287231-12923227?url=test">Zjistit cenu</a></p>',
                  '<p>nic</p>'),
 ):
     try:m['verify'](bad)
@@ -29,7 +29,7 @@ for bad in (
         # The no-shop fixture is permitted: pages should not have to show
         # an affiliate link when the catalog is unavailable. Kept above
         # as a regression only if storefront links are in the live baseline.
-        if bad==html.replace('<p><a href="https://go.dognet.com/test">Zjistit cenu</a></p>','<p>nic</p>'):
+        if bad==html.replace('<p><a href="https://www.tkqlhce.com/click-8287231-12923227?url=test">Zjistit cenu</a></p>','<p>nic</p>'):
             continue
         raise AssertionError('false positive')
 print('PASS bounded owner-first public readback')
