@@ -1,5 +1,13 @@
 # Na-Ryby Git Publisher
 
+## 27 December 2026 — correct fish weights in post 56398 (candidate)
+
+`fish-weight-table-56398-v1.php` replaces a table whose weights were wrong by
+multiples with weights computed from the FishBase length-weight relations, and
+gives the article a search title and description. Render only: the stored post,
+address and links stay. It stops acting once an editor corrects the table.
+Rollback: remove its `require_once`.
+
 ## 27 December 2026 — shop categories in gear articles (candidate)
 
 `gear-category-links-v1.php` adds a short box with own CJ links to matching
