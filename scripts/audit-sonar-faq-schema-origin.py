@@ -162,14 +162,18 @@ def public_exact_safe_faq_count(markup):
 
 
 def verified_live_repair(result):
-    """A stale REST source is acceptable ONLY with exact public repair proof.
+    """The stored article and the public page must both carry the one safe answer.
+
+    The stored text itself was corrected on 2026-12-27, so the old claim may not
+    come back in either place.
 
     The separate strict buyer-public verifier still enforces all current claims.
     This origin probe cannot authorize WordPress writes or a future release.
     """
     return (
         result.get("rest_status") == "POST_118455_IDENTIFIED"
-        and result.get("rest_exact_old_faq_source") is True
+        and result.get("rest_safe_faq_answers") == 1
+        and result.get("rest_content_old_claim") is False
         and result.get("public_safe_faq_answers") == 1
         and result.get("public_html_script_matches") == 0
         and result.get("legacy_phrase_in_public_page") is False
@@ -222,6 +226,7 @@ def audit(page_html, rest_html=None):
                     "rest_content_old_claim": OLD in rendered,
                     "rest_content_jsonld_script_matches": len(source_findings),
                     "rest_exact_old_faq_source": exact_source,
+                    "rest_safe_faq_answers": public_exact_safe_faq_count(rendered),
                     "rest_yoast_json_old_claim": OLD in json.dumps(
                         yoast, ensure_ascii=False) if yoast else False,
                 })

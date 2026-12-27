@@ -60,15 +60,23 @@ repaired = m["audit"](safe_page, old_rest)
 assert repaired["public_html_script_matches"] == 0
 assert repaired["public_safe_faq_answers"] == 1
 assert repaired["rest_exact_old_faq_source"] is True
-assert m["verified_live_repair"](repaired) is True
-assert m["verified_live_repair"](m["audit"](page, old_rest)) is False
+# The stored article was corrected too, so the old source is no longer accepted.
+assert m["verified_live_repair"](repaired) is False
+safe_rest = old_rest.replace(json.dumps(old_schema, ensure_ascii=False),
+                             json.dumps(safe_schema, ensure_ascii=False))
+assert safe_rest != old_rest
+assert m["verified_live_repair"](m["audit"](safe_page, safe_rest)) is True
+no_faq_rest = json.dumps([{"id": 118455, "slug": m["SLUG"],
+                           "content": {"rendered": "<p>" + safe + "</p>"}}], ensure_ascii=False)
+assert m["verified_live_repair"](m["audit"](safe_page, no_faq_rest)) is False
+assert m["verified_live_repair"](m["audit"](page, safe_rest)) is False
 assert m["verified_live_repair"](m["audit"](safe_page, "{}")) is False
 assert m["verified_live_repair"](m["audit"](
-    "<html><main>" + safe + "</main></html>", old_rest)) is False
+    "<html><main>" + safe + "</main></html>", safe_rest)) is False
 assert m["verified_live_repair"](m["audit"](
-    safe_page + safe_schema, old_rest)) is False
+    safe_page + safe_schema, safe_rest)) is False
 assert m["verified_live_repair"](m["audit"](
-    safe_page + "<p>" + old + "</p>", old_rest)) is False
+    safe_page + "<p>" + old + "</p>", safe_rest)) is False
 for forbidden in ("https://other.example/", m["PAGE"]+"?unexpected=1"):
     try:
         m["audited_get"](forbidden)
