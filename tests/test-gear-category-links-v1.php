@@ -29,7 +29,7 @@ $loop = 5; must($c::render($html) === $html, 'other post in the page');
 $id = 5; must($c::render($html) === $html, 'article that is not listed');
 $id = $loop = 56398; $single = false; must($c::render($html) === $html, 'not an article'); $single = true;
 $ids = array();
-$modules = ''; foreach (glob(__DIR__ . '/../*.php') as $file) { if (!in_array(basename($file), array('gear-category-links-v1.php', 'fish-weight-table-56398-v1.php'), true)) { $modules .= file_get_contents($file); } }
+$modules = ''; foreach (glob(__DIR__ . '/../*.php') as $file) { if (!in_array(basename($file), array('gear-category-links-v1.php', 'fish-weight-table-56398-v1.php'), true)) { $modules .= str_replace('fish-weight-table-56398-v1.php', '', file_get_contents($file)); } }
 foreach ($c::sets() as $set) {
     $panel = $c::panel($set); $ids = array_merge($ids, $set[3]);
     must(preg_match_all('~href="https://www\.tkqlhce\.com/click-8287231-12923227\?url=https%3A%2F%2Fwww\.parys\.cz%2F[a-z0-9-]+%2F" rel="sponsored nofollow noopener"~', $panel) === count($set[2])
