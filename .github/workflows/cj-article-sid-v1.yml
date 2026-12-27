@@ -30,6 +30,9 @@ jobs:
           php -l cj-article-sid-v1.php
           php tests/test-cj-article-sid-v1.php
           python3 scripts/verify-cj-article-sid-public-v1.py --selftest
+      - name: Try the module on live pages (GET only)
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/verify-cj-article-sid-public-v1.py --preview
       - name: GET-only public readback after deployment
         if: github.event_name != 'pull_request'
         run: python3 scripts/verify-cj-article-sid-public-v1.py

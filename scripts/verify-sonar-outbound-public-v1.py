@@ -7,10 +7,11 @@ reviewed repository file, not merely have a matching version query.
 """
 import hashlib
 import json
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit, parse_qsl
+from urllib.parse import parse_qs, parse_qsl, urlsplit
 from urllib.request import Request
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -25,9 +26,11 @@ HISTORIC = "/porovnani-nejlepsich-echolotu-na-trhu-v-roce-2023/"
 ADVISOR = "/poradce-vybavy/"
 ASSET = "/wp-content/plugins/na-ryby-git-publisher/assets/nry-buyer-clicks-v1.js"
 VERSION = "ver=1.11.7"
-# Current site baseline and reviewed JS are v1.11.6 following guarded #361 FTPS.
+# The site already serves v1.11.7, so the version before a release is the same.
 # All public page/asset checks require the exact same version and file SHA.
-BASELINE_VERSION = "ver=1.11.6"
+BASELINE_VERSION = "ver=1.11.7"
+OWN_CJ_HOST = re.compile(r"www\.(?:jdoqocy\.com|tkqlhce\.com|kqzyfj\.com|anrdoezrs\.net|dpbolvw\.net)")
+OWN_CJ_PATH = re.compile(r"/click-8287231-[0-9]{4,20}")
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -73,6 +76,13 @@ class Page(HTMLParser):
             if parsed.hostname == "go.dognet.com" and (
                 len(parsed.path) > 1 or len(parsed.query) > 1):
                 self.dognet_links += 1
+            if OWN_CJ_HOST.fullmatch(parsed.hostname or "") and OWN_CJ_PATH.fullmatch(parsed.path):
+                # cj-article-sid-v1.php turns bare shop links into our own CJ links.
+                goal = urlsplit((parse_qs(parsed.query).get("url") or [""])[0])
+                if goal.scheme == "https" and goal.netloc == "www.chytapust.cz" and len(goal.path) > 1:
+                    self.merchant_links += 1
+                    self.merchant_affiliate_parameter_hints += 1
+                    self._merchant_distinct_targets.add(url)
             if parsed.hostname == "www.chytapust.cz" and len(parsed.path) > 1:
                 self.merchant_links += 1
                 # Do not emit paths, query values, affiliate codes, SKUs or

@@ -16,7 +16,7 @@ final class NRY_Bivak_Bedchair_Fit_V1 {
         return array(
             self::BIVAK=>array('id'=>118388,'date'=>'2026-03-19','modified'=>'2026-11-15 14:03:11','title'=>'Jak vybrat rybářský bivak: průvodce materiály, konstrukcí a velikostí','h1'=>'Jak vybrat rybářský bivak: průvodce materiály, konstrukcí a velikostí (2026)','anchor'=>'Pro koho je kvalitní bivak opravdu důležitý','role'=>'bivak','label'=>'Vejde se lehátko do bivaku? Spočítejte prostor před nákupem'),
             self::PILLAR=>array('id'=>118575,'date'=>'2026-03-21','modified'=>'2026-03-21 18:18:04','title'=>'Rybářská lehátka: kompletní průvodce výběrem pro rybáře','h1'=>'Rybářská lehátka: kompletní průvodce výběrem pro kapraře i víkendové rybáře','anchor'=>'Komu tenhle článek pomůže a v jaké situaci','role'=>'bedchair','label'=>'Ověřte rozměry lehátka, než objednáte'),
-            self::SMALL=>array('id'=>118781,'date'=>'2026-03-24','modified'=>'2026-09-24 13:37:21','title'=>'Jaké rybářské lehátko do malého bivaku | Praktický výběr','h1'=>'Jaké rybářské lehátko do malého bivaku','anchor'=>'Co je v malém bivaku opravdu důležité','role'=>'compact','label'=>'Kalkulačka pro malé bivaky: délka, šířka a průchod'),
+            self::SMALL=>array('id'=>118781,'date'=>'2026-03-24','modified'=>'2026-12-27 08:20:55','title'=>'Jaké rybářské lehátko do malého bivaku | Praktický výběr','h1'=>'Jaké rybářské lehátko do malého bivaku','anchor'=>'Co je v malém bivaku opravdu důležité','role'=>'compact','label'=>'Kalkulačka pro malé bivaky: délka, šířka a průchod'),
         );
     }
     private static function plain($s){
@@ -127,9 +127,9 @@ final class NRY_Bedchair_Load_Decision_V1 {
     const LIST='nejlepsi-rybarska-lehatka-pro-tezsi-postavy-jak-vybrat-spravne';
     const TRIP='nejlepsi-rybarska-lehatka-pro-delsi-vypravy-top-vyber-a-srovnani';
     public static function routes(){return array(
-        self::SCENARIO=>array('id'=>118779,'modified'=>'2026-12-06 09:26:37','date'=>'2026-03-24','title'=>'Jaké rybářské lehátko pro těžší rybáře | Jak vybrat správně','h1'=>'Jaké rybářské lehátko pro těžší rybáře','anchor'=>'Co je v této situaci opravdu důležité','role'=>'scenario'),
-        self::LIST=>array('id'=>118569,'modified'=>'2026-12-06 09:41:30','date'=>'2026-03-21','title'=>'Nejlepší rybářská lehátka pro těžší postavy | Jak vybrat správně','h1'=>'Nejlepší rybářská lehátka pro těžší postavy','anchor'=>'Podle čeho jsem vybíral lehátka pro těžší postavy','role'=>'shortlist'),
-        self::TRIP=>array('id'=>118571,'modified'=>'2026-12-06 09:38:53','date'=>'2026-03-21','title'=>'Nejlepší rybářská lehátka pro delší výpravy: top výběr a srovnání','h1'=>'Nejlepší rybářská lehátka pro delší výpravy','anchor'=>'Podle čeho jsem vybíral','role'=>'trip'),
+        self::SCENARIO=>array('id'=>118779,'modified'=>'2026-12-27 07:24:53','date'=>'2026-03-24','title'=>'Jaké rybářské lehátko pro těžší rybáře | Jak vybrat správně','h1'=>'Jaké rybářské lehátko pro těžší rybáře','anchor'=>'Co je v této situaci opravdu důležité','role'=>'scenario'),
+        self::LIST=>array('id'=>118569,'modified'=>'2026-12-27 08:15:00','date'=>'2026-03-21','title'=>'Nejlepší rybářská lehátka pro těžší postavy | Jak vybrat správně','h1'=>'Nejlepší rybářská lehátka pro těžší postavy','anchor'=>'Podle čeho jsem vybíral lehátka pro těžší postavy','role'=>'shortlist'),
+        self::TRIP=>array('id'=>118571,'modified'=>'2026-12-27 08:14:42','date'=>'2026-03-21','title'=>'Nejlepší rybářská lehátka pro delší výpravy: top výběr a srovnání','h1'=>'Nejlepší rybářská lehátka pro delší výpravy','anchor'=>'Podle čeho jsem vybíral','role'=>'trip'),
     );}
     private static function plain($s){return trim(preg_replace('~[\s\x{00a0}\x{202f}]+~u',' ',html_entity_decode(strip_tags($s),ENT_QUOTES|ENT_HTML5,'UTF-8')));}
     private static function headings($html,$tag,$text){

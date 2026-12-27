@@ -5,6 +5,7 @@ import json
 from html.parser import HTMLParser
 from pathlib import Path
 import re
+import subprocess
 import sys
 import time
 import urllib.request
@@ -16,6 +17,9 @@ from scripts.readonly_urlopen_retry import guarded_urlopen
 SITE = 'https://na-ryby.eu'
 TAGGED = (119746, 119743, 119731)
 FROZEN = (38064, 42671)
+# Their stored text still links straight to the shop; the page must not.
+CONVERTED = (118481, 118475, 118553, 118435, 118467)
+BARE = re.compile(r'<a\s[^>]*href=["\']https?://(?:www\.)?chytapust\.cz', re.I)
 HOSTS = re.compile(r'(?:www\.)?(?:jdoqocy\.com|tkqlhce\.com|kqzyfj\.com|anrdoezrs\.net|dpbolvw\.net)')
 PATH = re.compile(r'/click-8287231-[0-9]{4,20}')
 
@@ -60,6 +64,13 @@ def check_product(post_id, source):
     return count
 
 
+def check_converted(post_id, source):
+    count = check(post_id, source, True)
+    if BARE.search(source):
+        raise RuntimeError('BARE_SHOP_LINK_%d' % post_id)
+    return count
+
+
 def get(url):
     request = urllib.request.Request(url, headers={
         'Cache-Control': 'no-cache', 'User-Agent': 'NaRybyCjSidReadback/1.0'})
@@ -86,6 +97,13 @@ def selftest():
         except RuntimeError:
             continue
         raise AssertionError('WRONG_AD_ACCEPTED')
+    assert check_converted(7, good) == 1
+    try:
+        check_converted(7, good + '<a class="b" href="https://www.chytapust.cz/a">x</a>')
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError('BARE_LINK_ACCEPTED')
     print('PASS offline selftest')
 
 
@@ -117,11 +135,30 @@ def product_samples():
     raise RuntimeError('PRODUCT_SAMPLES_MISSING_%s' % sorted(set(wanted) - set(found)))
 
 
+def preview():
+    """Before a release: run the module on the live pages locally. GET only, nothing is written."""
+    stub = ("define('ABSPATH','x');function add_action(){}require 'cj-article-sid-v1.php';"
+            "$h=stream_get_contents(STDIN);$i=(int)$argv[1];"
+            "echo NRY_CJ_Article_SID_V1::tag(NRY_CJ_Article_SID_V1::track($h,$i),$i);")
+    for post_id in CONVERTED:
+        link = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=link' % (SITE, post_id)))['link']
+        source = get(link + '?nry_sid_check=%d' % time.time())
+        result = subprocess.run(['php', '-r', stub, '--', str(post_id)], input=source, text=True,
+                                capture_output=True, check=True, cwd=Path(__file__).resolve().parents[1]).stdout
+        own = check_converted(post_id, result)
+        if source.count('<a ') != result.count('<a '):
+            raise RuntimeError('LINK_COUNT_CHANGED_%d' % post_id)
+        print('PREVIEW', post_id, 'bare links before:', len(BARE.findall(source)), 'own CJ links after:', own, flush=True)
+
+
 def main():
     for post_id in TAGGED + FROZEN:
         link = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=link' % (SITE, post_id)))['link']
         count = read_until_ready(link, lambda source: check(post_id, source, post_id in TAGGED))
         print('PASS', post_id, 'own CJ links:', count)
+    for post_id in CONVERTED:
+        link = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=link' % (SITE, post_id)))['link']
+        print('PASS converted', post_id, 'own CJ links:', read_until_ready(link, lambda source: check_converted(post_id, source)))
     for name, (post_id, link) in product_samples().items():
         print('PRODUCT', name, post_id, flush=True)
         count = read_until_ready(link, lambda source: check_product(post_id, source))
@@ -129,4 +166,4 @@ def main():
 
 
 if __name__ == '__main__':
-    selftest() if '--selftest' in sys.argv else main()
+    selftest() if '--selftest' in sys.argv else preview() if '--preview' in sys.argv else main()

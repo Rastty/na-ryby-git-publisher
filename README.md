@@ -1,5 +1,13 @@
 # Na-Ryby Git Publisher
 
+## 27 December 2026 — bare shop links in posts (candidate)
+
+In posts, `cj-article-sid-v1.php` now turns links straight to chytapust.cz into
+own CJ links to the same page, with the article's SID and `rel="sponsored
+nofollow"`. 69 such links in 14 posts were found; CJ never saw their clicks.
+Stored posts do not change. The bedchair fit calculator is pinned again to the
+four posts whose links were replaced the same day.
+
 ## 26 December 2026 — CJ links on shop products (candidate)
 
 `cj-article-sid-v1.php` now also covers shop products and buy buttons. At render

@@ -84,6 +84,22 @@ must($button($cj.'8287231-12347575')===$cj.'8287231-12347575?sid=nr-77','button 
 foreach(array($cj.'8287231-12347575?sid=x&url='.$shop,'https://chata.cz/a','?add-to-cart=5','') as $u)must($button($u)===$u,"button untouched: $u");
 must(NRY_CJ_Article_SID_V1::button('https://chata.cz/a')==='https://chata.cz/a' && $button(null)===null,'unexpected button input passes through');
 
+// Bare shop links in posts become own CJ links to the same page.
+$render=function($html){return NRY_CJ_Article_SID_V1::render($html);};
+$cjurl=function($path){return $GLOBALS['base'].'?sid=nr-119746&amp;url='.rawurlencode('https://www.chytapust.cz'.$path);};
+must($render('<a href="https://www.chytapust.cz/Lehatka/?cjdata=MXx&amp;utm_medium=affiliate&amp;utm_source=CJ" rel="noopener">x</a>')
+    ==='<a href="'.$cjurl('/Lehatka/').'" rel="noopener sponsored nofollow">x</a>','bare link gets our CJ address, SID and rel');
+must($render('<a class="b" href="https://www.chytapust.cz/A?srsltid=Af&amp;varianta=5#x">x</a>')
+    ==='<a class="b" href="'.$cjurl('/A?varianta=5').'" rel="sponsored nofollow">x</a>','product variant stays');
+must($render("<a rel='sponsored nofollow' href='https://www.chytapust.cz'>x</a>")==="<a rel='sponsored nofollow' href='".$cjurl('')."'>x</a>",'home page, single quotes');
+$once=$render('<a href="https://www.chytapust.cz/A">x</a>');must($render($once)===$once,'second pass is stable');
+foreach(array('<a href="https://www.chytapust.cz.evil.tld/a">x</a>','<a href="https://example.com/?u=https://www.chytapust.cz/a">x</a>',
+    '<a data-href="https://www.chytapust.cz/a">x</a>','<p>www.chytapust.cz https://www.chytapust.cz/a</p>','<img src="https://www.chytapust.cz/a.jpg">','<a href="https://www.parys.cz/a">x</a>') as $html)
+    must($render($html)===$html,"bare link untouched: $html");
+foreach(NRY_CJ_Article_SID_V1::EXCLUDED as $id)must(NRY_CJ_Article_SID_V1::track('<a href="https://www.chytapust.cz/A">x</a>',$id)==='<a href="https://www.chytapust.cz/A">x</a>',"bare link kept in excluded post $id");
+$GLOBALS['env']['loop']=5;must($render('<a href="https://www.chytapust.cz/A">x</a>')==='<a href="https://www.chytapust.cz/A">x</a>','bare link in other posts untouched');$GLOBALS['env']['loop']=119746;
+must(strpos($product('<a href="https://www.chytapust.cz/A">x</a>'),'tkqlhce')===false,'shop products not converted');
+
 $big=str_repeat('<p>Dlouhý článek o rybaření.</p>',20000).str_repeat($link,60);
 $start=microtime(true);$out=$tag($big);
 must(substr_count($out,'sid=nr-')===60 && microtime(true)-$start<1,'large article is fast');
