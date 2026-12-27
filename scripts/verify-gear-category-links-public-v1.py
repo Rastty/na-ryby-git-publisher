@@ -66,6 +66,7 @@ def topic_posts():
     """Posts of the gear topics that may get the box, as {id: (slug, links)}. Without their texts, so it stays quick."""
     topics = json.loads(php('echo json_encode($c::topics());'))
     ids = {row['slug']: row['id'] for row in json.loads(get('%s/wp-json/wp/v2/categories?_fields=id,slug&per_page=100&slug=%s' % (SITE, ','.join([*topics, 'rybi-recepty']))))}
+    print('CATEGORIES', ids, 'after %d s' % time.monotonic(), flush=True)
     named = json.loads(php('echo json_encode(array_keys($c::sets()));'))
     found, page = {}, 1
     while True:
@@ -73,6 +74,7 @@ def topic_posts():
         picks = json.loads(php('$out=array();foreach(json_decode(stream_get_contents(STDIN)) as $x){$s=$c::pick($x[0],$x[1],function($t)use($x){return in_array($t,$x[2],true);});'
                                '$out[]=$s?count($s[2]):0;}echo json_encode($out);',
                                text=json.dumps([[row['id'], row['slug'], [t for t, number in ids.items() if number in row['categories']]] for row in rows])))
+        print('READ page=%d rows=%d after %d s' % (page, len(rows), time.monotonic()), flush=True)
         for row, links in zip(rows, picks):
             if links and row['slug'] not in named:
                 found[row['id']] = (row['slug'], links)
