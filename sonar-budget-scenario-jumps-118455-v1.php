@@ -13,7 +13,7 @@ final class NRY_Sonar_Budget_Scenario_Jumps_118455_V1 {
     const URL = 'https://na-ryby.eu/nejlepsi-echoloty-do-15-000-kc-co-realne-uvidite-za-rozumny-peniz/';
     const SOURCE_SHA = '7827860c7e5f4589d03468040c5bdb864b5f9c17a305e2b7543fe56a9e2653e1';
     const SOURCE_BYTES = 39652;
-    const MODIFIED_GMT = '2026-11-08 10:21:01';
+    const MODIFIED_GMT = '2026-12-27 19:34:13';
     const OWNER_MARKER = 'data-nry-budget-owner-first="118455-20261110-v1"';
     const TRUST_MARKER = '<!-- nry-sonar-budget-trust-118455-v1 -->';
     const MARKER = 'data-nry-budget-scenario-jumps="118455-20261115-v1"';

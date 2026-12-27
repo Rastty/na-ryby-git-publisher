@@ -1690,7 +1690,7 @@ jobs:
           # No remaining one-batch transition on ANY later manifest.
           current_sha='7827860c7e5f4589d03468040c5bdb864b5f9c17a305e2b7543fe56a9e2653e1'
           current_bytes=39652
-          current_gmt='2026-11-08 10:21:01'
+          current_gmt='2026-12-27 19:34:13'
           assert r['source_sha256']==current_sha
           assert r['source_bytes']==current_bytes
           assert r['source_modified_gmt']==current_gmt
