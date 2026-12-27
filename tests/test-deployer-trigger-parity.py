@@ -152,8 +152,8 @@ assert "NRY_118455_NEW_SOURCE_PIN_REQUIRED" not in workflow
 assert "old_sha='f0ba0b4dcd29646d470d084af077623b12fa687935347e626203a13107e7be79'" not in workflow
 # Actual WordPress release #42471028934 has finished. Reject any old
 # source, any unverified post-write exception, and all six old claims.
-assert "current_sha='ff506044d0b7f494a901085c4fe01b5f44706afb69a03a8733329772b9ef8d82'" in workflow
-assert "current_bytes=39987" in workflow
+assert "current_sha='7827860c7e5f4589d03468040c5bdb864b5f9c17a305e2b7543fe56a9e2653e1'" in workflow
+assert "current_bytes=39652" in workflow
 assert "current_gmt='2026-11-08 10:21:01'" in workflow
 assert "assert r['source_sha256']==current_sha" in workflow
 assert "assert r['source_bytes']==current_bytes" in workflow
@@ -179,8 +179,8 @@ budget_step=workflow.split(
 )[1].split('      - name: Read-only exact echolot pillar source proof from live WordPress')[0]
 assert 'NRY_60354_SOURCE_CLAIM_COUNTS' in rank_step
 assert "expected_source='36a361eb839948cb41b81490b2969a6b0e12540862cf7c572ffef0893ec39005'" in rank_step
-assert "current_sha='ff506044d0b7f494a901085c4fe01b5f44706afb69a03a8733329772b9ef8d82'" in budget_step
-assert "current_bytes=39987" in budget_step
+assert "current_sha='7827860c7e5f4589d03468040c5bdb864b5f9c17a305e2b7543fe56a9e2653e1'" in budget_step
+assert "current_bytes=39652" in budget_step
 assert "current_gmt='2026-11-08 10:21:01'" in budget_step
 assert "assert all(trust_raw[k]==0 and trust_safe[k]==0 for k in trust_keys)" in budget_step
 assert "assert all(raw[key]==0 and safe[key]==0 for key in keys)" in budget_step

@@ -11,8 +11,8 @@ final class NRY_Sonar_Budget_Scenario_Jumps_118455_V1 {
     const ID = 118455;
     const SLUG = 'nejlepsi-echoloty-do-15-000-kc-co-realne-uvidite-za-rozumny-peniz';
     const URL = 'https://na-ryby.eu/nejlepsi-echoloty-do-15-000-kc-co-realne-uvidite-za-rozumny-peniz/';
-    const SOURCE_SHA = 'ff506044d0b7f494a901085c4fe01b5f44706afb69a03a8733329772b9ef8d82';
-    const SOURCE_BYTES = 39987;
+    const SOURCE_SHA = '7827860c7e5f4589d03468040c5bdb864b5f9c17a305e2b7543fe56a9e2653e1';
+    const SOURCE_BYTES = 39652;
     const MODIFIED_GMT = '2026-11-08 10:21:01';
     const OWNER_MARKER = 'data-nry-budget-owner-first="118455-20261110-v1"';
     const TRUST_MARKER = '<!-- nry-sonar-budget-trust-118455-v1 -->';
