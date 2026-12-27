@@ -21,6 +21,7 @@ $out = $c::render($html);
 must(strpos($out, '<p>A</p><h2>B</h2><p>C</p><section') === 0 && substr($out, -20) === '</section><h2>D</h2>', 'in front of the second heading');
 must($c::render($out) === $out, 'only once');
 must(strpos($c::insert('<p>A</p>', $c::pick(56398)), '<p>A</p><section') === 0, 'at the end without headings');
+must(strpos($c::insert('<h2>A</h2><div style="x"> <p><h2>B</h2></p></div>', $c::pick(56398)), '<h2>A</h2><section') === 0, 'in front of the frame of the heading');
 foreach (array('https://www.tkqlhce.com/click-8287231-12347575?url=x', 'https://go.dognet.com/?x', 'https://ehub.cz/x') as $partner) {
     $own = $html . '<a href="' . $partner . '">x</a>'; must($c::render($own) === $own, "stays with $partner");
 }

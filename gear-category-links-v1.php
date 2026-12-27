@@ -107,7 +107,7 @@ final class NRY_Gear_Category_Links_V1 {
             $rows .= '<li style="margin:0 0 8px"><a href="' . self::LINK . rawurlencode('https://www.parys.cz/' . $path . '/')
                 . '" rel="sponsored nofollow noopener" target="_blank" style="display:inline-block;padding:8px 0">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</a></li>';
         }
-        return '<section ' . self::MARKER . ' style="border:1px solid #cdd8d0;border-radius:8px;padding:16px 18px;margin:20px 0">'
+        return '<section ' . self::MARKER . ' style="border:1px solid #cdd8d0;border-radius:8px;padding:16px 18px;margin:20px 0;background:#fff;color:#222">'
             . '<h2 style="margin-top:0">' . htmlspecialchars($set[0], ENT_QUOTES, 'UTF-8') . '</h2><p>' . htmlspecialchars($set[1], ENT_QUOTES, 'UTF-8') . '</p>'
             . '<ul style="padding-left:20px;margin:0">' . $rows . '</ul>'
             . '<p style="font-size:.9em;margin:8px 0 0">Partnerské odkazy do obchodu Parys: když přes ně nakoupíte, můžeme dostat provizi, cena se vám nezvýší.</p></section>';
@@ -118,6 +118,8 @@ final class NRY_Gear_Category_Links_V1 {
         if (!is_string($html) || !$set || strpos($html, self::MARKER) !== false
             || preg_match('~/click-8287231-|//go\.dognet\.|//ehub\.cz/|//www\.booking\.com/~i', $html)) { return $html; }
         $at = preg_match_all('~<h2\b~i', $html, $m, PREG_OFFSET_CAPTURE) > 1 ? $m[0][1][1] : strlen($html);
+        // Not inside the frame that belongs to the heading.
+        $at -= strlen(preg_match('~(?:<(?:div|section|p)\b[^>]*>\s*)+$~i', substr($html, 0, $at), $open) ? $open[0] : '');
         return substr($html, 0, $at) . self::panel($set) . substr($html, $at);
     }
 

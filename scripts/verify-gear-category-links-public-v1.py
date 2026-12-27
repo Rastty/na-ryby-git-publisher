@@ -55,6 +55,9 @@ def main(preview):
             check(row['slug'], result, want[row['id']])
             if SECTION.sub('', result) != text:
                 raise RuntimeError('ARTICLE_CHANGED_%s' % row['slug'])
+            hosts = {u for u in re.findall(r'href="(https?://[^"]+)', text) if not re.match(r'https?://(www\.)?na-ryby\.eu', u)}
+            if hosts:
+                print('PREVIEW_OUT %d %s' % (row['id'], ' '.join(sorted(hosts))[:380]))
             before = result[:result.index('<section data-nry-gear-c')]
             print('PREVIEW %d %s | %d %% | %s' % (row['id'], row['slug'], 100 * len(before) // len(text), ' '.join(before[-90:].split())))
         return
