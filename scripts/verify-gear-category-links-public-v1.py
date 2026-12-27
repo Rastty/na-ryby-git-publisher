@@ -45,7 +45,7 @@ def article(slug, links, preview):
     row = rows[0]
     if preview:
         text = row['content']['rendered']
-        result = php('echo $c::insert(stream_get_contents(STDIN),$argv[1]);', slug, text=text)
+        result = php('echo $c::insert(stream_get_contents(STDIN),$c::sets()[$argv[1]]);', slug, text=text)
         check(slug, result, links)
         if SECTION.sub('', result) != text:
             raise RuntimeError('ARTICLE_CHANGED_%s' % slug)
@@ -62,7 +62,37 @@ def article(slug, links, preview):
             time.sleep(5)
 
 
+def topic_posts():
+    """Stored posts of the gear topics that would get the box, as {id: (slug, links, link to the page)}."""
+    topics = json.loads(php('echo json_encode($c::topics());'))
+    ids = {row['slug']: row['id'] for row in json.loads(get('%s/wp-json/wp/v2/categories?_fields=id,slug&per_page=100&slug=%s' % (SITE, ','.join([*topics, 'rybi-recepty']))))}
+    named = json.loads(php('echo json_encode(array_keys($c::sets()));'))
+    found, page = {}, 1
+    while True:
+        rows = json.loads(get('%s/wp-json/wp/v2/posts?per_page=50&page=%d&categories=%s&_fields=id,slug,link,categories,content' % (SITE, page, ','.join(str(ids[t]) for t in topics if t in ids))))
+        for row in rows:
+            has = [t for t, number in ids.items() if number in row['categories']]
+            links = int(php('$h=json_decode($argv[3]);$s=$c::pick((int)$argv[1],$argv[2],function($t)use($h){return in_array($t,$h,true);});'
+                            '$t=stream_get_contents(STDIN);echo $c::insert($t,$s)===$t?0:count($s[2]);',
+                            str(row['id']), row['slug'], json.dumps(has), text=row['content']['rendered']))
+            if links and row['slug'] not in named:
+                found[row['id']] = (row['slug'], links, row['link'])
+        if len(rows) < 50:
+            return found, sorted(set(topics) - set(ids))
+        page += 1
+
+
+def preview_topics():
+    found, missing = topic_posts()
+    modules = ''.join(p.read_text('utf-8') for p in ROOT.glob('*.php') if p.name != 'gear-category-links-v1.php')
+    print('TOPICS posts=%d missing=%s' % (len(found), missing))
+    for post_id, (slug, links, _) in sorted(found.items()):
+        print('TOPIC_POST', post_id, links, 'OTHER_MODULE' if re.search(r'(?<!\d)%d(?!\d)' % post_id, modules) or slug in modules else '', slug)
+
+
 def main(preview):
+    if preview:
+        preview_topics()
     sets = json.loads(php('echo json_encode($c::sets());'))
     with ThreadPoolExecutor(3) as pool:
         jobs = [pool.submit(article, slug, len(row[2]), preview) for slug, row in sets.items()]

@@ -1,7 +1,7 @@
 <?php
 /**
- * Render-only: links to matching shop categories in visited gear articles that
- * had no commission link. No price, stock or claim of our own test. An article
+ * Render-only: links to matching shop categories in gear articles without a
+ * commission link: named articles first, then whole gear topics. Recipes never. No price, stock or claim of our own test. An article
  * that already has our CJ link stays as it is. cj-article-sid-v1.php adds the
  * SID. Stored posts do not change. Rollback: remove the require_once.
  */
@@ -55,6 +55,34 @@ final class NRY_Gear_Category_Links_V1 {
         );
     }
 
+    // Topic (category of the article) => the same three parts. The first match wins.
+    public static function topics() {
+        $sets = self::sets();
+        return array(
+            'signalizatory' => $sets['jak-pouzivat-rybarske-hlasice-zaberu-prakticky-navod-pro-zacatecniky'],
+            'muskarina' => $sets['muskareni-v-zime-jak-vyuzit-i-chladne-obdobi-pro-rybareni'],
+            'navijaky' => array('Navijáky podle způsobu lovu', 'Velikost a převod hledejte v popisu konkrétního modelu, u každého způsobu lovu se nabídka liší.',
+                array('kaprove-navijaky-c459' => 'Kaprové navijáky', 'privlacove-navijaky-c421' => 'Přívlačové navijáky', 'feederove-navijaky-c443' => 'Feederové navijáky')),
+            'privlac' => $sets['nejlepsi-mista-pro-rybareni-na-privlac-v-ceske-republice'],
+            'kaprarina' => array('Výbava na kapra', 'Prut a naviják mají sedět k sobě, podložku mějte připravenou ještě před záběrem.',
+                array('kaprove-pruty' => 'Kaprové pruty', 'kaprove-navijaky-c459' => 'Kaprové navijáky', 'podlozky-na-ryby' => 'Podložky na ryby')),
+            'pruty' => array('Pruty podle způsobu lovu', 'Rozhodněte se nejdřív pro způsob lovu a vrhací zátěž, teprve potom pro značku.',
+                array('kaprove-pruty' => 'Kaprové pruty', 'privlacove-pruty' => 'Přívlačové pruty', 'feederove-pruty' => 'Feederové pruty')),
+        );
+    }
+
+    // Frozen, protected, or shown by another module of this plugin.
+    const LEFT_OUT = array(38064, 42671, 44102);
+
+    public static function pick($id, $slug, $has) {
+        $sets = self::sets();
+        if (in_array($id, self::LEFT_OUT, true)) { return null; }
+        if (isset($sets[$slug])) { return $sets[$slug]; }
+        if ($has('rybi-recepty') || preg_match('~recept|uvarit|upect|peceni|smazen~', $slug)) { return null; }
+        foreach (self::topics() as $topic => $set) { if ($has($topic)) { return $set; } }
+        return null;
+    }
+
     public static function panel($set) {
         $rows = '';
         foreach ($set[2] as $path => $label) {
@@ -68,21 +96,19 @@ final class NRY_Gear_Category_Links_V1 {
     }
 
     // In front of the second heading, so that the answer comes first; without one at the end.
-    public static function insert($html, $slug) {
-        $sets = self::sets();
-        if (!is_string($html) || !isset($sets[$slug]) || strpos($html, self::MARKER) !== false
-            || strpos($html, '/click-8287231-') !== false) { return $html; }
+    public static function insert($html, $set) {
+        if (!is_string($html) || !$set || strpos($html, self::MARKER) !== false
+            || preg_match('~/click-8287231-|//go\.dognet\.|//ehub\.cz/|//www\.booking\.com/~i', $html)) { return $html; }
         $at = preg_match_all('~<h2\b~i', $html, $m, PREG_OFFSET_CAPTURE) > 1 ? $m[0][1][1] : strlen($html);
-        return substr($html, 0, $at) . self::panel($sets[$slug]) . substr($html, $at);
+        return substr($html, 0, $at) . self::panel($set) . substr($html, $at);
     }
 
     public static function render($html) {
         if (is_admin() || is_feed() || is_preview() || !is_singular('post') || !in_the_loop() || !is_main_query()
             || rtrim(home_url('/'), '/') !== 'https://na-ryby.eu') { return $html; }
         $id = (int)get_queried_object_id();
-        // 38064 and 42671 are a frozen measurement, 44102 is protected.
-        if ($id < 1 || (int)get_the_ID() !== $id || in_array($id, array(38064, 42671, 44102), true)) { return $html; }
-        return self::insert($html, get_post_field('post_name', $id));
+        if ($id < 1 || (int)get_the_ID() !== $id) { return $html; }
+        return self::insert($html, self::pick($id, get_post_field('post_name', $id), function ($topic) use ($id) { return has_category($topic, $id); }));
     }
 }
 NRY_Gear_Category_Links_V1::boot();
