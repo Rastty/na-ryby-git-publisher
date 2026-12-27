@@ -1,6 +1,6 @@
 <?php
 define('ABSPATH', __DIR__);
-$id = 10; $loop = 10; $single = true; $slug = 'orientacni-tabulka-pro-delky-a-vahy-ryb';
+$id = 56398; $loop = 56398; $single = true; $slug = 'orientacni-tabulka-pro-delky-a-vahy-ryb';
 $hooks = array();
 function add_action($h, $cb) { global $hooks; $hooks[$h] = $cb; }
 function add_filter($h, $cb, $p) { global $hooks; $hooks[$h] = $p; }
@@ -20,16 +20,22 @@ $c = 'NRY_Gear_Category_Links_V1'; $html = '<p>A</p><h2>B</h2><p>C</p><h2>D</h2>
 $out = $c::render($html);
 must(strpos($out, '<p>A</p><h2>B</h2><p>C</p><section') === 0 && substr($out, -20) === '</section><h2>D</h2>', 'in front of the second heading');
 must($c::render($out) === $out, 'only once');
-must(strpos($c::insert('<p>A</p>', $slug), '<p>A</p><section') === 0, 'at the end without headings');
-$own = $html . '<a href="https://www.tkqlhce.com/click-8287231-12347575?url=x">x</a>'; must($c::render($own) === $own, 'an article with our link stays');
-$slug = 'jiny'; must($c::render($html) === $html, 'other address'); $slug = 'orientacni-tabulka-pro-delky-a-vahy-ryb';
-$loop = 5; must($c::render($html) === $html, 'other post in the page');
-foreach (array(38064, 42671, 44102) as $id) { $loop = $id; must($c::render($html) === $html, "$id untouched"); }
-$single = false; must($c::render($html) === $html, 'not an article'); $single = true;
-foreach ($c::sets() as $name => $set) {
-    $panel = $c::panel($set);
-    must(preg_match_all('~href="https://www\.tkqlhce\.com/click-8287231-12923227\?url=https%3A%2F%2Fwww\.parys\.cz%2F[a-z0-9-]+%2F" rel="sponsored nofollow noopener"~', $panel) === count($set[2])
-        && substr_count($panel, '<a ') === count($set[2]) && !preg_match('~\d\s*(?:Kč|CZK)~u', $panel), "$name own links, no price");
+must(strpos($c::insert('<p>A</p>', $c::pick(56398)), '<p>A</p><section') === 0, 'at the end without headings');
+must(strpos($c::insert('<h2>A</h2><div style="x"> <p><h2>B</h2></p></div>', $c::pick(56398)), '<h2>A</h2><section') === 0, 'in front of the frame of the heading');
+foreach (array('https://www.tkqlhce.com/click-8287231-12347575?url=x', 'https://go.dognet.com/?x', 'https://ehub.cz/x') as $partner) {
+    $own = $html . '<a href="' . $partner . '">x</a>'; must($c::render($own) === $own, "stays with $partner");
 }
+$loop = 5; must($c::render($html) === $html, 'other post in the page');
+$id = 5; must($c::render($html) === $html, 'article that is not listed');
+$id = $loop = 56398; $single = false; must($c::render($html) === $html, 'not an article'); $single = true;
+$ids = array();
+$modules = ''; foreach (glob(__DIR__ . '/../*.php') as $file) { if (basename($file) !== 'gear-category-links-v1.php') { $modules .= file_get_contents($file); } }
+foreach ($c::sets() as $set) {
+    $panel = $c::panel($set); $ids = array_merge($ids, $set[3]);
+    must(preg_match_all('~href="https://www\.tkqlhce\.com/click-8287231-12923227\?url=https%3A%2F%2Fwww\.parys\.cz%2F[a-z0-9-]+%2F" rel="sponsored nofollow noopener"~', $panel) === count($set[2])
+        && substr_count($panel, '<a ') === count($set[2]) && !preg_match('~\d\s*(?:Kč|CZK)~u', $panel), "{$set[0]}: own links, no price");
+}
+must(count($ids) === count(array_unique($ids)) && !array_intersect($ids, array(38064, 42671, 44102)), 'every article once, frozen ones never');
+foreach ($ids as $post) { if (preg_match("~(?<!\d)$post(?!\d)~", $modules)) { must(false, "$post belongs to another module"); } }
 must(substr_count(file_get_contents(__DIR__ . '/../na-ryby-git-publisher.php'), "/gear-category-links-v1.php'") === 1, 'loaded once');
 $hooks['wp'](); must($hooks['the_content'] === PHP_INT_MAX - 1, 'registered before the SID module');

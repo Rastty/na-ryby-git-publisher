@@ -38,36 +38,43 @@ def check(slug, page, links, post_id=None):
         raise RuntimeError('SID_MISSING_%s' % slug)
 
 
-def article(slug, links, preview):
-    rows = json.loads(get('%s/wp-json/wp/v2/posts?slug=%s&_fields=id,link,content' % (SITE, slug)))
-    if len(rows) != 1:
-        raise RuntimeError('POST_%s rows=%d' % (slug, len(rows)))
-    row = rows[0]
-    if preview:
-        text = row['content']['rendered']
-        result = php('echo $c::insert(stream_get_contents(STDIN),$argv[1]);', slug, text=text)
-        check(slug, result, links)
-        if SECTION.sub('', result) != text:
-            raise RuntimeError('ARTICLE_CHANGED_%s' % slug)
-        before = ' '.join(re.sub(r'<[^>]+>', ' ', result[:result.index('<section data-nry-gear-c')]).split())
-        after = ' '.join(re.sub(r'<[^>]+>', ' ', SECTION.split(result)[1]).split())
-        return 'PREVIEW %d %s | %d %% | %s [PANEL] %s' % (row['id'], slug, 100 * len(before) // (len(before) + len(after) + 1), ' '.join(result[:result.index('<section data-nry-gear-c')][-170:].split()), after[:60])
-    for attempt in range(3):
-        try:
-            check(slug, get(row['link'] + '?nry_categories_check=%d' % time.time()), links, row['id'])
-            return 'PASS %d %s' % (row['id'], slug)
-        except RuntimeError:
-            if attempt == 2:
-                raise
-            time.sleep(5)
-
-
 def main(preview):
-    sets = json.loads(php('echo json_encode($c::sets());'))
+    want = {post: len(row[2]) for row in json.loads(php('echo json_encode($c::sets());')) for post in row[3]}
+    ids, rows = list(want), []
+    for start in range(0, len(ids), 20):
+        rows += json.loads(get('%s/wp-json/wp/v2/posts?per_page=20&include=%s&_fields=id,slug,link%s' % (
+            SITE, ','.join(map(str, ids[start:start + 20])), ',content' if preview else '')))
+    if sorted(row['id'] for row in rows) != sorted(ids):
+        raise RuntimeError('POSTS_MISSING %s' % sorted(set(ids) - {row['id'] for row in rows}))
+    if preview:
+        texts = {row['id']: row['content']['rendered'] for row in rows}
+        results = json.loads(php('$out=array();foreach(json_decode(stream_get_contents(STDIN),true) as $id=>$t){$out[$id]=$c::insert($t,$c::pick((int)$id));}'
+                                 'echo json_encode($out);', text=json.dumps(texts)))
+        for row in rows:
+            result, text = results[str(row['id'])], texts[row['id']]
+            check(row['slug'], result, want[row['id']])
+            if SECTION.sub('', result) != text:
+                raise RuntimeError('ARTICLE_CHANGED_%s' % row['slug'])
+            hosts = {u for u in re.findall(r'href="(https?://[^"]+)', text) if not re.match(r'https?://(www\.)?na-ryby\.eu', u)}
+            if hosts:
+                print('PREVIEW_OUT %d %s' % (row['id'], ' '.join(sorted(hosts))[:380]))
+            before = result[:result.index('<section data-nry-gear-c')]
+            print('PREVIEW %d %s | %d %% | %s' % (row['id'], row['slug'], 100 * len(before) // len(text), ' '.join(before[-90:].split())))
+        return
+
+    def live(row):
+        for attempt in range(3):
+            try:
+                check(row['slug'], get(row['link'] + '?nry_categories_check=%d' % time.time()), want[row['id']], row['id'])
+                return 'PASS %d %s' % (row['id'], row['slug'])
+            except RuntimeError:
+                if attempt == 2:
+                    raise
+                time.sleep(5)
+
     with ThreadPoolExecutor(3) as pool:
-        jobs = [pool.submit(article, slug, len(row[2]), preview) for slug, row in sets.items()]
-        for job in jobs:
-            print(job.result(), flush=True)
+        for line in pool.map(live, rows):
+            print(line, flush=True)
 
 
 if __name__ == '__main__':
