@@ -63,21 +63,20 @@ def article(slug, links, preview):
 
 
 def topic_posts():
-    """Stored posts of the gear topics that would get the box, as {id: (slug, links, link to the page)}."""
+    """Posts of the gear topics that may get the box, as {id: (slug, links)}. Without their texts, so it stays quick."""
     topics = json.loads(php('echo json_encode($c::topics());'))
     ids = {row['slug']: row['id'] for row in json.loads(get('%s/wp-json/wp/v2/categories?_fields=id,slug&per_page=100&slug=%s' % (SITE, ','.join([*topics, 'rybi-recepty']))))}
     named = json.loads(php('echo json_encode(array_keys($c::sets()));'))
     found, page = {}, 1
     while True:
-        rows = json.loads(get('%s/wp-json/wp/v2/posts?per_page=50&page=%d&categories=%s&_fields=id,slug,link,categories,content' % (SITE, page, ','.join(str(ids[t]) for t in topics if t in ids))))
-        for row in rows:
-            has = [t for t, number in ids.items() if number in row['categories']]
-            links = int(php('$h=json_decode($argv[3]);$s=$c::pick((int)$argv[1],$argv[2],function($t)use($h){return in_array($t,$h,true);});'
-                            '$t=stream_get_contents(STDIN);echo $c::insert($t,$s)===$t?0:count($s[2]);',
-                            str(row['id']), row['slug'], json.dumps(has), text=row['content']['rendered']))
+        rows = json.loads(get('%s/wp-json/wp/v2/posts?per_page=100&page=%d&categories=%s&_fields=id,slug,categories' % (SITE, page, ','.join(str(ids[t]) for t in topics if t in ids))))
+        picks = json.loads(php('$out=array();foreach(json_decode(stream_get_contents(STDIN)) as $x){$s=$c::pick($x[0],$x[1],function($t)use($x){return in_array($t,$x[2],true);});'
+                               '$out[]=$s?count($s[2]):0;}echo json_encode($out);',
+                               text=json.dumps([[row['id'], row['slug'], [t for t, number in ids.items() if number in row['categories']]] for row in rows])))
+        for row, links in zip(rows, picks):
             if links and row['slug'] not in named:
-                found[row['id']] = (row['slug'], links, row['link'])
-        if len(rows) < 50:
+                found[row['id']] = (row['slug'], links)
+        if len(rows) < 100:
             return found, sorted(set(topics) - set(ids))
         page += 1
 
@@ -86,7 +85,7 @@ def preview_topics():
     found, missing = topic_posts()
     modules = ''.join(p.read_text('utf-8') for p in ROOT.glob('*.php') if p.name != 'gear-category-links-v1.php')
     print('TOPICS posts=%d missing=%s' % (len(found), missing))
-    for post_id, (slug, links, _) in sorted(found.items()):
+    for post_id, (slug, links) in sorted(found.items()):
         print('TOPIC_POST', post_id, links, 'OTHER_MODULE' if re.search(r'(?<!\d)%d(?!\d)' % post_id, modules) or slug in modules else '', slug)
 
 
