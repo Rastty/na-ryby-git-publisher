@@ -1,5 +1,13 @@
 # Na-Ryby Git Publisher
 
+## 27 December 2026 — shop categories in eleven gear articles (candidate)
+
+`gear-category-links-v1.php` adds a short box with own CJ links to matching
+Parys.cz categories in front of the second heading of eleven visited gear
+articles without a commission link. Recipes are left out. An article that
+already has our CJ link stays as it is. No prices. Stored posts do not change.
+Rollback: remove its `require_once`.
+
 ## 27 December 2026 — goods in stock in four gear articles (candidate)
 
 `gear-in-stock-picks-v1.php` adds three goods with own CJ links after the first
