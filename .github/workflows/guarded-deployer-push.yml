@@ -1688,9 +1688,9 @@ jobs:
           # #42471028934 native receipt applied_and_verified_local, immutable
           # backup, public HTTP200 semantic PUBLIC_VERIFIED_ALL 1/1.
           # No remaining one-batch transition on ANY later manifest.
-          current_sha='ff506044d0b7f494a901085c4fe01b5f44706afb69a03a8733329772b9ef8d82'
-          current_bytes=39987
-          current_gmt='2026-11-08 10:21:01'
+          current_sha='7827860c7e5f4589d03468040c5bdb864b5f9c17a305e2b7543fe56a9e2653e1'
+          current_bytes=39652
+          current_gmt='2026-12-27 19:34:13'
           assert r['source_sha256']==current_sha
           assert r['source_bytes']==current_bytes
           assert r['source_modified_gmt']==current_gmt

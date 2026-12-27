@@ -4,7 +4,7 @@ define('ABSPATH','/');
 $GLOBALS['ctx']=['id'=>118455,'main'=>true,'loop'=>true,'single'=>true,
  'admin'=>false,'preview'=>false,'type'=>'post','status'=>'publish',
  'slug'=>'nejlepsi-echoloty-do-15-000-kc-co-realne-uvidite-za-rozumny-peniz',
- 'gmt'=>'2026-11-08 10:21:01','raw'=>str_repeat('x',39987)];
+ 'gmt'=>'2026-12-27 19:34:13','raw'=>str_repeat('x',39652)];
 $GLOBALS['hooks']=[];
 function add_filter($name,$fn,$p=10){$GLOBALS['hooks'][]=[$name,$fn,$p];}
 function is_single($id){return $GLOBALS['ctx']['single']&&$id===$GLOBALS['ctx']['id'];}
