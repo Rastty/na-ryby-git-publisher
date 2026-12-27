@@ -7,7 +7,7 @@ final class NRY_Winter_Sleep_Buyer_V1 {
     const TITLE='Jaké rybářské lehátko na zimu | Praktický výběr';
     const DATE='2026-03-24';
     const ID=118787;
-    const MODIFIED='2026-12-06 18:32:00';
+    const MODIFIED='2026-12-27 16:20:20';
     const MARKER='data-nry-winter-sleep-guide="v1"';
     const H1='Jaké rybářské lehátko na zimu';
     const ANCHOR='Co je v zimě opravdu důležité';
