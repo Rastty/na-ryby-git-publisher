@@ -10,6 +10,8 @@ if (!defined('ABSPATH')) { exit; }
 final class NRY_Gear_In_Stock_Picks_V1 {
     const CHECKED = '27. 12. 2026';
     const MARKER = 'data-nry-gear-picks="v1"';
+    const NET_VIDEO = 'https://www.youtube.com/watch?v=vbhYh_CXpa8';
+    const NET_VIDEO_MARKER = 'data-nry-gear-video="v1"';
     const ADS = array('www.chytapust.cz' => 'https://www.tkqlhce.com/click-8287231-12347575?url=',
         'www.parys.cz' => 'https://www.tkqlhce.com/click-8287231-12923227?url=');
     const SHOPS = array('www.chytapust.cz' => 'Chyť a pusť', 'www.parys.cz' => 'Parys');
@@ -37,9 +39,10 @@ final class NRY_Gear_In_Stock_Picks_V1 {
             47222 => array('slug' => 'nejlepsi-skladaci-rybarsky-podberak-pro-zacatecniky-i-profesionaly',
                 'title' => 'Skládací podběráky, které jsme našli skladem',
                 'intro' => 'Vybírejte podle velikosti ryb a podle toho, odkud lovíte.',
+                'video' => true,
                 'items' => array(
                     array('Westin W3 CR Foldable, velikost L', 'Největší ze tří: hlava 60 × 70 cm, hloubka 65 cm, rukojeť 90–150 cm, pogumovaná síťka bez uzlů.', 'https://www.chytapust.cz/Rybarske-podberaky/Westin-Skladaci-podberak-W3-CR-Foldable-Landing-Net-vel-L'),
-                    array('Delphin Halfer', 'Na přívlač ze břehu i z lodi: hlava 60 × 50 cm, délka 190 cm, teleskopická rukojeť, pogumovaná síťka.', 'https://www.chytapust.cz/Rybarske-podberaky/Delphin-Podberak-Halfer-190cm-60x50cm'),
+                    array('Delphin Halfer', 'Na přívlač ze břehu i z lodi: hlava 60 × 50 cm, celková délka 190 cm (nejde o délku samotné rukojeti), teleskopická rukojeť, pogumovaná síťka.', 'https://www.chytapust.cz/Rybarske-podberaky/Delphin-Podberak-Halfer-190cm-60x50cm'),
                     array('Delphin FoldSpin', 'Malý podběrák na brodění: hlava 40 × 40 cm, délka 70 cm, klip na opasek, rozloží se jednou rukou.', 'https://www.parys.cz/delphin-privlacovy-podberak-foldspin-40x40-cm-70-cm-p232871/'),
                 )),
             36350 => array('slug' => 'nejlepsi-teleskopicke-pruty-na-trhu-porovnani-a-recenze',
@@ -61,9 +64,12 @@ final class NRY_Gear_In_Stock_Picks_V1 {
                 . htmlspecialchars($item[1], ENT_QUOTES, 'UTF-8') . '<br><a href="' . self::ADS[$host] . rawurlencode($item[2])
                 . '" rel="sponsored nofollow noopener" target="_blank" style="display:inline-block;padding:10px 0">Zobrazit v obchodě ' . self::SHOPS[$host] . '</a></li>';
         }
+        // The one published model-comparison video belongs only to the landing-net panel.
+        $video = !empty($set['video']) ? '<p ' . self::NET_VIDEO_MARKER . ' style="margin:12px 0">190 cm u Delphinu značí celkovou délku, zatímco 90–150 cm u Westinu je rozsah rukojeti. '
+            . '<a href="' . self::NET_VIDEO . '">Podívejte se na sedmiminutové srovnání Westin vs Delphin a tři situace u vody (YouTube).</a></p>' : '';
         return '<section ' . self::MARKER . ' style="border:1px solid #cdd8d0;border-radius:8px;padding:16px 18px;margin:20px 0">'
             . '<h2 style="margin-top:0">' . htmlspecialchars($set['title'], ENT_QUOTES, 'UTF-8') . '</h2><p>' . htmlspecialchars($set['intro'], ENT_QUOTES, 'UTF-8') . '</p>'
-            . '<ul style="padding-left:20px;margin:0">' . $rows . '</ul>'
+            . '<ul style="padding-left:20px;margin:0">' . $rows . '</ul>' . $video
             . '<p style="font-size:.9em;margin:8px 0 0">Údaje podle popisu prodejců, sklad ověřen ' . self::CHECKED . '. Výrobky jsme sami netestovali. Odkazy jsou partnerské: když přes ně nakoupíte, můžeme dostat provizi, cena se vám nezvýší.</p></section>';
     }
 
