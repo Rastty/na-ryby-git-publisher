@@ -6,6 +6,7 @@ plugin directory again within minutes, without the new module. Each module exits
 at once when it is opened directly, so the site answers 200 with an empty body
 when the file is there and 404 when it is not.
 """
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 import sys
@@ -37,13 +38,15 @@ def present(name, opener=guarded_urlopen):
 
 
 def missing(names, opener=guarded_urlopen):
-    return [name for name in names if not present(name, opener)]
+    # Three at a time, like the other checks: the hosting refuses bursts.
+    with ThreadPoolExecutor(3) as pool:
+        found = list(pool.map(lambda name: present(name, opener), names))
+    return [name for name, there in zip(names, found) if not there]
 
 
 if __name__ == '__main__':
     names = modules((ROOT / 'na-ryby-git-publisher.php').read_text(encoding='utf-8'))
-    # The newest modules last, so read from the end; a missing one stops the release.
-    gone = missing(names[::-1])
+    gone = missing(names)
     if not names or gone:
         raise SystemExit('BLOCKED: the server does not have the released plugin, missing: ' + ', '.join(gone or ['loader']))
     print('PASS: all %d released modules are on the public server' % len(names))
