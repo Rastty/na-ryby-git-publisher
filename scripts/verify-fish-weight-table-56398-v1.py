@@ -45,6 +45,15 @@ if '--diagnose' in sys.argv:
     for pattern in ('Tady nejde o přesnou vědu', 'Orientační tabulka: délka a váha ryb', 'odhad 3,5', '<figure[^>]*>', '100 cm</td>'):
         for m in list(re.finditer(pattern, page))[:4]:
             print(repr(pattern), repr(page[max(0, m.start() - 160):m.end() + 100]))
+    print('markers gear', page.count('data-nry-gear-categories'), 'sid', page.count('sid=nr-56398'), 'cache', re.findall(r'<!--[^>]*(?:cache|LiteSpeed)[^>]*-->', page)[-3:])
+    def head(url):
+        request = urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': 'NaRybyWeightTableReadback/1.0'})
+        with guarded_urlopen(request, timeout=30) as r:
+            print('headers', url[:90], r.status, {k: v for k, v in r.headers.items() if k.lower() in ('age', 'date', 'x-cache', 'x-litespeed-cache', 'last-modified', 'server', 'x-powered-by', 'cache-control', 'vary')})
+            return r.read(3_000_000).decode('utf-8', 'replace')
+    for probe in (URL, URL + '?nry_weight_check=%d' % (time.time() + 9)):
+        body = head(probe)
+        print('markers', body.count('data-nry-fish-weight'), len(body))
     sys.exit()
 if '--preview' in sys.argv:
     before = json.loads(get('https://na-ryby.eu/wp-json/wp/v2/posts/56398?_fields=content'))['content']['rendered']
