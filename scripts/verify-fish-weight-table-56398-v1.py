@@ -40,20 +40,21 @@ def check_text(text):
 
 
 if '--diagnose' in sys.argv:
-    page = get(URL + '?nry_weight_check=%d' % time.time())
-    print('markers', page.count('data-nry-fish-weight'), 'title', re.search(r'<title>(.*?)</title>', page, re.S)[1], 'desc', re.findall(r'<meta name="description"[^>]*>', page))
-    for pattern in ('Tady nejde o přesnou vědu', 'Orientační tabulka: délka a váha ryb', 'odhad 3,5', '<figure[^>]*>', '100 cm</td>'):
-        for m in list(re.finditer(pattern, page))[:4]:
-            print(repr(pattern), repr(page[max(0, m.start() - 160):m.end() + 100]))
-    print('markers gear', page.count('data-nry-gear-categories'), 'sid', page.count('sid=nr-56398'), 'cache', re.findall(r'<!--[^>]*(?:cache|LiteSpeed)[^>]*-->', page)[-3:])
-    def head(url):
+    import difflib
+    def fresh(url):
         request = urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': 'NaRybyWeightTableReadback/1.0'})
+        start = time.time()
         with guarded_urlopen(request, timeout=30) as r:
-            print('headers', url[:90], r.status, {k: v for k, v in r.headers.items() if k.lower() in ('age', 'date', 'x-cache', 'x-litespeed-cache', 'last-modified', 'server', 'x-powered-by', 'cache-control', 'vary')})
-            return r.read(3_000_000).decode('utf-8', 'replace')
-    for probe in (URL, URL + '?nry_weight_check=%d' % (time.time() + 9)):
-        body = head(probe)
-        print('markers', body.count('data-nry-fish-weight'), len(body))
+            body = r.read(3_000_000).decode('utf-8', 'replace')
+            print('headers', round(time.time() - start, 2), url[-60:], dict(r.headers.items()))
+        return body
+    one, two = fresh(URL + '?nry_weight_check=%d' % time.time()), fresh(URL + '?nry_other=%d' % time.time())
+    a, b = one.splitlines(), two.splitlines()
+    for line in list(difflib.unified_diff(a, b, n=0, lineterm=''))[:30]:
+        print('DIFF', line[:260])
+    print('markers', two.count('data-nry-fish-weight'), re.findall(r'"?(?:nonce|datetime|time|generated)"?\s*[:=]\s*"[^"]{4,40}"', two)[:12])
+    print('markers comments', re.findall(r'<!--(?!\[)[^>]{5,120}-->', two)[-8:])
+    print('markers modules', sorted(set(re.findall(r'data-nry-[a-z0-9-]+', two))))
     sys.exit()
 if '--preview' in sys.argv:
     before = json.loads(get('https://na-ryby.eu/wp-json/wp/v2/posts/56398?_fields=content'))['content']['rendered']
