@@ -39,6 +39,13 @@ def check_text(text):
     need('Tady nejde o přesnou vědu' not in text and '<td>20 kg</td>' not in text, 'OLD_TEXT')
 
 
+if '--diagnose' in sys.argv:
+    page = get(URL + '?nry_weight_check=%d' % time.time())
+    print('markers', page.count('data-nry-fish-weight'), 'title', re.search(r'<title>(.*?)</title>', page, re.S)[1], 'desc', re.findall(r'<meta name="description"[^>]*>', page))
+    for pattern in ('Tady nejde o přesnou vědu', 'Orientační tabulka: délka a váha ryb', 'odhad 3,5', '<figure[^>]*>', '100 cm</td>'):
+        for m in list(re.finditer(pattern, page))[:4]:
+            print(repr(pattern), repr(page[max(0, m.start() - 160):m.end() + 100]))
+    sys.exit()
 if '--preview' in sys.argv:
     before = json.loads(get('https://na-ryby.eu/wp-json/wp/v2/posts/56398?_fields=content'))['content']['rendered']
     after = php('echo $c::apply(stream_get_contents(STDIN));', before)

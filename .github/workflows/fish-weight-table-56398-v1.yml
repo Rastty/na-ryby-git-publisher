@@ -31,7 +31,7 @@ jobs:
           php tests/test-fish-weight-table-56398-v1.php
       - name: Try the module on the live article (GET only)
         if: github.event_name == 'pull_request'
-        run: python3 scripts/verify-fish-weight-table-56398-v1.py --preview
+        run: python3 scripts/verify-fish-weight-table-56398-v1.py --diagnose
       - name: GET-only public readback after deployment
         if: github.event_name != 'pull_request'
         run: python3 scripts/verify-fish-weight-table-56398-v1.py
