@@ -14,6 +14,8 @@ from scripts.readonly_urlopen_retry import guarded_urlopen  # noqa: E402
 SITE = 'https://na-ryby.eu'
 POSTS = (48584, 42419, 47222, 36350)
 SECTION = re.compile(r'<section data-nry-gear-picks="v1".*?</section>', re.S)
+NET_VIDEO = 'https://www.youtube.com/watch?v=vbhYh_CXpa8'
+NET_VIDEO_MARKER = 'data-nry-gear-video="v1"'
 
 
 def get(url):
@@ -29,6 +31,13 @@ def check(post_id, page, sid):
         raise RuntimeError('PICKS_%d sections=%d links=%d' % (post_id, len(found), len(links)))
     if sid and any('sid=nr-%d&' % post_id not in link for link in links):
         raise RuntimeError('SID_MISSING_%d' % post_id)
+    panel = found[0]
+    expected_video = 1 if post_id == 47222 else 0
+    if panel.count(NET_VIDEO_MARKER) != expected_video or panel.count('href="' + NET_VIDEO + '"') != expected_video:
+        raise RuntimeError('VIDEO_LINK_%d' % post_id)
+    if post_id == 47222 and 'celková délka 190 cm (nejde o délku samotné rukojeti)' not in panel:
+        raise RuntimeError('NET_MEASUREMENT_LABEL')
+
 
 
 def main(preview):

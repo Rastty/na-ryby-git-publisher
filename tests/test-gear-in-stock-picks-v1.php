@@ -27,10 +27,22 @@ $single = false; must($c::render($html) === $html, 'not an article'); $single = 
 foreach ($c::sets() as $post => $set) {
     $panel = $c::panel($set);
     preg_match_all('~href="https://www\.tkqlhce\.com/click-8287231-(12347575|12923227)\?url=([^"]+)" rel="sponsored nofollow noopener"~', $panel, $m, PREG_SET_ORDER);
-    must(count($m) === 3 && substr_count($panel, '<a ') === 3, "$post three own links");
+    must(count($m) === 3, "$post three own affiliate links");
+    must(substr_count($panel, '<a ') === ($post === 47222 ? 4 : 3), "$post exact total link count");
+    must(substr_count($panel, $c::NET_VIDEO_MARKER) === ($post === 47222 ? 1 : 0), "$post exact video marker");
+    must(substr_count($panel, 'href="' . $c::NET_VIDEO . '"') === ($post === 47222 ? 1 : 0), "$post exact video destination");
+    if ($post === 47222) {
+        must(strpos($panel, 'celková délka 190 cm (nejde o délku samotné rukojeti)') !== false, 'Delphin measurement correctly labelled');
+    }
     foreach ($m as $x) { must((strpos(rawurldecode($x[2]), 'https://www.parys.cz/') === 0) === ($x[1] === '12923227'), "$post ad matches the shop"); }
     must(!preg_match('~\d\s*(?:Kč|CZK)~u', $panel), "$post no price");
 }
+$id = 47222; $loop = 47222; $slug = $c::sets()[47222]['slug'];
+$net = $c::render($html);
+must(substr_count($net, $c::NET_VIDEO_MARKER) === 1 && $c::render($net) === $net, 'landing-net video appears once');
+must(preg_replace('~<section data-nry-gear-picks="v1".*?</section>~s', '', $net) === $html, 'landing-net source body unchanged');
+$slug = 'jiny'; must($c::render($html) === $html, 'landing-net wrong slug untouched');
+$slug = $c::sets()[47222]['slug'];
 foreach (array(38064, 42671, 44102) as $frozen) { must($c::insert($html, $frozen) === $html, "$frozen untouched"); }
 must(substr_count(file_get_contents(__DIR__ . '/../na-ryby-git-publisher.php'), "/gear-in-stock-picks-v1.php'") === 1, 'loaded once');
 $hooks['wp'](); must(isset($hooks['the_content']), 'registered on an article');
