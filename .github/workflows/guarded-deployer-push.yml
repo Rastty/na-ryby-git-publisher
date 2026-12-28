@@ -473,6 +473,8 @@ on:
       - 'tests/test-readonly-urlopen-retry.py'
       - 'scripts/deploy_via_wedos_ftps.py'
       - 'tests/test-wedos-ftps-transport.py'
+      - 'scripts/verify-release-files-public.py'
+      - 'tests/test-verify-release-files-public.py'
   push:
     branches: [main]
     paths:
@@ -774,6 +776,7 @@ jobs:
           python3 tests/test-readonly-urlopen-retry.py -v
           python3 -m py_compile scripts/deploy_via_wedos_ftps.py
           python3 tests/test-wedos-ftps-transport.py
+          python3 tests/test-verify-release-files-public.py
           php -l revir-archive-decision-entry-v1.php
           php tests/test-revir-archive-decision-entry-v1.php
           php -l gear-archive-buyer-entry-v1.php
@@ -1954,4 +1957,8 @@ jobs:
                   raise SystemExit('BLOCKED: public advisor hard-stop not independently visible')
               time.sleep(5)
           PY
-
+      - name: Confirm that every released file stays on the public server (GET only)
+        run: |
+          set -euo pipefail
+          sleep 60
+          python3 scripts/verify-release-files-public.py
