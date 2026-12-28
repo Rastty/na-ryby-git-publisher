@@ -29,7 +29,7 @@ $loop = 5; must($c::render($html) === $html, 'other post in the page');
 $id = 5; must($c::render($html) === $html, 'article that is not listed');
 $id = $loop = 56398; $single = false; must($c::render($html) === $html, 'not an article'); $single = true;
 $ids = array();
-$modules = ''; foreach (glob(__DIR__ . '/../*.php') as $file) { if (basename($file) !== 'gear-category-links-v1.php') { $modules .= file_get_contents($file); } }
+$modules = ''; foreach (glob(__DIR__ . '/../*.php') as $file) { if (!in_array(basename($file), array('gear-category-links-v1.php', 'fish-weight-table-56398-v1.php'), true)) { $modules .= str_replace('fish-weight-table-56398-v1.php', '', file_get_contents($file)); } }
 foreach ($c::sets() as $set) {
     $panel = $c::panel($set); $ids = array_merge($ids, $set[3]);
     must(preg_match_all('~href="https://www\.tkqlhce\.com/click-8287231-12923227\?url=https%3A%2F%2Fwww\.parys\.cz%2F[a-z0-9-]+%2F" rel="sponsored nofollow noopener"~', $panel) === count($set[2])
@@ -37,5 +37,13 @@ foreach ($c::sets() as $set) {
 }
 must(count($ids) === count(array_unique($ids)) && !array_intersect($ids, array(38064, 42671, 44102)), 'every article once, frozen ones never');
 foreach ($ids as $post) { if (preg_match("~(?<!\d)$post(?!\d)~", $modules)) { must(false, "$post belongs to another module"); } }
+// The one reviewed overlap: post 56398 gets both the corrected table (earlier filter) and the shop box.
+require __DIR__ . '/../fish-weight-table-56398-v1.php';
+$w = 'NRY_Fish_Weight_Table_56398_V1';
+$article = '<p><strong>Rychlá odpověď:</strong> Tady nejde o přesnou vědu.</p><h2>A</h2><h2>B</h2><p>odhad 3,5 až 4,5 kg</p><h2>Orientační tabulka: délka a váha ryb</h2>'
+    . '<figure class="wp-block-table"><table><tr><td>Sumec</td><td>100 cm</td><td>20 kg</td></tr></table></figure>';
+$both = $c::insert($w::apply($article), $c::pick(56398));
+must(substr_count($both, $c::MARKER) === 1 && substr_count($both, $w::MARKER) === 1
+    && strpos($both, $c::MARKER) < strpos($both, '<h2>B</h2>') && strpos($both, '20 kg</td>') === false, 'box and corrected weight table together');
 must(substr_count(file_get_contents(__DIR__ . '/../na-ryby-git-publisher.php'), "/gear-category-links-v1.php'") === 1, 'loaded once');
 $hooks['wp'](); must($hooks['the_content'] === PHP_INT_MAX - 1, 'registered before the SID module');
