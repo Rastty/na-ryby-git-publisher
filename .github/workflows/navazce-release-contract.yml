@@ -10,6 +10,8 @@ on:
       - 'docs/releases/naryby-navazce-20261218.json'
       - 'tests/navazce-release-test.php'
       - 'na-ryby-git-publisher.php'
+      - 'native-shared-writer-lock.php'
+      - 'tests/fixtures/native-shared-claim-wpdb-mock.php'
       - '.github/workflows/navazce-release-contract.yml'
 permissions:
   contents: read
@@ -22,5 +24,7 @@ jobs:
         run: |
           php -l nry-navazce-release-v1.php
           php -l na-ryby-git-publisher.php
+          php -l native-shared-writer-lock.php
+          php -l tests/fixtures/native-shared-claim-wpdb-mock.php
           php -l tests/navazce-release-test.php
           php tests/navazce-release-test.php

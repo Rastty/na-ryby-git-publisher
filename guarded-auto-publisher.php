@@ -4,6 +4,7 @@
  * No network endpoint or remote authentication surface. Disabled by default.
  */
 if (!defined('ABSPATH')) { exit; }
+require_once __DIR__ . '/native-shared-writer-lock.php';
 
 final class NRY_Guarded_Auto_Publisher {
     const ENABLED = 'nry_gp_auto_enabled_v1';
@@ -66,7 +67,7 @@ final class NRY_Guarded_Auto_Publisher {
             || get_option(self::ENABLED,'no')==='yes'
             || get_option('nry_gp_owner_bootstrap_20261102',false)!=='yes'
             || get_option('nry_gp_owner_price_recovery_20261107',false)!==false
-            || get_option(self::LOCK,false)!==false
+            || !NRY_Shared_Claim_V1::absent(self::LOCK)
             || get_option(self::LAST_BATCH,'')!=='pipaky-pokrocile-rozhodnuti-36702-20261107-v1'
             || !is_string(get_option(self::LAST_MANIFEST_SHA,''))
             || !preg_match('/^[a-f0-9]{64}$/D',get_option(self::LAST_MANIFEST_SHA,''))) return;
@@ -94,7 +95,7 @@ final class NRY_Guarded_Auto_Publisher {
             || !preg_match('/^[a-f0-9]{64}$/D',$rows[0]['candidate_sha'])) return;
         // Last millisecond recheck before claiming the exclusive recovery.
         if (get_option(self::ENABLED,'no')==='yes'
-            || get_option(self::LOCK,false)!==false
+            || !NRY_Shared_Claim_V1::absent(self::LOCK)
             || get_option(self::RECEIPT,array())!==$prior) return;
         $receipt=array('batch'=>$manifest['batch_id'],
             'at'=>gmdate('c'),'reason'=>'owner_validated_single_price_batch');
@@ -118,7 +119,7 @@ final class NRY_Guarded_Auto_Publisher {
             || get_option(self::ENABLED,'no')==='yes'
             || get_option('nry_gp_owner_bootstrap_20261102',false)!=='yes'
             || get_option('nry_gp_owner_carp_3m_recovery_20261109',false)!==false
-            || get_option(self::LOCK,false)!==false
+            || !NRY_Shared_Claim_V1::absent(self::LOCK)
             || get_option(self::LAST_BATCH,'')!=='echolot-budget-118455-spec-bonus-fix-20261108-v1'
             || !is_string(get_option(self::LAST_MANIFEST_SHA,''))
             || !preg_match('/^[a-f0-9]{64}$/D',get_option(self::LAST_MANIFEST_SHA,''))) return;
@@ -149,7 +150,7 @@ final class NRY_Guarded_Auto_Publisher {
             || !preg_match('/^[a-f0-9]{64}$/D',$rows[0]['candidate_sha'])) return;
         // Atomic single-use owner gate: a concurrent worker cannot claim twice.
         if (get_option(self::ENABLED,'no')==='yes'
-            || get_option(self::LOCK,false)!==false
+            || !NRY_Shared_Claim_V1::absent(self::LOCK)
             || get_option(self::RECEIPT,array())!==$prior) return;
         if (!add_option('nry_gp_owner_carp_3m_recovery_20261109',
                 array('batch'=>$manifest['batch_id'],'at'=>gmdate('c')),'','no')) return;
@@ -199,15 +200,10 @@ final class NRY_Guarded_Auto_Publisher {
     }
 
     public static function tick() {
-        if (get_option(self::ENABLED, 'no') !== 'yes') { return; }
-        // A transient get+set pair is not an atomic lock. The WP options
-        // table has a unique option_name, so add_option allows only one writer.
-        $token = wp_generate_uuid4();
-        $lock = array('token' => $token, 'expires' => time() + 10 * MINUTE_IN_SECONDS);
-        if (!add_option(self::LOCK, $lock, '', 'no')) {
-            $existing = get_option(self::LOCK, null);
-            if (!is_array($existing) || !isset($existing['expires'])
-                || (int) $existing['expires'] < time()) {
+        if (NRY_Shared_Claim_V1::mode() !== 'enabled') { return; }
+        $token = NRY_Shared_Claim_V1::acquire();
+        if (!$token) {
+            if (NRY_Shared_Claim_V1::state() !== 'busy') {
                 // Do not delete/steal a stale lock: its former worker may still
                 // exist. An administrator must investigate and reset it.
                 self::stop('stale_or_invalid_lock_manual_reset');
@@ -243,7 +239,7 @@ final class NRY_Guarded_Auto_Publisher {
             // Existing WordPress-local execute() performs per-post source checks,
             // non-public backups, SHA readback and bounded rollback.
             // The administrator may have disabled the publisher mid-preflight.
-            if (get_option(self::ENABLED, 'no') !== 'yes') { return; }
+            if (NRY_Shared_Claim_V1::mode() !== 'enabled' || !NRY_Shared_Claim_V1::owns($token)) { return; }
             $result = NRY_Git_Publisher::execute($manifest);
             if (is_wp_error($result) || !is_array($result)
                 || ($result['status'] ?? '') !== 'applied_and_verified') {
@@ -264,10 +260,7 @@ final class NRY_Guarded_Auto_Publisher {
             // Pause for manual examination before any further batch.
             self::stop('unexpected_exception_manual_review');
         } finally {
-            $held = get_option(self::LOCK, null);
-            if (is_array($held) && ($held['token'] ?? null) === $token) {
-                delete_option(self::LOCK);
-            }
+            NRY_Shared_Claim_V1::release($token);
         }
     }
 
@@ -284,7 +277,7 @@ final class NRY_Guarded_Auto_Publisher {
         echo '<p>Automatické aplikování pouze pro již schválené Git manifesty schématu 5–8 (max. 4 články). Záloha, kontrola zdroje a SHA readback probíhají uvnitř WordPressu. Při chybě se automatika zastaví. WP-Cron závisí na provozu webu. Veřejné ověření je samostatný krok.</p>';
         echo '<p>Stav: <strong>' . esc_html($enabled ? 'ZAPNUTO' : 'VYPNUTO') . '</strong></p>';
         echo '<p>Poslední dávka: ' . esc_html((string) get_option(self::LAST_BATCH, 'žádná')) . '</p>';
-        if (get_option(self::LOCK, false)) {
+        if (!NRY_Shared_Claim_V1::absent(self::LOCK)) {
             echo '<p><strong>Pozor:</strong> Běh právě probíhá, nebo zůstal zámek. Při zastavení automatiky kvůli starému zámku nejprve ověřte, že nic neběží; reset vyžaduje správce serveru.</p>';
         }
         echo '<p>Poslední výsledek: ' . esc_html(wp_json_encode($last)) . '</p>';

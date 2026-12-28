@@ -10,6 +10,15 @@ function add_action($name, $fn) { return true; }
 function wp_kses($html, $allowed, $protocols) { return $html; }
 $posts=array(); $writes=0; $options=array();
 define('MINUTE_IN_SECONDS', 60);
+define('ARRAY_A','ARRAY_A');
+final class LockOnlyDB {
+ public $options='wp_options'; public $last_error=''; private $args=array();
+ function prepare($sql,...$args){$this->args=$args;return $sql;}
+ function get_results($sql,$mode){global $options;$this->last_error='';if(str_starts_with($sql,'SHOW INDEX'))return array(array('Key_name'=>'option_name','Non_unique'=>'0','Seq_in_index'=>'1','Column_name'=>'option_name','Sub_part'=>null));$k=$this->args[0];return isset($options[$k])?array(array('option_name'=>$k,'option_value'=>is_array($options[$k])?serialize($options[$k]):$options[$k])):array();}
+ function suppress_errors($v){return false;}
+ function query($sql){global $options;if(!str_starts_with($sql,'INSERT INTO'))throw new RuntimeException('unexpected DB write');if(isset($options[$this->args[0]])){$this->last_error='duplicate';return false;}throw new RuntimeException('unexpected lock insertion');}
+}
+$GLOBALS['wpdb']=new LockOnlyDB();
 function current_user_can($cap) { global $is_admin; return $is_admin; }
 function check_admin_referer($action) { global $valid_nonce; if (!$valid_nonce) throw new RuntimeException('missing nonce'); }
 function wp_die($message) { throw new RuntimeException($message); }
@@ -87,12 +96,14 @@ try { NRY_Git_Publisher::handle_fishing_stays_apply();
     must(strpos($e->getMessage(),'vypněte automatiku')!==false, 'auto writer gate weakened');
 }
 $options['nry_gp_auto_enabled_v1']='no';
-$options['nry_gp_auto_lock_v1']=array('token'=>'other-writer','expires'=>time()+200);
-function wp_generate_uuid4() { return 'new-release-uuid'; }
+$options['nry_gp_auto_lock_v1']=array('token'=>'22222222-2222-4222-8222-222222222222','expires'=>time()+200);
+function wp_generate_uuid4() { return '11111111-1111-4111-8111-111111111111'; }
 try { NRY_Git_Publisher::handle_fishing_stays_apply();
     throw new RuntimeException('competing writer accepted');
 } catch (RuntimeException $e) {
     must(strpos($e->getMessage(),'zámek obsazen')!==false, 'atomic writer lock weakened');
 }
+try { NRY_Git_Publisher::handle_apply(); throw new RuntimeException('generic competing writer accepted'); }
+catch (RuntimeException $e) { must(strpos($e->getMessage(),'zámek obsazen')!==false,'generic manual apply bypassed shared claim'); }
 must($writes===0,'manual-route negative gates caused content write');
 echo "ok: immutable v9 standalone candidate, partner IDs, source SHA, nonce/capability/one-writer no-write gates\n";
