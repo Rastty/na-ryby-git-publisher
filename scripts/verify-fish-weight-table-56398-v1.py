@@ -39,30 +39,6 @@ def check_text(text):
     need('Tady nejde o přesnou vědu' not in text and '<td>20 kg</td>' not in text, 'OLD_TEXT')
 
 
-if '--diagnose' in sys.argv:
-    import difflib
-    def fresh(url):
-        request = urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': 'NaRybyWeightTableReadback/1.0'})
-        start = time.time()
-        with guarded_urlopen(request, timeout=30) as r:
-            body = r.read(3_000_000).decode('utf-8', 'replace')
-            print('headers', round(time.time() - start, 2), url[-60:], dict(r.headers.items()))
-        return body
-    one, two = fresh(URL + '?nry_weight_check=%d' % time.time()), fresh(URL + '?nry_other=%d' % time.time())
-    a, b = one.splitlines(), two.splitlines()
-    for line in list(difflib.unified_diff(a, b, n=0, lineterm=''))[:30]:
-        print('DIFF', line[:260])
-    import urllib.error
-    for name in ('fish-weight-table-56398-v1.php', 'gear-category-links-v1.php', 'not-there-v1.php'):
-        try:
-            fresh('https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/' + name)
-            print('markers file', name, 'answers')
-        except urllib.error.HTTPError as error:
-            print('markers file', name, error.code)
-    print('markers', two.count('data-nry-fish-weight'), re.findall(r'"?(?:nonce|datetime|time|generated)"?\s*[:=]\s*"[^"]{4,40}"', two)[:12])
-    print('markers comments', re.findall(r'<!--(?!\[)[^>]{5,120}-->', two)[-8:])
-    print('markers modules', sorted(set(re.findall(r'data-nry-[a-z0-9-]+', two))))
-    sys.exit()
 if '--preview' in sys.argv:
     before = json.loads(get('https://na-ryby.eu/wp-json/wp/v2/posts/56398?_fields=content'))['content']['rendered']
     after = php('echo $c::apply(stream_get_contents(STDIN));', before)
