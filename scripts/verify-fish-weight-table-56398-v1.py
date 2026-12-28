@@ -52,6 +52,13 @@ if '--diagnose' in sys.argv:
     a, b = one.splitlines(), two.splitlines()
     for line in list(difflib.unified_diff(a, b, n=0, lineterm=''))[:30]:
         print('DIFF', line[:260])
+    import urllib.error
+    for name in ('fish-weight-table-56398-v1.php', 'gear-category-links-v1.php', 'not-there-v1.php'):
+        try:
+            fresh('https://na-ryby.eu/wp-content/plugins/na-ryby-git-publisher/' + name)
+            print('markers file', name, 'answers')
+        except urllib.error.HTTPError as error:
+            print('markers file', name, error.code)
     print('markers', two.count('data-nry-fish-weight'), re.findall(r'"?(?:nonce|datetime|time|generated)"?\s*[:=]\s*"[^"]{4,40}"', two)[:12])
     print('markers comments', re.findall(r'<!--(?!\[)[^>]{5,120}-->', two)[-8:])
     print('markers modules', sorted(set(re.findall(r'data-nry-[a-z0-9-]+', two))))
