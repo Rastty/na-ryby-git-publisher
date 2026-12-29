@@ -18,13 +18,28 @@ OURS = re.compile(r"\.?(?:na-ryby|nry)[a-z0-9._-]*", re.I)
 MODULES = ("na-ryby-git-publisher.php", "gear-in-stock-picks-v1.php", "fish-weight-table-56398-v1.php")
 
 
-def listing(ftp, path):
+ROW = re.compile(r"([d-])\S+\s+\d+\s+\S+\s+\S+\s+\d+\s+(\w{3}\s+\d+\s+[\d:]+)\s(.+)")
+
+
+def modified(ftp, path):
     try:
-        return [(name, facts.get("modify", "?"), facts.get("type", "?"))
-                for name, facts in ftp.mlsd(path, ["modify", "type"]) if name not in (".", "..")]
+        return ftp.sendcmd("MDTM " + path).split()[-1]
+    except Exception as error:
+        return type(error).__name__
+
+
+def listing(ftp, path):
+    """WEDOS has no MLSD. LIST -a also shows the hidden backup directories."""
+    lines = []
+    try:
+        ftp.cwd(path)
+        ftp.retrlines("LIST -a", lines.append)
     except Exception as error:
         print("LIST_UNAVAILABLE", type(error).__name__)
         return []
+    found = [match for match in map(ROW.fullmatch, lines) if match]
+    return [(m[3], " ".join(m[2].split()), "dir" if m[1] == "d" else "file")
+            for m in found if m[3] not in (".", "..")]
 
 
 def version(ftp, directory):
@@ -44,16 +59,14 @@ def report(ftp, wp_content):
         path = remote_path(wp_content, child)
         rows = listing(ftp, path)
         print(f"DIR {label} entries={len(rows)}")
-        for name, modified, kind in sorted(rows, key=lambda row: row[1])[-200:]:
+        for name, changed, kind in rows:
             if OURS.fullmatch(name):
                 extra = " version=" + version(ftp, remote_path(path, name)) if kind == "dir" else ""
-                print(f"  {name} type={kind} modified={modified}{extra}")
-    active = listing(ftp, remote_path(wp_content, "plugins/" + PLUGIN))
-    times = sorted(row[1] for row in active)
-    if times:
-        print(f"ACTIVE files={len(active)} oldest={times[0]} newest={times[-1]}")
+                print(f"  {name} type={kind} changed={changed}{extra}")
+    plugin = remote_path(wp_content, "plugins/" + PLUGIN)
+    print("ACTIVE files", len(listing(ftp, plugin)))
     for name in MODULES:
-        print("ACTIVE", name, next((row[1] for row in active if row[0] == name), "missing"))
+        print("ACTIVE", name, modified(ftp, remote_path(plugin, name)))
 
 
 def main():
