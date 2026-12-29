@@ -3,6 +3,7 @@ import io
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import inspect_server_plugin as probe
@@ -36,12 +37,12 @@ class ReadOnlyFtp:
 class InspectTests(unittest.TestCase):
     def test_reports_only_our_names(self):
         out = io.StringIO()
-        with contextlib.redirect_stdout(out):
+        with contextlib.redirect_stdout(out), patch.object(probe, "public_status", lambda name: 404):
             probe.report(ReadOnlyFtp(), "/www/wp-content")
         text = out.getvalue()
         self.assertIn("version=0.16.44", text)
         self.assertIn("ACTIVE fish-weight-table-56398-v1.php OSError", text)
-        self.assertIn("ACTIVE na-ryby-git-publisher.php 20261228175000", text)
+        self.assertIn("ACTIVE na-ryby-git-publisher.php 20261228175000 public 404", text)
         self.assertIn("changed=Dec 28 17:58", text)
         self.assertIn("DIR plugins entries=2", text)
         for hidden in ("private-vendor", "secret-path", "/www"):
