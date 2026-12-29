@@ -9,15 +9,24 @@ import inspect_server_plugin as probe
 
 
 class ReadOnlyFtp:
-    """Any FTP call other than MLSD and RETR raises AttributeError."""
+    """Any FTP call other than CWD, LIST, MDTM and RETR fails."""
 
-    def mlsd(self, path, facts):
-        if path.endswith("/plugins"):
-            return [(".", {}), (probe.PLUGIN, {"type": "dir", "modify": "1"}),
-                    ("private-vendor", {"type": "dir", "modify": "2"})]
-        if path.endswith(probe.PLUGIN):
-            return [("na-ryby-git-publisher.php", {"type": "file", "modify": "5"})]
-        raise OSError("550 secret-path")
+    def cwd(self, path):
+        if not path.endswith(("/plugins", probe.PLUGIN)):
+            raise OSError("550 secret-path")
+        self.path = path
+
+    def retrlines(self, command, callback):
+        assert command == "LIST -a"
+        names = [".", "..", probe.PLUGIN, "private-vendor"] if self.path.endswith("/plugins") else ["a.php"]
+        for name in names:
+            callback(f"drwxr-xr-x    9 1000     1000         4096 Dec 28 17:58 {name}")
+
+    def sendcmd(self, command):
+        assert command.startswith("MDTM ")
+        if "fish" in command:
+            raise OSError("550 secret-path")
+        return "213 20261228175000"
 
     def retrbinary(self, command, callback):
         assert command.startswith("RETR ")
@@ -31,7 +40,9 @@ class InspectTests(unittest.TestCase):
             probe.report(ReadOnlyFtp(), "/www/wp-content")
         text = out.getvalue()
         self.assertIn("version=0.16.44", text)
-        self.assertIn("ACTIVE fish-weight-table-56398-v1.php missing", text)
+        self.assertIn("ACTIVE fish-weight-table-56398-v1.php OSError", text)
+        self.assertIn("ACTIVE na-ryby-git-publisher.php 20261228175000", text)
+        self.assertIn("changed=Dec 28 17:58", text)
         self.assertIn("DIR plugins entries=2", text)
         for hidden in ("private-vendor", "secret-path", "/www"):
             self.assertNotIn(hidden, text)
