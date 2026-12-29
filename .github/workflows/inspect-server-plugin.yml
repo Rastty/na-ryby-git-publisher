@@ -1,0 +1,36 @@
+name: Na-Ryby installed plugin inspection (read-only)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/inspect-server-plugin.yml'
+      - 'scripts/inspect_server_plugin.py'
+      - 'tests/test-inspect-server-plugin.py'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tests/test-inspect-server-plugin.py -v
+  inspect:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: na-ryby-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: List our plugin directories over FTPS, no writes
+        env:
+          NRY_FTPS_HOST: ${{ secrets.NRY_FTPS_HOST }}
+          NRY_FTPS_USER: ${{ secrets.NRY_FTPS_USER }}
+          NRY_FTPS_PASSWORD: ${{ secrets.NRY_FTPS_PASSWORD }}
+          NRY_FTPS_WP_CONTENT: ${{ vars.NRY_FTPS_WP_CONTENT }}
+        run: python3 scripts/inspect_server_plugin.py
