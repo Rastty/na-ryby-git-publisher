@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import sys
 import time
+import traceback
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -48,6 +49,14 @@ def version(remote, directory):
     return found[1].decode() if found else "unknown"
 
 
+def layout(remote):
+    """Which step of finding the site works: only fixed folder names and counts."""
+    print("ROOT depth", remote.root.count("/"))
+    for path in ("/", "/www", "/www/domains", "/www/domains/na-ryby.eu", "/domains", "/domains/na-ryby.eu", "/wp-content"):
+        rows = attempt(lambda: remote.entries(path))
+        print("LAYOUT", path, rows if isinstance(rows, str) else f"entries={len(rows)}")
+
+
 def report(remote, wp_content):
     plugin = remote_path(wp_content, "plugins/" + PLUGIN)
     print("ACTIVE version", attempt(lambda: version(remote, plugin)))
@@ -69,9 +78,11 @@ def report(remote, wp_content):
 if __name__ == "__main__":
     try:
         with connect(os.environ.get("NRY_SFTP_USER", ""), os.environ.get("NRY_SFTP_PASSWORD", "")) as session:
+            layout(session)
             report(session, resolve_wp_content(session, ""))
     except Exception as error:
         # Never print credentials or server replies.
         if isinstance(error, SftpSessionRefused):
             sys.exit("INSPECT_FAILED SftpSessionRefused " + str(error))
-        sys.exit("INSPECT_FAILED " + type(error).__name__)
+        steps = [f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(error.__traceback__)]
+        sys.exit(f"INSPECT_FAILED {type(error).__name__} at {' '.join(steps)}")
