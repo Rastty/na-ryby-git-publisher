@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from deploy_via_wedos_ftps import PLUGIN, VAULT, remote_path, resolve_wp_content  # noqa: E402
-from wedos_sftp import connect  # noqa: E402
+from wedos_sftp import SftpSessionRefused, connect  # noqa: E402
 
 OURS = re.compile(r"\.?(?:na-ryby|nry)[a-z0-9._-]*", re.I)
 MODULES = ("na-ryby-git-publisher.php", "gear-in-stock-picks-v1.php", "fish-weight-table-56398-v1.php")
@@ -72,4 +72,6 @@ if __name__ == "__main__":
             report(session, resolve_wp_content(session, ""))
     except Exception as error:
         # Never print credentials or server replies.
+        if isinstance(error, SftpSessionRefused):
+            sys.exit("INSPECT_FAILED SftpSessionRefused " + str(error))
         sys.exit("INSPECT_FAILED " + type(error).__name__)
