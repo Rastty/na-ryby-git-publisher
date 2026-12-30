@@ -74,6 +74,26 @@ class Sftp:
             return int(self.client.stat(self.path(path)).st_mtime)
 
 
+class SftpHandshakeClosed(Exception):
+    """The server dropped the connection before the login."""
+
+
+class SftpSessionRefused(Exception):
+    """The login passed, but the server closed the file session. Carries only its exit status."""
+
+
+def open_files(ssh):
+    import paramiko
+    channel = ssh.get_transport().open_session(timeout=30)
+    channel.settimeout(60)
+    try:
+        channel.invoke_subsystem("sftp")
+        return paramiko.SFTPClient(channel)
+    except Exception as error:
+        status = channel.recv_exit_status() if channel.status_event.wait(5) else "none"
+        raise SftpSessionRefused(f"{type(error).__name__} exit={status}") from None
+
+
 @contextmanager
 def connect(user, password):
     import paramiko
@@ -87,6 +107,7 @@ def connect(user, password):
                         auth_timeout=30, allow_agent=False, look_for_keys=False)
         except paramiko.AuthenticationException:
             raise error_perm("530 login") from None
-        with ssh.open_sftp() as client:
-            client.get_channel().settimeout(60)
+        except EOFError:
+            raise SftpHandshakeClosed from None
+        with open_files(ssh) as client:
             yield Sftp(client)
