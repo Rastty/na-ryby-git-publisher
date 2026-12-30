@@ -38,7 +38,7 @@ class Sftp:
 
     def cwd(self, path):
         with replies():
-            if not stat.S_ISDIR(self.client.stat(self.path(path)).st_mode):
+            if path != "/" and not stat.S_ISDIR(self.client.stat(self.path(path)).st_mode):
                 raise FileNotFoundError
         self.here = path
 

@@ -19,7 +19,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 tests/test-inspect-server-plugin.py -v
-      - run: ssh-keyscan -T 20 sftp.vedos.hosting 2>&1 | sort
   inspect:
     needs: test
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
