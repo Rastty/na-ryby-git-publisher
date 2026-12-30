@@ -472,6 +472,9 @@ on:
       - 'scripts/readonly_urlopen_retry.py'
       - 'tests/test-readonly-urlopen-retry.py'
       - 'scripts/deploy_via_wedos_ftps.py'
+      - 'scripts/wedos_sftp.py'
+      - 'scripts/wedos_known_hosts'
+      - 'scripts/requirements-sftp.txt'
       - 'tests/test-wedos-ftps-transport.py'
       - 'scripts/verify-release-files-public.py'
       - 'tests/test-verify-release-files-public.py'
@@ -633,6 +636,9 @@ on:
       - 'assets/**'
       - 'seo-pipaky-beginner-35755-v1.php'
       - 'scripts/deploy_via_wedos_ftps.py'
+      - 'scripts/wedos_sftp.py'
+      - 'scripts/wedos_known_hosts'
+      - 'scripts/requirements-sftp.txt'
       - 'seo-pipaky-advanced-description-36702-v1.php'
       - 'seo-sonar-practical-description-49275-v1.php'
       - 'sonar-practical-owner-guide-49275-v1.php'
@@ -1108,12 +1114,11 @@ jobs:
       - name: Read-only WEDOS FTPS credentials and installed-plugin probe
         if: vars.NRY_DEPLOY_TRANSPORT == 'ftps'
         env:
-          NRY_FTPS_HOST: ${{ secrets.NRY_FTPS_HOST }}
-          NRY_FTPS_USER: ${{ secrets.NRY_FTPS_USER }}
-          NRY_FTPS_PASSWORD: ${{ secrets.NRY_FTPS_PASSWORD }}
-          NRY_FTPS_WP_CONTENT: ${{ vars.NRY_FTPS_WP_CONTENT }}
+          NRY_SFTP_USER: ${{ secrets.NRY_SFTP_USER }}
+          NRY_SFTP_PASSWORD: ${{ secrets.NRY_SFTP_PASSWORD }}
         run: |
           set -euo pipefail
+          pip install --quiet --requirement scripts/requirements-sftp.txt
           python3 scripts/deploy_via_wedos_ftps.py inspect
   deploy:
     needs: [verify, ftps_inspect]
@@ -1169,7 +1174,7 @@ jobs:
           set -euo pipefail
           case "${NRY_DEPLOY_TRANSPORT:-unset}" in
             deployer) echo 'Legacy Deployer selected' ;;
-            ftps) echo 'WEDOS explicit FTPS selected' ;;
+            ftps) echo 'WEDOS hosting over SFTP selected' ;;
             *) echo 'BLOCKED: no explicitly selected deployment transport'; exit 1 ;;
           esac
       - name: Validate exact approved Deployer destination
@@ -1214,12 +1219,11 @@ jobs:
       - name: Stage, verify and swap exact reviewed plugin over WEDOS explicit FTPS
         if: vars.NRY_DEPLOY_TRANSPORT == 'ftps'
         env:
-          NRY_FTPS_HOST: ${{ secrets.NRY_FTPS_HOST }}
-          NRY_FTPS_USER: ${{ secrets.NRY_FTPS_USER }}
-          NRY_FTPS_PASSWORD: ${{ secrets.NRY_FTPS_PASSWORD }}
-          NRY_FTPS_WP_CONTENT: ${{ vars.NRY_FTPS_WP_CONTENT }}
+          NRY_SFTP_USER: ${{ secrets.NRY_SFTP_USER }}
+          NRY_SFTP_PASSWORD: ${{ secrets.NRY_SFTP_PASSWORD }}
         run: |
           set -euo pipefail
+          pip install --quiet --requirement scripts/requirements-sftp.txt
           python3 scripts/deploy_via_wedos_ftps.py preflight
           python3 scripts/deploy_via_wedos_ftps.py deploy
 
