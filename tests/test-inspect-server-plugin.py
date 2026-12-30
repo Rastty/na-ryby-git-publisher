@@ -2,6 +2,7 @@ import contextlib
 import io
 from pathlib import Path
 import sys
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -9,25 +10,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import inspect_server_plugin as probe
 
 
-class ReadOnlyFtp:
-    """Any FTP call other than CWD, LIST, MDTM and RETR fails."""
+class ReadOnlyRemote:
+    """Any call that could change the server is missing and fails."""
 
-    def cwd(self, path):
-        if not path.endswith(("/plugins", probe.PLUGIN)):
-            raise OSError("550 secret-path")
-        self.path = path
+    def entries(self, path):
+        if path.endswith(probe.VAULT):
+            raise OSError("secret-path")
+        return [SimpleNamespace(filename=n, st_mtime=0) for n in (probe.PLUGIN, "private-vendor")]
 
-    def retrlines(self, command, callback):
-        assert command == "LIST -a"
-        names = [".", "..", probe.PLUGIN, "private-vendor"] if self.path.endswith("/plugins") else ["a.php"]
-        for name in names:
-            callback(f"drwxr-xr-x    9 1000     1000         4096 Dec 28 17:58 {name}")
-
-    def sendcmd(self, command):
-        assert command.startswith("MDTM ")
-        if "fish" in command:
-            raise OSError("550 secret-path")
-        return "213 20261228175000"
+    def modified(self, path):
+        if "fish" in path:
+            raise OSError("secret-path")
+        return 0
 
     def retrbinary(self, command, callback):
         assert command.startswith("RETR ")
@@ -38,13 +32,13 @@ class InspectTests(unittest.TestCase):
     def test_reports_only_our_names(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out), patch.object(probe, "public_status", lambda name: 404):
-            probe.report(ReadOnlyFtp(), "/www/wp-content")
+            probe.report(ReadOnlyRemote(), "/www/domains/na-ryby.eu/wp-content")
         text = out.getvalue()
-        self.assertIn("version=0.16.44", text)
-        self.assertIn("ACTIVE fish-weight-table-56398-v1.php OSError", text)
-        self.assertIn("ACTIVE na-ryby-git-publisher.php 20261228175000 public 404", text)
-        self.assertIn("changed=Dec 28 17:58", text)
+        self.assertIn("ACTIVE version 0.16.44", text)
+        self.assertIn("ACTIVE fish-weight-table-56398-v1.php OSError public 404", text)
+        self.assertIn("ACTIVE na-ryby-git-publisher.php 1970-01-01T00:00Z public 404", text)
         self.assertIn("DIR plugins entries=2", text)
+        self.assertIn("DIR vault OSError", text)
         for hidden in ("private-vendor", "secret-path", "/www"):
             self.assertNotIn(hidden, text)
 

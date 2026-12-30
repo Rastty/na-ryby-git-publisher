@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Guarded, opt-in code transport to WEDOS Webhosting over explicit FTPS.
+"""Guarded, opt-in code transport to WEDOS hosting.
+
+WEDOS moved the site on 28 December 2026, so files travel over SFTP to the new
+hosting. File, step and log names keep "ftps" because release receipts read them.
 
 This only swaps the reviewed plugin directory. WordPress content changes remain
 exclusively in the existing source-pinned WordPress-local publisher; this tool
@@ -14,13 +17,15 @@ import os
 from pathlib import Path
 import re
 import secrets
-import ssl
 import subprocess
 import sys
 import time
-from ftplib import FTP, FTP_TLS, error_perm
+from ftplib import error_perm
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from wedos_sftp import Sftp, connect  # noqa: E402
 
 
 PLUGIN = "na-ryby-git-publisher"
@@ -31,10 +36,11 @@ ALLOWED_WP_CONTENT = frozenset({
     "/",  # an existing account already rooted at wp-content
     "/www/wp-content",
     "/www/domains/na-ryby.eu/wp-content",
+    "/domains/na-ryby.eu/wp-content",  # an account that opens directly in www
 })
 MAIN_ACCOUNT_CANDIDATES = (
     "/www/domains/na-ryby.eu/wp-content",
-    "/www/wp-content",
+    "/domains/na-ryby.eu/wp-content",
 )
 REQUIRED = frozenset({
     "na-ryby-git-publisher.php", "guarded-auto-publisher.php",
@@ -51,33 +57,9 @@ class SafeFtpStageError(Exception):
         super().__init__(stage + ":" + reply_code)
 
 
-class SessionReuseFTP_TLS(FTP_TLS):
-    """Reuse control-channel TLS on data transfers required by WEDOS vsftpd.
-
-    The stdlib FTP_TLS opens a *new* TLS session for each RETR/STOR. WEDOS
-    rejects these data channels with FTP 522, despite valid login and TLS.
-    Keep certificate verification and encrypted data enabled; never fall back
-    to plaintext FTP if resumption is unavailable.
-    """
-
-    def ntransfercmd(self, cmd, rest=None):
-        data_socket, size = FTP.ntransfercmd(self, cmd, rest)
-        if not self._prot_p:
-            data_socket.close()
-            raise ValueError("FTPS protected data channel is required")
-        try:
-            secured_socket = self.context.wrap_socket(
-                data_socket, server_hostname=self.host, session=self.sock.session
-            )
-        except Exception:
-            data_socket.close()
-            raise
-        return secured_socket, size
-
-
 def ftps_stage(stage: str, operation):
     """Classify permission failures without disclosing FTP reply contents."""
-    assert stage in {"connect", "login", "data_tls", "plugin_path"}
+    assert stage in {"login", "plugin_path"}
     try:
         return operation()
     except error_perm as exc:
@@ -137,7 +119,7 @@ def checked_out_files(root: Path, sha: str) -> dict[str, bytes]:
     return choose_runtime_files([x for x in tracked if x], root)
 
 
-def existing_dir(ftp: FTP_TLS, path: str) -> bool:
+def existing_dir(ftp: Sftp, path: str) -> bool:
     original = ftp.pwd()
     try:
         ftp.cwd(path)
@@ -151,7 +133,7 @@ def existing_dir(ftp: FTP_TLS, path: str) -> bool:
         ftp.cwd(original)
 
 
-def confirmed_plugin_root(ftp: FTP_TLS, wp_content: str) -> bool:
+def confirmed_plugin_root(ftp: Sftp, wp_content: str) -> bool:
     """Only accept a WordPress root containing our precise installed plugin."""
     plugin_dir = remote_path(wp_content, "plugins/" + PLUGIN)
     if not existing_dir(ftp, plugin_dir):
@@ -166,7 +148,7 @@ def confirmed_plugin_root(ftp: FTP_TLS, wp_content: str) -> bool:
     return b"NRY_Git_Publisher" in previous
 
 
-def resolve_wp_content(ftp: FTP_TLS, configured: str) -> str:
+def resolve_wp_content(ftp: Sftp, configured: str) -> str:
     """Discover a single exact WEDOS target without asking for an extra account."""
     if configured:
         target = validate_wp_content(configured)
@@ -180,13 +162,13 @@ def resolve_wp_content(ftp: FTP_TLS, configured: str) -> str:
     return matches[0]
 
 
-def make_remote_dir(ftp: FTP_TLS, path: str) -> None:
+def make_remote_dir(ftp: Sftp, path: str) -> None:
     if existing_dir(ftp, path):
         raise ValueError("Stage or backup directory already exists; recovery required")
     ftp.mkd(path)
 
 
-def verify_remote_bytes(ftp: FTP_TLS, path: str, expected: bytes) -> None:
+def verify_remote_bytes(ftp: Sftp, path: str, expected: bytes) -> None:
     hasher = hashlib.sha256()
     size = 0
 
@@ -200,7 +182,7 @@ def verify_remote_bytes(ftp: FTP_TLS, path: str, expected: bytes) -> None:
         raise ValueError("Staged file SHA256 verification failed")
 
 
-def private_vault(ftp: FTP_TLS, wp_content: str) -> str:
+def private_vault(ftp: Sftp, wp_content: str) -> str:
     """Protect the parent *before* transferring any source or moving old code."""
     vault = remote_path(wp_content, VAULT)
     deny = remote_path(vault, ".htaccess")
@@ -211,7 +193,7 @@ def private_vault(ftp: FTP_TLS, wp_content: str) -> str:
     return vault
 
 
-def verify_vault_is_not_public(ftp: FTP_TLS, vault: str) -> None:
+def verify_vault_is_not_public(ftp: Sftp, vault: str) -> None:
     """Require a live anonymous web denial for an existing FTPS probe file."""
     nonce = secrets.token_hex(12)
     marker = ".ftps-access-check-" + nonce + ".txt"
@@ -244,7 +226,7 @@ def verify_vault_is_not_public(ftp: FTP_TLS, vault: str) -> None:
         ftp.delete(probe_path)
 
 
-def stage(ftp: FTP_TLS, vault: str, sha: str, files: dict[str, bytes]) -> str:
+def stage(ftp: Sftp, vault: str, sha: str, files: dict[str, bytes]) -> str:
     # A fresh protected directory allows a safe rerun after a partial upload;
     # abandoned stages are kept for inspection, never silently overwritten.
     stage_dir = remote_path(vault, ".nry-ftps-stage-" + sha[:12] + "-" + secrets.token_hex(6))
@@ -275,7 +257,7 @@ def stage(ftp: FTP_TLS, vault: str, sha: str, files: dict[str, bytes]) -> str:
     return stage_dir
 
 
-def swap(ftp: FTP_TLS, wp_content: str, vault: str, stage_dir: str, sha: str) -> str:
+def swap(ftp: Sftp, wp_content: str, vault: str, stage_dir: str, sha: str) -> str:
     plugin_dir = remote_path(wp_content, "plugins/" + PLUGIN)
     backup_dir = remote_path(vault, ".nry-ftps-backup-" + sha[:12])
     if not existing_dir(ftp, plugin_dir):
@@ -299,7 +281,7 @@ def swap(ftp: FTP_TLS, wp_content: str, vault: str, stage_dir: str, sha: str) ->
     return backup_dir
 
 
-def deploy(ftp: FTP_TLS, wp_content: str, sha: str, files: dict[str, bytes]) -> str:
+def deploy(ftp: Sftp, wp_content: str, sha: str, files: dict[str, bytes]) -> str:
     print("FTPS_STAGE_IDENTITY_CHECK", flush=True)
     if not confirmed_plugin_root(ftp, wp_content):
         raise ValueError("Remote plugin identity mismatch or wrong path; refusing release")
@@ -311,7 +293,7 @@ def deploy(ftp: FTP_TLS, wp_content: str, sha: str, files: dict[str, bytes]) -> 
     verify_vault_is_not_public(ftp, vault)
     print("FTPS_STAGE_UPLOAD_VERIFY", flush=True)
     # No production file is moved until *every* upload has been retrieved and
-    # verified byte-for-byte over encrypted FTPS.
+    # verified byte-for-byte over SFTP.
     stage_dir = stage(ftp, vault, sha, files)
     print("FTPS_STAGE_SWAP", flush=True)
     return swap(ftp, wp_content, vault, stage_dir, sha)
@@ -329,22 +311,8 @@ def main() -> int:
     print("FTPS_RUNTIME_PREFLIGHT_OK sha=" + sha[:12] + " files=" + str(len(files)))
     if action == "preflight":
         return 0
-    host = os.environ.get("NRY_FTPS_HOST", "").strip()
-    user = os.environ.get("NRY_FTPS_USER", "")
-    password = os.environ.get("NRY_FTPS_PASSWORD", "")
-    configured_wp_content = os.environ.get("NRY_FTPS_WP_CONTENT", "")
-    if not re.fullmatch(r"[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.wedos\.net", host):
-        raise ValueError("FTPS host must be the assigned WEDOS hostname, never an arbitrary URL")
-    if not user or not password or any(c in user for c in "\r\n\0"):
-        raise ValueError("WEDOS FTPS credential fields are missing or invalid")
-    tls = ssl.create_default_context()
-    tls.minimum_version = ssl.TLSVersion.TLSv1_2
-    with SessionReuseFTP_TLS(context=tls, timeout=30) as ftp:
-        ftps_stage("connect", lambda: ftp.connect(host, 21, timeout=30))
-        ftps_stage("login", lambda: ftp.login(user, password))
-        ftps_stage("data_tls", ftp.prot_p)  # mandatory encrypted data
-        ftp.set_pasv(True)
-        wp_content = ftps_stage("plugin_path", lambda: resolve_wp_content(ftp, configured_wp_content))
+    with connect(os.environ.get("NRY_SFTP_USER", ""), os.environ.get("NRY_SFTP_PASSWORD", "")) as ftp:
+        wp_content = ftps_stage("plugin_path", lambda: resolve_wp_content(ftp, ""))
         if action == "inspect":
             # No uploads, directory creation, or renames: only authenticate,
             # read the expected installed PHP loader and close the session.
@@ -363,7 +331,7 @@ if __name__ == "__main__":
         # Never print server URLs, credentials or exception messages that might
         # reflect FTP replies. The private runner retains its Python traceback
         # only if an operator explicitly reproduces the error locally.
-        if isinstance(error, SafeFtpStageError):
+        if isinstance(error, SafeFtpStageError) or str(error) == "530 login":
             print("FTPS_BLOCKED: " + str(error))
         else:
             print("FTPS_BLOCKED: " + type(error).__name__)

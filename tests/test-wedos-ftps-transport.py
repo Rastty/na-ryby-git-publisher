@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""No-network contract for the opt-in WEDOS FTPS transport."""
+"""No-network contract for the opt-in WEDOS transport."""
 
 import hashlib
 import io
@@ -12,11 +12,12 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
-from ftplib import FTP, error_perm
+from ftplib import error_perm
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import deploy_via_wedos_ftps as ftps
+import wedos_sftp
 
 
 SHA = "a" * 40
@@ -132,46 +133,41 @@ class TransportContract(unittest.TestCase):
         with self.assertRaises(AssertionError):
             ftps.ftps_stage("arbitrary_host", lambda: None)
 
-    def test_ftp_data_transfer_reuses_authenticated_tls_session(self):
-        tls_context = Mock()
-        data_socket = Mock()
-        control_session = object()
-        tls_context.wrap_socket.return_value = Mock()
-        client = ftps.SessionReuseFTP_TLS(context=tls_context)
-        client.host = "123456.w12.wedos.net"
-        client.sock = Mock(session=control_session)
-        client._prot_p = True
-        with patch.object(FTP, "ntransfercmd", return_value=(data_socket, 42)) as start:
-            secured, length = client.ntransfercmd("RETR /www/example.php")
-        start.assert_called_once_with(client, "RETR /www/example.php", None)
-        tls_context.wrap_socket.assert_called_once_with(
-            data_socket, server_hostname=client.host, session=control_session
-        )
-        self.assertIs(secured, tls_context.wrap_socket.return_value)
-        self.assertEqual(length, 42)
+    def test_sftp_calls_stay_inside_the_account_root(self):
+        client = Mock()
+        client.normalize.return_value = "/home/account"
+        client.stat.return_value = Mock(st_mode=0o040755)
+        remote = wedos_sftp.Sftp(client)
+        remote.cwd("/www")
+        client.stat.assert_called_with("/home/account/www")
+        remote.rename("/www/a", "/www/b")
+        client.rename.assert_called_once_with("/home/account/www/a", "/home/account/www/b")
+        client.posix_rename.assert_not_called()
 
-    def test_ftp_data_transfer_never_downgrades_to_plaintext(self):
-        tls_context = Mock()
-        data_socket = Mock()
-        client = ftps.SessionReuseFTP_TLS(context=tls_context)
-        client._prot_p = False
-        with patch.object(FTP, "ntransfercmd", return_value=(data_socket, None)):
-            with self.assertRaisesRegex(ValueError, "protected data channel"):
-                client.ntransfercmd("RETR /www/example.php")
-        data_socket.close.assert_called_once_with()
-        tls_context.wrap_socket.assert_not_called()
+    def test_sftp_errors_become_fixed_codes(self):
+        client = Mock()
+        client.normalize.return_value = "/"
+        remote = wedos_sftp.Sftp(client)
+        client.stat.side_effect = FileNotFoundError("secret-path")
+        self.assertFalse(ftps.existing_dir(remote, "/missing"))
+        client.rename.side_effect = PermissionError("secret-path")
+        with self.assertRaises(error_perm) as caught:
+            remote.rename("/a", "/b")
+        self.assertEqual(str(caught.exception), "553 denied")
+        client.stat.side_effect = OSError("Failure")
+        with self.assertRaises(OSError):
+            ftps.existing_dir(remote, "/unknown")
 
-    def test_ftp_tls_handshake_failure_closes_data_socket(self):
-        tls_context = Mock()
-        tls_context.wrap_socket.side_effect = OSError("failed handshake")
-        data_socket = Mock()
-        client = ftps.SessionReuseFTP_TLS(context=tls_context)
-        client._prot_p = True
-        client.sock = Mock(session=object())
-        with patch.object(FTP, "ntransfercmd", return_value=(data_socket, None)):
-            with self.assertRaises(OSError):
-                client.ntransfercmd("STOR /www/example.php")
-        data_socket.close.assert_called_once_with()
+    def test_password_goes_only_to_the_pinned_server(self):
+        source = (ROOT / "scripts/wedos_sftp.py").read_text()
+        self.assertIn("paramiko.RejectPolicy()", source)
+        self.assertNotIn("AutoAddPolicy", source)
+        known = [line.split()[0] for line in wedos_sftp.KNOWN_HOSTS.read_text().splitlines()
+                 if line and not line.startswith("#")]
+        self.assertEqual(set(known), {wedos_sftp.HOST})
+        workflow = (ROOT / ".github/workflows/guarded-deployer-push.yml").read_text()
+        self.assertEqual(workflow.count("secrets.NRY_SFTP_PASSWORD"), 2)
+        self.assertNotIn("secrets.NRY_FTPS", workflow)
 
     def test_only_exact_sha_manual_dispatch_can_deploy(self):
         workflow = (ROOT / ".github/workflows/guarded-deployer-push.yml").read_text()
@@ -213,8 +209,8 @@ class TransportContract(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "configured|Configured"):
             ftps.resolve_wp_content(remote, "/www/wp-content")
 
-        second = "/www/wp-content"
-        remote.dirs.update({second, second + "/plugins", second + "/plugins/" + ftps.PLUGIN})
+        second = "/domains/na-ryby.eu/wp-content"
+        remote.dirs.update({"/domains", "/domains/na-ryby.eu", second, second + "/plugins", second + "/plugins/" + ftps.PLUGIN})
         remote.files[second + "/plugins/" + ftps.PLUGIN + "/" + ftps.PLUGIN + ".php"] = (
             b"<?php class NRY_Git_Publisher {}")
         with self.assertRaisesRegex(ValueError, "one exact"):
