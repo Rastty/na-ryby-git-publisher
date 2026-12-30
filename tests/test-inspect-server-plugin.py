@@ -42,6 +42,17 @@ class InspectTests(unittest.TestCase):
         for hidden in ("private-vendor", "secret-path", "/www"):
             self.assertNotIn(hidden, text)
 
+    def test_layout_prints_fixed_names_and_counts_only(self):
+        remote = ReadOnlyRemote()
+        remote.root = "/secret-home"
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            probe.layout(remote)
+        self.assertIn("ROOT depth 1", out.getvalue())
+        self.assertIn("LAYOUT /www/domains entries=2", out.getvalue())
+        self.assertNotIn("secret-home", out.getvalue())
+        self.assertNotIn("private-vendor", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
