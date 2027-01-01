@@ -1,0 +1,37 @@
+name: Na-Ryby Unavailable Product Notes
+on:
+  pull_request:
+    paths:
+      - 'unavailable-product-notes-v1.php'
+      - 'tests/test-unavailable-product-notes-v1.php'
+      - 'scripts/verify-unavailable-product-notes-v1.py'
+      - '.github/workflows/unavailable-product-notes-v1.yml'
+  workflow_run:
+    workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  notes:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline contract
+        run: |
+          php -l unavailable-product-notes-v1.php
+          php tests/test-unavailable-product-notes-v1.php
+      - name: Try the module on the live articles (GET only)
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/verify-unavailable-product-notes-v1.py --preview
+      - name: GET-only public readback after deployment
+        if: github.event_name != 'pull_request'
+        run: python3 scripts/verify-unavailable-product-notes-v1.py
