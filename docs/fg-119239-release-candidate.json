@@ -1,0 +1,18 @@
+{
+  "schema_version": 8,
+  "batch_id": "fg-119239-20261216-v1",
+  "site": "https://na-ryby.eu",
+  "edits": [
+    {
+      "post_id": 119239,
+      "slug": "fg-knot-albright-palomar-a-2-dalsi-uzly-co-opravdu-staci-umet-a-kdy-ktery-pouzit",
+      "source_modified_gmt": "2026-04-15 14:23:03",
+      "source_bytes": 39890,
+      "source_sha256": "669b0f78841d27aaf7d13f159c636fa778ea3b81fe98fa0414b6baa9e188b70c",
+      "edit_id": "fg-119239-20261216-v1",
+      "placement": "fg_steps_only",
+      "old_html": "<ol style=\"margin:0;padding-left:22px;line-height:1.95;color:#24352b;\">\n    <li>Napni fluorocarbon tak, aby byl rovný a nekroutil se.</li>\n    <li>Pletenku polož přes něj a začni ji střídavě ovíjet jednou z jedné, jednou z druhé strany.</li>\n    <li>Udělej dostatek pravidelných ovinů. Ne ledabylé tři čtyři, ale poctivou sérii.</li>\n    <li>Po ovinutí uzel předběžně přitáhni tak, aby se šňůra opravdu zakousla do návazce.</li>\n    <li>Pak spoj zajisti několika půluzly na pletené šňůře.</li>\n    <li>Odstřihni konec fluorocarbonu co nejčistěji a uzel finálně dotáhni.</li>\n  </ol>",
+      "new_html": "<ol style=\"margin:0;padding-left:22px;line-height:1.95;color:#24352b;\">\n    <li>Napni pletenku pomocí bezpečného držáku nebo prutu a přilož k ní fluorocarbon. Udržuj napětí pletenky i během vázání. Tenkou šňůru nikdy neutahuj kolem holých prstů nebo zubů.</li>\n    <li>Veď fluorocarbon střídavě pod jedním a pod druhým ramenem napnuté pletenky. Po každém překřížení srovnej návazec. Výsledný výplet z pletenky obepíná rovný fluorocarbon.</li>\n    <li>Pro tuto variantu začni s přibližně 16–20 jednotlivými střídavými oviny podle návodu Sunline. Závity průběžně srovnávej a posouvej k sobě, aby nevznikaly mezery. Počet přizpůsob použitému materiálu a návodu výrobce; nepočítej pár ovinů jako jeden ovin.</li>\n    <li>Pracovním koncem pletenky udělej 4–8 zajišťovacích půluzlů kolem obou materiálů. Následně bezpečně a plynule zatáhni za hlavní pletenku a návazec, aby se výplet opravdu usadil. Použij vhodné utahovací pomůcky, ne holé ruce.</li>\n    <li>Teprve po usazení a ověření, že výplet neklouže, opatrně odstřihni přečnívající konec fluorocarbonu bez zásahu do pletenky. Udělej ještě 2–3 zajišťovací půluzly kolem samotné hlavní pletenky. Volným koncem pletenky ji obejdi, vrať konec vlastní smyčkou a půluzel přitáhni k předchozímu. Ověř celý spoj a zkrať volný konec šňůry.</li>\n    <li>Zkontroluj, zda se výplet neposunuje, návazec nejeví známky poškození a zakončení se nerozvíjí. Pokud máš pochybnosti, uzel odstřihni a uvaž znovu.</li>\n  </ol>"
+    }
+  ]
+}
