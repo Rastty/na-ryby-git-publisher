@@ -17,7 +17,7 @@ final class NRY_Unavailable_Product_Notes_V1 {
     // Shop category => products, separated by spaces.
     const GONE = array(
         'Baterie-nabijecky-k-elektromotorum' => 'A2D2-Baterie-LiFePO4-12-8V-100Ah-M8-Size-of-75Ah',
-        'Bivaky' => 'Delphin-Bivak-Cubicon-AirSpace-C2G Fox-Bivak-Frontier-X-67562 Fox-Bivak-Frontier-X-Camo-Prehoz-Camo-Vapour-Peak Fox-Bivak-Frontier-XD Fox-Bivak-Retreat-2-Man Giants-Fishing-Bivak-CLX-Bivvy-1Man Giants-Fishing-Bivak-Deluxe-QT-Bivvy-2-Man Giants-Fishing-Bivak-Luxury-2-Man-Bivvy Giants-Fishing-Bivak-MX-Dome-Bivvy-2-Man Giants-Fishing-Bivak-Monster-Bivvy-2-5-Man-47523 Giants-Fishing-Bivak-Monster-Bivvy-2-5-Man-druhy-plast-Zdarma Mivardi-Bivak-New-Dynasty Mivardi-Bivak-New-Dynasty-XL Nash-Bivak-Titan-Hide-Pro Nash-Bivak-Titan-Hide-Pro-XL Nash-Bivak-Titan-T1 Nash-Bivak-Titan-T2-Mk-II Prologic-Bivak-C-Series-Bivvy-2-man Prologic-Bivak-Cruzade-Bivvy-W-Overwrap-1Man-prehoz-zdarma Prologic-Bivak-Cruzade-Bivvy-W-Overwrap-2-Man Trakker-Bivak-Tempest-150 Trakker-Bivak-Tempest-150-Bivvy-Aquatexx-EV-1-0 Zfish-Bivak-Deluxe-King-Size-2-Man',
+        'Bivaky' => 'Fox-Bivak-Frontier-X-67562 Fox-Bivak-Frontier-X-Camo-Prehoz-Camo-Vapour-Peak Fox-Bivak-Frontier-XD Fox-Bivak-Retreat-2-Man Giants-Fishing-Bivak-CLX-Bivvy-1Man Giants-Fishing-Bivak-Deluxe-QT-Bivvy-2-Man Giants-Fishing-Bivak-Luxury-2-Man-Bivvy Giants-Fishing-Bivak-MX-Dome-Bivvy-2-Man Giants-Fishing-Bivak-Monster-Bivvy-2-5-Man-47523 Giants-Fishing-Bivak-Monster-Bivvy-2-5-Man-druhy-plast-Zdarma Mivardi-Bivak-New-Dynasty Mivardi-Bivak-New-Dynasty-XL Nash-Bivak-Titan-Hide-Pro Nash-Bivak-Titan-Hide-Pro-XL Nash-Bivak-Titan-T2-Mk-II Prologic-Bivak-C-Series-Bivvy-2-man Prologic-Bivak-Cruzade-Bivvy-W-Overwrap-1Man-prehoz-zdarma Prologic-Bivak-Cruzade-Bivvy-W-Overwrap-2-Man Trakker-Bivak-Tempest-150 Trakker-Bivak-Tempest-150-Bivvy-Aquatexx-EV-1-0 Zfish-Bivak-Deluxe-King-Size-2-Man',
         'Boilies-v-dipu-3015' => 'G-B-U-Boilies-v-dipu-Bullets-Livero',
         'Brolly-destnikova-konstrukce' => 'Fox-Pristresek-Easy-Shelter-Camo Fox-Pristresek-Supa-Brolly-60-MK2-System-Camo',
         'Brolly-pristresky' => 'Nash-Bivak-Gazebo-Pro Nash-Bivak-Gazebo-Pro-XL',
@@ -67,6 +67,17 @@ final class NRY_Unavailable_Product_Notes_V1 {
         'Spod-rod-pruty-1301' => 'Spodove-pruty-1301',
     );
 
+    // The same goods sold under a new address, checked on CHECKED: the link leads there, without a note.
+    const SAME = array(
+        'Bivaky/Delphin-Bivak-Cubicon-AirSpace-C2G' => 'Bivaky/Delphin-Bivak-Cubicon-AirSpace-C2G-116709',
+        'Bivaky/Nash-Bivak-Titan-T1' => 'Bivaky/Nash-Bivak-Titan-T1-71709',
+    );
+    // This guide means the larger Duralite+; the review of the old Duralite Bed keeps its note,
+    // because the bed sold now has other dimensions and weight.
+    const SAME_IN_POST = array(
+        118619 => array('Lehatka-232/Fox-Lehatko-Duralite-Bed' => 'Lehatka-232/Fox-Lehatko-Duralite-Bed-116609'),
+    );
+
     public static function boot() {
         if (!function_exists('add_action') || !function_exists('is_singular')) { return; }
         add_action('wp', array(__CLASS__, 'register'), PHP_INT_MAX - 1);
@@ -88,8 +99,23 @@ final class NRY_Unavailable_Product_Notes_V1 {
         return array(isset($moved[$m[1]]) ? $moved[$m[1]] : $m[1], $m[1] . '/' . $m[2]);
     }
 
-    public static function apply($html) {
+    /** Replaces only the product path inside the address; the ad, its parameters and the text stay. */
+    public static function readdress($html, $id) {
+        $same = self::SAME; $own = self::SAME_IN_POST;
+        foreach ($same + (isset($own[$id]) ? $own[$id] : array()) as $old => $new) {
+            foreach (array('/', '%2F') as $slash) {
+                $from = 'www.chytapust.cz' . $slash . str_replace('/', $slash, $old);
+                $out = preg_replace('~(<a\s[^>]*?(?<![\w-])href\s*=\s*["\'][^"\'>]*?)' . preg_quote($from, '~') . '(?=["\'?&\#]|%3F)~i',
+                    '${1}www.chytapust.cz' . $slash . str_replace('/', $slash, $new), $html);
+                if (is_string($out)) { $html = $out; }
+            }
+        }
+        return $html;
+    }
+
+    public static function apply($html, $id = 0) {
         if (!is_string($html) || strpos($html, self::MARKER) !== false || strpos($html, 'chytapust.cz') === false) { return $html; }
+        $html = self::readdress($html, $id);
         $seen = array();
         // First after text links; a picture or a picture button gets the note only when the product has no text link.
         return self::pass(self::pass($html, $seen, false), $seen, true);
@@ -113,7 +139,7 @@ final class NRY_Unavailable_Product_Notes_V1 {
         if (is_admin() || is_feed() || is_preview() || !is_singular('post') || !in_the_loop() || !is_main_query()
             || $id < 1 || (int)get_the_ID() !== $id || in_array($id, self::EXCLUDED, true)
             || rtrim(home_url('/'), '/') !== 'https://na-ryby.eu') { return $html; }
-        return self::apply($html);
+        return self::apply($html, $id);
     }
 }
 NRY_Unavailable_Product_Notes_V1::boot();

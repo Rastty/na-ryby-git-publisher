@@ -43,7 +43,7 @@ def products(content):
 def listed():
     """Products that already carry a note in the articles."""
     source = (Path(__file__).resolve().parents[1] / 'unavailable-product-notes-v1.php').read_text(encoding='utf-8')
-    rows = re.findall(r"^        '([^']+)' => '([^']+)',$", source, re.M)
+    rows = re.findall(r"^        '([^']+)' => '([^']+)',$", source.split('const GONE', 1)[1].split(');', 1)[0], re.M)
     return {'https://www.chytapust.cz/%s/%s' % (category, product) for category, names in rows for product in names.split()}
 
 
@@ -54,7 +54,7 @@ def state(page):
 def same_name(gone):
     """Goods the shop lists now under a new address: the same name with another number at the end."""
     source = (Path(__file__).resolve().parents[1] / 'unavailable-product-notes-v1.php').read_text(encoding='utf-8')
-    moved = dict(re.findall(r"^        '([^' ]+)' => '([^' ]+-?[^' ]*)',$", source.split('const MOVED', 1)[1], re.M))
+    moved = dict(re.findall(r"^        '([^' ]+)' => '([^' ]+-?[^' ]*)',$", source.split('const MOVED', 1)[1].split(');', 1)[0], re.M))
     stem = lambda url: re.sub(r'-\d{5,}$', '', url.rsplit('/', 1)[1])
     categories = {url.split('/')[3] for url in gone}
     categories = sorted({moved.get(name, name) for name in categories})
@@ -109,7 +109,9 @@ def main():
             results[found].append(url)
     noted = listed()
     results['back in stock, remove the note'] = [url for url in results['ok'] if url in noted]
-    results['gone without a note'] = [url for url in results['gone'] if url not in noted]
+    source = (Path(__file__).resolve().parents[1] / 'unavailable-product-notes-v1.php').read_text(encoding='utf-8')
+    readdressed = {'https://www.chytapust.cz/' + path for path in re.findall(r"^        '([^' /]+/[^' ]+)' => '", source, re.M)}
+    results['gone without a note'] = [url for url in results['gone'] if url not in noted | readdressed]
     lines = ['# Product links in articles', '', 'Products %d, available %d, gone %d, unknown %d.' % (
         len(articles), len(results['ok']), len(results['gone']), len(results['unknown']))]
     for name in ('back in stock, remove the note', 'gone without a note', 'unknown', 'gone'):

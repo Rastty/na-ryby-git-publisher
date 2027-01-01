@@ -2,10 +2,11 @@
 
 ## 1 January 2027 — notes on products nobody can buy now (candidate)
 
-`unavailable-product-notes-v1.php` adds a short dated note after links to 180
+`unavailable-product-notes-v1.php` adds a short dated note after links to 178
 products Chyť a pusť did not sell on 1 January, with a link to similar goods.
 Render only. The Monday run of `scripts/report-unavailable-products.py` lists
 products that are back (remove them from `GONE`) and new ones without a note.
+Goods the shop sells under a new address get a corrected link instead (`SAME`).
 Rollback: remove its `require_once`.
 
 ## 1 January 2027 — first rods in stock in post 116286 (candidate)
