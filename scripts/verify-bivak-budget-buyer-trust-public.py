@@ -6,6 +6,8 @@ No merchant requests, WordPress writes, simulated clicks or commission claims.
 import argparse
 import json
 from html.parser import HTMLParser
+from pathlib import Path
+import subprocess
 from urllib.request import Request
 from readonly_urlopen_retry import guarded_urlopen
 
@@ -54,6 +56,20 @@ def fetch(url, limit):
     return body.decode('utf-8')
 
 
+def affiliate_hrefs(html):
+    links = Anchors()
+    links.feed(html)
+    return [href for href in links.hrefs if href and CJ in href]
+
+
+def with_product_notes(content):
+    """The stored text as unavailable-product-notes-v1.php shows it: renamed products and notes."""
+    code = ("define('ABSPATH','x');require 'unavailable-product-notes-v1.php';"
+            "echo NRY_Unavailable_Product_Notes_V1::apply(stream_get_contents(STDIN),119575);")
+    return subprocess.run(['php', '-r', code], input=content.encode('utf-8'), capture_output=True,
+                          check=True, cwd=Path(__file__).resolve().parents[1]).stdout.decode('utf-8')
+
+
 def source():
     post = json.loads(fetch(REST, 900000))
     if (post.get('id') != 119575 or post.get('status') != 'publish'
@@ -70,12 +86,9 @@ def source():
     for text, expected in CLAIMS.items():
         if content.count(text) != expected:
             raise RuntimeError('WORDPRESS_SOURCE_COPY_DRIFT')
-    links = Anchors()
-    links.feed(content)
-    old_cj = [href for href in links.hrefs if href and CJ in href]
-    if len(old_cj) != 22:
+    if len(affiliate_hrefs(content)) != 22:
         raise RuntimeError('WORDPRESS_SOURCE_AFFILIATE_DRIFT')
-    return old_cj
+    return affiliate_hrefs(with_product_notes(content))
 
 
 def public(old_cj):
