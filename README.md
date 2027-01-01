@@ -1,5 +1,13 @@
 # Na-Ryby Git Publisher
 
+## 1 January 2027 — first rods in stock in post 116286 (candidate)
+
+`first-rod-in-stock-116286-v1.php` replaces two rods the shop no longer sells in
+the guide to a first rod, links the third one directly and drops the year 2026
+from the titles of posts 116286 and 118340. Render only: stored posts and
+addresses stay. It stops acting once an editor changes the text.
+Rollback: remove its `require_once`.
+
 ## 27 December 2026 — correct fish weights in post 56398 (candidate)
 
 `fish-weight-table-56398-v1.php` replaces a table whose weights were wrong by
