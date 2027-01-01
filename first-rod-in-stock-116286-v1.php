@@ -20,7 +20,7 @@ final class NRY_First_Rod_In_Stock_116286_V1 {
     const LYCAN = 'https://www.chytapust.cz/Feederove-pruty-1620/Delphin-Prut-Lycan-TeleFeeder-3-spicky-300cm-80g';
 
     public static function boot() {
-        if (!function_exists('add_filter')) { return; }
+        if (!function_exists('add_filter') || !function_exists('is_singular')) { return; }
         add_filter('the_content', array(__CLASS__, 'render'), 30);
         add_filter('the_title', array(__CLASS__, 'post_title'), 20, 2);
         add_filter('wpseo_title', array(__CLASS__, 'page_title'), 20);
@@ -88,7 +88,7 @@ final class NRY_First_Rod_In_Stock_116286_V1 {
     }
 
     public static function render($html) {
-        $id = function_exists('is_singular') && is_singular('post') ? (int) get_queried_object_id() : 0;
+        $id = is_singular('post') ? (int) get_queried_object_id() : 0;
         if (!in_array($id, array(self::ROD, self::REEL), true) || (int) get_the_ID() !== $id || is_admin() || is_feed()
             || is_preview() || !in_the_loop() || !is_main_query()) { return $html; }
         return self::apply($html, $id);
