@@ -26,3 +26,6 @@ jobs:
         run: |
           python3 -m py_compile scripts/verify-bivak-budget-buyer-trust-public.py
           python3 scripts/verify-bivak-budget-buyer-trust-public.py
+      - name: Read-only check of the deployed page
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 scripts/verify-bivak-budget-buyer-trust-public.py --public
