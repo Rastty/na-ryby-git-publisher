@@ -41,7 +41,9 @@ def article_page(number, listed, excluded):
         expected = len(report.products(text) & listed)
         if not expected or post['id'] in excluded:
             continue
-        after = php('echo $c::apply(stream_get_contents(STDIN));', text)
+        after = php('echo $c::apply(stream_get_contents(STDIN),%d);' % post['id'], text)
+        text = php('echo $c::readdress(stream_get_contents(STDIN),%d);' % post['id'], text)
+        expected = len(report.products(text) & listed)
         if re.sub(r'<small %s.*?</small>' % MARKER, '', after, flags=re.S) != text:
             bad.append(post['link'])
         count = after.count(MARKER)
@@ -70,7 +72,26 @@ def preview():
         raise SystemExit('FAIL ' + ', '.join(bad))
 
 
+NEW = {'https://na-ryby.eu/premiove-rybarske-lehatko-do-10-000-kc-kde-je-hranice-rozumneho-nakupu/': 'Fox-Lehatko-Duralite-Bed-116609',
+       'https://na-ryby.eu/delphin-bivak-cubicon-airspace-c2g-recenze/': 'Delphin-Bivak-Cubicon-AirSpace-C2G-116709',
+       'https://na-ryby.eu/nash-bivak-titan-t1-recenze-bivaku/': 'Nash-Bivak-Titan-T1-71709'}
+
+
+def readdressed():
+    """The three articles whose goods have a new address, tried on the live text."""
+    for url, name in NEW.items():
+        post = json.loads(report.get('https://na-ryby.eu/wp-json/wp/v2/posts?_fields=id,content&slug=' + url.split('/')[3])[0])[0]
+        after = php('echo $c::apply(stream_get_contents(STDIN),%d);' % post['id'], post['content']['rendered'])
+        if name not in after or re.search(re.sub(r'-\d+$', '', name) + r'(?!-\d)[^"]*"[^>]*>[^<]*</a><small', after):
+            raise SystemExit('FAIL ' + url)
+        if report.state(report.get('https://www.chytapust.cz/%s/%s' % ('Lehatka-232' if 'Lehatko' in name else 'Bivaky', name))[0]) != 'ok':
+            raise SystemExit('FAIL not on sale ' + name)
+
+
 def live():
+    for url, name in NEW.items():
+        if name not in report.get(url + '?nry_unavailable_check=%d' % time.time())[0]:
+            raise SystemExit('FAIL new address ' + url)
     for url in SAMPLES:
         for attempt in range(3):
             page = report.get(url + '?nry_unavailable_check=%d' % time.time())[0]
@@ -81,5 +102,9 @@ def live():
             time.sleep(5)
 
 
-preview() if '--preview' in sys.argv else live()
+if '--preview' in sys.argv:
+    readdressed()
+    preview()
+else:
+    live()
 print('PASS')

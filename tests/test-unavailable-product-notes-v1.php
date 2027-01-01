@@ -40,5 +40,15 @@ $here = 5; $loop = 6; ok($c::render($link) === $link, 'other post'); $loop = 5;
 $admin = true; ok($c::render($link) === $link, 'editor'); $admin = false;
 $single = false; ok($c::render($link) === $link, 'list');
 $n = 0; foreach ($c::GONE as $category => $products) { foreach (explode(' ', $products) as $p) { $n++; ok(preg_match('~^[\w.-]+$~', $category . $p), "path $p"); } }
-ok($n === 180, 'whole list');
+ok($n === 178, 'whole list');
+$bed = 'https://www.chytapust.cz/Lehatka-232/Fox-Lehatko-Duralite-Bed';
+foreach (array($bed . '?x=1', 'https://www.anrdoezrs.net/click-8287231-12347575?url=' . rawurlencode($bed . '?x=1')) as $href) {
+    $old = '<p><a class="b" href="' . $href . '">Zjistit cenu</a></p>';
+    ok($c::apply($old, 118619) === str_replace('Duralite-Bed', 'Duralite-Bed-116609', $old), 'new address in the guide, no note');
+    ok($count($c::apply($old, 5)) === 1, 'old bed in its review keeps the note');
+}
+foreach ($c::SAME as $from => $to) {
+    $old = '<a href="https://www.chytapust.cz/' . $from . '">x</a><p>www.chytapust.cz/' . $from . '</p>'; $new = $c::apply($old, 5);
+    ok($new === '<a href="https://www.chytapust.cz/' . $to . '">x</a><p>www.chytapust.cz/' . $from . '</p>' && $c::apply($new, 5) === $new, "same goods $from");
+}
 echo "PASS\n";
