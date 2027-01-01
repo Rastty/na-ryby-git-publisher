@@ -40,6 +40,13 @@ def products(content):
     return found
 
 
+def listed():
+    """Products that already carry a note in the articles."""
+    source = (Path(__file__).resolve().parents[1] / 'unavailable-product-notes-v1.php').read_text(encoding='utf-8')
+    rows = re.findall(r"^        '([^']+)' => '([^']+)',$", source, re.M)
+    return {'https://www.chytapust.cz/%s/%s' % (category, product) for category, names in rows for product in names.split()}
+
+
 def state(page):
     return 'gone' if GONE in page else 'ok' if 'Přidat do košíku' in page else 'unknown'
 
@@ -73,9 +80,12 @@ def main():
     with ThreadPoolExecutor(4) as pool:
         for url, found in zip(urls, pool.map(check, urls)):
             results[found].append(url)
+    noted = listed()
+    results['back in stock, remove the note'] = [url for url in results['ok'] if url in noted]
+    results['gone without a note'] = [url for url in results['gone'] if url not in noted]
     lines = ['# Product links in articles', '', 'Products %d, available %d, gone %d, unknown %d.' % (
         len(articles), len(results['ok']), len(results['gone']), len(results['unknown']))]
-    for name in ('gone', 'unknown'):
+    for name in ('back in stock, remove the note', 'gone without a note', 'unknown', 'gone'):
         lines += ['', '## ' + name] + ['- %s in %s' % (url, ', '.join(sorted(articles[url]))) for url in results[name]]
     print('\n'.join(lines))
     if os.environ.get('GITHUB_STEP_SUMMARY'):

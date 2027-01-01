@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Na-Ryby.eu – Git Publisher
  * Description: Apply guarded Git-managed content manifests from wp-admin without WPVibe or outbound WordPress REST writes.
- * Version: 0.16.47
+ * Version: 0.16.48
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
@@ -120,6 +120,7 @@ require_once __DIR__ . '/gear-in-stock-picks-v1.php';
 require_once __DIR__ . '/gear-category-links-v1.php';
 require_once __DIR__ . '/fish-weight-table-56398-v1.php';
 require_once __DIR__ . '/first-rod-in-stock-116286-v1.php';
+require_once __DIR__ . '/unavailable-product-notes-v1.php';
 require_once __DIR__ . '/cj-article-sid-v1.php';
 
 final class NRY_Git_Publisher {
