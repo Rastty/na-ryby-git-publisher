@@ -51,6 +51,33 @@ def state(page):
     return 'gone' if GONE in page else 'ok' if 'Přidat do košíku' in page else 'unknown'
 
 
+def same_name(gone):
+    """Goods the shop lists now under a new address: the same name with another number at the end."""
+    source = (Path(__file__).resolve().parents[1] / 'unavailable-product-notes-v1.php').read_text(encoding='utf-8')
+    moved = dict(re.findall(r"^        '([^' ]+)' => '([^' ]+-?[^' ]*)',$", source.split('const MOVED', 1)[1], re.M))
+    stem = lambda url: re.sub(r'-\d{5,}$', '', url.rsplit('/', 1)[1])
+    categories = {url.split('/')[3] for url in gone}
+    categories = sorted({moved.get(name, name) for name in categories})
+
+    def goods(path):
+        try:
+            return get('https://www.chytapust.cz/%s/%s' % path)[0]
+        except OSError:
+            print('category not read: %s%s' % path, flush=True)
+            return ''
+
+    found = collections.defaultdict(set)
+    with ThreadPoolExecutor(4) as pool:
+        first = list(pool.map(goods, [(name, '') for name in categories]))
+        rest = [(name, '?strana=%d' % number) for name, page in zip(categories, first)
+                for number in range(2, 1 + max([1] + [int(n) for n in re.findall(r'[?&;]strana=(\d+)', page)]))]
+        for page in first + list(pool.map(goods, rest)):
+            for path in re.findall(r'https:\\?/\\?/www\.chytapust\.cz((?:\\?/[\w.-]+){2})"', page):
+                url = 'https://www.chytapust.cz' + path.replace('\\', '')
+                found[stem(url)].add(url)
+    return {url: sorted(found[stem(url)] - {url}) for url in gone if found[stem(url)] - {url}}
+
+
 def check(url):
     """One plain attempt per product, at most four at a time."""
     try:
@@ -87,6 +114,8 @@ def main():
         len(articles), len(results['ok']), len(results['gone']), len(results['unknown']))]
     for name in ('back in stock, remove the note', 'gone without a note', 'unknown', 'gone'):
         lines += ['', '## ' + name] + ['- %s in %s' % (url, ', '.join(sorted(articles[url]))) for url in results[name]]
+    lines += ['', '## same name under a new address'] + [
+        '- %s now %s' % (url, ', '.join(new)) for url, new in sorted(same_name(results['gone']).items())]
     print('\n'.join(lines))
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         Path(os.environ['GITHUB_STEP_SUMMARY']).write_text('\n'.join(lines), encoding='utf-8')
