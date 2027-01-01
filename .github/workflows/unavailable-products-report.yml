@@ -1,0 +1,24 @@
+name: Na-Ryby Unavailable Products Report
+on:
+  pull_request:
+    paths:
+      - 'scripts/report-unavailable-products.py'
+      - '.github/workflows/unavailable-products-report.yml'
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unavailable-products-report
+  cancel-in-progress: true
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: List articles with products nobody can buy (GET only)
+        run: python3 scripts/report-unavailable-products.py
