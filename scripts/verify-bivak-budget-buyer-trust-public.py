@@ -6,6 +6,7 @@ No merchant requests, WordPress writes, simulated clicks or commission claims.
 import argparse
 import json
 from html.parser import HTMLParser
+from itertools import zip_longest
 from pathlib import Path
 import subprocess
 from urllib.request import Request
@@ -62,10 +63,11 @@ def affiliate_hrefs(html):
     return [href for href in links.hrefs if href and CJ in href]
 
 
-def with_product_notes(content):
-    """The stored text as unavailable-product-notes-v1.php shows it: renamed products and notes."""
+def as_rendered(content):
+    """The stored text with renamed products, product notes and the article SID, as the plugin shows it."""
     code = ("define('ABSPATH','x');require 'unavailable-product-notes-v1.php';"
-            "echo NRY_Unavailable_Product_Notes_V1::apply(stream_get_contents(STDIN),119575);")
+            "require 'cj-article-sid-v1.php';$html=NRY_Unavailable_Product_Notes_V1::apply(stream_get_contents(STDIN),119575);"
+            "echo NRY_CJ_Article_SID_V1::tag(NRY_CJ_Article_SID_V1::track($html,119575),119575);")
     return subprocess.run(['php', '-r', code], input=content.encode('utf-8'), capture_output=True,
                           check=True, cwd=Path(__file__).resolve().parents[1]).stdout.decode('utf-8')
 
@@ -88,7 +90,7 @@ def source():
             raise RuntimeError('WORDPRESS_SOURCE_COPY_DRIFT')
     if len(affiliate_hrefs(content)) != 22:
         raise RuntimeError('WORDPRESS_SOURCE_AFFILIATE_DRIFT')
-    return affiliate_hrefs(with_product_notes(content))
+    return affiliate_hrefs(as_rendered(content))
 
 
 def public(old_cj):
@@ -112,6 +114,9 @@ def public(old_cj):
         raise RuntimeError('BUYER_NOTE_NOT_USEFUL')
     after_cj = [href for href in links.hrefs if href and CJ in href]
     if after_cj != old_cj:
+        for expected, shown in zip_longest(old_cj, after_cj):
+            if expected != shown:
+                print('EXPECTED', expected, 'SHOWN', shown)
         raise RuntimeError('HISTORICAL_AFFILIATE_HREF_CHANGED')
     for text in CLAIMS:
         if text in html:
