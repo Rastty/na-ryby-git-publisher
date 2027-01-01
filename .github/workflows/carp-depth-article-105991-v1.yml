@@ -1,0 +1,37 @@
+name: Na-Ryby Carp Depth Article
+on:
+  pull_request:
+    paths:
+      - 'carp-depth-article-105991-v1.php'
+      - 'tests/test-carp-depth-article-105991-v1.php'
+      - 'scripts/verify-carp-depth-article-105991-v1.py'
+      - '.github/workflows/carp-depth-article-105991-v1.yml'
+  workflow_run:
+    workflows: ['Na-Ryby Guarded Deployer Push-to-Deploy']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  article:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline contract
+        run: |
+          php -l carp-depth-article-105991-v1.php
+          php tests/test-carp-depth-article-105991-v1.php
+      - name: Try the module on the live article (GET only)
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/verify-carp-depth-article-105991-v1.py --preview
+      - name: GET-only public readback after deployment
+        if: github.event_name != 'pull_request'
+        run: python3 scripts/verify-carp-depth-article-105991-v1.py
