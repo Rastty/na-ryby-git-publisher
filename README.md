@@ -1,5 +1,12 @@
 # Na-Ryby Git Publisher
 
+## 1 January 2027 — rewritten carp depth article, post 105991 (candidate)
+
+`carp-depth-article-105991-v1.php` replaces a self-contradicting text with a shorter one that
+cites its sources, approved by the owner on 1 January. Render only: the stored post,
+address, both shop buttons and both pictures stay. It stops acting once an editor
+changes the text. Rollback: remove its `require_once`.
+
 ## 1 January 2027 — notes on products nobody can buy now (candidate)
 
 `unavailable-product-notes-v1.php` adds a short dated note after links to 178
