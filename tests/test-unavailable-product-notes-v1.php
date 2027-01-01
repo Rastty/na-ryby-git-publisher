@@ -26,7 +26,9 @@ foreach (array($gone, $gone . '?utm_source=a', $cj) as $href) {
 $link = '<a href="' . $gone . '">Deeper</a>';
 ok($count($c::render("<p>$link a $link</p>")) === 1, 'one note per product');
 $mix = $c::render('<a href="' . $gone . '"><img src="x"></a><h3><strong>' . $link . "</strong></h3><p>$link</p>");
-ok($count($mix) === 1 && substr($mix, -12) === '</small></p>', 'not after a picture or in a heading');
+ok($count($mix) === 1 && substr($mix, -12) === '</small></p>', 'text link before a picture, not in a heading');
+$picture = '<p><a href="' . $gone . '"><img src="x"></a>';
+ok($count($c::render($picture . '</p>' . $picture . '</p>')) === 1 && strpos($c::render($picture), $picture . '<small') === 0, 'picture button alone');
 foreach (array('https://www.chytapust.cz/Nahazovaci-echoloty-4723/', $gone . '-3', 'https://example.com/?u=' . $gone, 'https://www.parys.cz/x') as $href) {
     $old = "<a href=\"$href\">chytapust.cz</a>"; ok($c::render($old) === $old, "other link $href");
 }

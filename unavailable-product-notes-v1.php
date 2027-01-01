@@ -57,7 +57,15 @@ final class NRY_Unavailable_Product_Notes_V1 {
         'Zavazeci-lodky-2165' => 'Boatman-Zavazeci-lodicka-Actor-Plus-Basic-cerna',
     );
     // Categories of old products that are empty or closed now => where similar goods are.
-    const MOVED = array();
+    const MOVED = array(
+        'Brolly-destnikova-konstrukce' => 'Brolly-pristresky',
+        'Holinky-a-prsacky' => 'Prsacky-5535',
+        'Klasicke-pruty' => 'Klasicke-privlacove-pruty',
+        'Rybarske-podberaky' => 'Podberaky-1555',
+        'Rybarske-sedacky-a-kresla' => 'Sedacky-kresla-1601',
+        'Sondy-prislusenstvi' => 'Sondy-1565',
+        'Spod-rod-pruty-1301' => 'Spodove-pruty-1301',
+    );
 
     public static function boot() {
         if (!function_exists('add_action') || !function_exists('is_singular')) { return; }
@@ -83,10 +91,15 @@ final class NRY_Unavailable_Product_Notes_V1 {
     public static function apply($html) {
         if (!is_string($html) || strpos($html, self::MARKER) !== false || strpos($html, 'chytapust.cz') === false) { return $html; }
         $seen = array();
-        // A link, and whatever closes a heading right after it: notes do not belong into headings.
-        $out = preg_replace_callback('~<a\s[^>]*?(?<![\w-])href\s*=\s*(["\'])(.*?)\1[^>]*>(.*?)</a>(?![^<]*(?:</(?:strong|em|b|span)>[^<]*)*</h[1-6]>)~is', function ($m) use (&$seen) {
+        // First after text links; a picture or a picture button gets the note only when the product has no text link.
+        return self::pass(self::pass($html, $seen, false), $seen, true);
+    }
+
+    private static function pass($html, &$seen, $pictures) {
+        // A link, unless it closes a heading: notes do not belong into headings.
+        $out = preg_replace_callback('~<a\s[^>]*?(?<![\w-])href\s*=\s*(["\'])(.*?)\1[^>]*>(.*?)</a>(?![^<]*(?:</(?:strong|em|b|span)>[^<]*)*</h[1-6]>)~is', function ($m) use (&$seen, $pictures) {
             list($category, $product) = self::category($m[2]);
-            if ($category === '' || isset($seen[$product]) || trim(strip_tags($m[3])) === '') { return $m[0]; }
+            if ($category === '' || isset($seen[$product]) || (trim(strip_tags($m[3])) === '') !== $pictures) { return $m[0]; }
             $seen[$product] = true;
             return $m[0] . '<small ' . self::MARKER . ' style="display:block;margin:6px 0;font-weight:400">Tento výrobek obchod Chyť a pusť ' . self::CHECKED
                 . ' neprodával nebo ho neměl skladem. <a href="' . self::AD . rawurlencode('https://www.chytapust.cz/' . $category . '/')

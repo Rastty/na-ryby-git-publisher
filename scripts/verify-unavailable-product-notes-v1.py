@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """GET-only check of the notes on unavailable products. --preview tries them on all live articles."""
+from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import json
 from pathlib import Path
@@ -22,37 +23,48 @@ def php(code, text=''):
     return subprocess.run(['php', '-r', STUB + code], input=text, text=True, capture_output=True, check=True, cwd=ROOT).stdout
 
 
+def category(name):
+    try:
+        page = report.get('https://www.chytapust.cz/%s/' % name)[0]
+    except OSError as error:
+        return '%s: %s' % (name, error), False
+    stock = page.count('InStock')
+    title = re.search(r'<title>(.*?)</title>', page, re.S)
+    return '%s: in stock %d, %s' % (name, stock, title and title[1].strip()), stock > 0
+
+
+def article_page(number, listed, excluded):
+    body, headers = report.get(report.API % number)
+    lines, bad, noted = [], [], 0
+    for post in json.loads(body):
+        text = post['content']['rendered']
+        expected = len(report.products(text) & listed)
+        if not expected or post['id'] in excluded:
+            continue
+        after = php('echo $c::apply(stream_get_contents(STDIN));', text)
+        if re.sub(r'<small %s.*?</small>' % MARKER, '', after, flags=re.S) != text:
+            bad.append(post['link'])
+        count = after.count(MARKER)
+        noted += count > 0
+        if count != expected:
+            lines.append('%s: %d of %d products noted' % (post['link'], count, expected))
+    return int(headers['X-WP-TotalPages']), lines, bad, noted
+
+
 def preview():
-    bad = []
-    moved = json.loads(php('echo json_encode((object)$c::MOVED);'))
-    for category in sorted({moved.get(name, name) for name in json.loads(php('echo json_encode(array_keys($c::GONE));'))}):
-        try:
-            page = report.get('https://www.chytapust.cz/%s/' % category)[0]
-            goods = len(set(re.findall(r'href="(?:https://www\.chytapust\.cz)?(/%s/[^"/?#]+)"' % re.escape(category), page)))
-            title = re.search(r'<title>(.*?)</title>', page, re.S)
-            print('category %s: %d goods, in stock %d, %s' % (category, goods, page.lower().count('skladem'), title and title[1].strip()), flush=True)
-            if not goods or 'skladem' not in page.lower():
-                bad.append(category)
-        except OSError as error:
-            print('category %s: %s' % (category, error), flush=True)
-            bad.append(category)
-        time.sleep(0.5)
+    bad, noted = [], 0
+    names = json.loads(php('$m=$c::MOVED;echo json_encode(array_values(array_unique(array_map(function($n)use($m){return isset($m[$n])?$m[$n]:$n;},array_keys($c::GONE)))));'))
     listed, excluded = report.listed(), json.loads(php('echo json_encode($c::EXCLUDED);'))
-    page, pages, noted = 1, 1, 0
-    while page <= pages:
-        body, headers = report.get(report.API % page)
-        pages, page = int(headers['X-WP-TotalPages']), page + 1
-        for post in json.loads(body):
-            text = post['content']['rendered']
-            expected = len(report.products(text) & listed)
-            if not expected or post['id'] in excluded:
-                continue
-            after = php('echo $c::apply(stream_get_contents(STDIN));', text)
-            if re.sub(r'<small %s.*?</small>' % MARKER, '', after, flags=re.S) != text:
-                bad.append(post['link'])
-            noted += after.count(MARKER) > 0
-            if after.count(MARKER) != expected:
-                print('%s: %d of %d products noted' % (post['link'], after.count(MARKER), expected), flush=True)
+    with ThreadPoolExecutor(4) as shop, ThreadPoolExecutor(3) as site:
+        categories = shop.map(category, names)
+        first = article_page(1, listed, excluded)
+        rest = site.map(lambda number: article_page(number, listed, excluded), range(2, first[0] + 1))
+        for name, (line, ok) in zip(names, categories):
+            print('category ' + line, flush=True)
+            bad += [] if ok else [name]
+        for _, lines, wrong, count in [first, *rest]:
+            print('\n'.join(lines), end='\n' if lines else '', flush=True)
+            bad, noted = bad + wrong, noted + count
     print('%d articles get a note' % noted)
     if bad or not noted:
         raise SystemExit('FAIL ' + ', '.join(bad))
