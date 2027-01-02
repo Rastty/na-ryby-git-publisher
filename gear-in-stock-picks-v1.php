@@ -29,6 +29,12 @@ final class NRY_Gear_In_Stock_Picks_V1 {
     const CAPACITY_MARKER = 'data-nry-reel-capacity="v1"';
     const CAPACITY_ANCHOR = '<p style="margin: 0 0 14px 0;"><strong>Pro koho:</strong> feeder, method feeder, běžné vody.</p>';
     const CAPACITY_INSERT = '<p data-nry-reel-capacity="v1"><strong>Před nákupem porovnejte kapacitu pro váš skutečný průměr vlasce:</strong> Mikado Bixlite Feeder 5006 FD (KDA176-5006) má podle <a href="https://www.mikado.pl/wp-content/uploads/2026/09/Mikado_2027_EN.pdf#page=103" rel="noopener noreferrer">katalogu výrobce 2027</a> kapacitu 200 m při 0,25 mm, ale jen 160 m při 0,28 mm. To je o 40 m méně; pokud potřebujete celých 170 m včetně rezervy, větší průměr už katalogově nestačí. Nepovažujte to za doporučenou vzdálenost nahazování, skutečný návin závisí na vlasci a naplnění cívky. Stejná řada s označením NG má jiné parametry. Nabídka přes tlačítko níže byla 2. 1. 2027 za 944 Kč s DPH na externím skladě Parysu; aktuální cenu a termín ověřte před objednáním.</p>';
+    const SIZE_POST = 118329;
+    const SIZE_SLUG = 'velikost-navijaku-4000-6000-10000-co-to-znamena';
+    const SIZE_SOURCE_SHA = '8f1666928aca46fbaff65307c38b637252479a16a79cfffb882dce8015b232ff';
+    const SIZE_MARKER = 'data-nry-reel-size-path="v1"';
+    const SIZE_ANCHOR = '<p><a href="#prometheus-buyer-checklist-118329">Kontrolní seznam před koupí navijáku</a></p>';
+    const SIZE_INSERT = '<div data-nry-reel-size-path="v1" class="signal-note"><h3>Dva konkrétní příklady: nejdřív technika, potom číslo</h3><ul><li><strong>Feeder:</strong> Mikado Bixlite Feeder 5006 FD je naviják o hmotnosti 390 g s kapacitou 160 m vlasce 0,28 mm podle katalogu výrobce. Jestli potřebuješ větší rezervu, porovnej kapacitu pro svůj průměr vlasce a hmotnost sestavy, ne jen označení 5006. <a href="https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/">Porovnat konkrétní feederové navijáky a dostupné nabídky</a>.</li><li><strong>Kaprařina s velkou cívkou:</strong> Daiwa 23 Emblem 45 SCW QD má podle údajů výrobce hmotnost 620 g a hlavní cívku na 300 m vlasce 0,35 mm; nejde o stejnou kategorii jako běžný feederový naviják. <a href="https://na-ryby.eu/shimano-ultegra-vs-daiwa-emblem-ktery-kaprovy-navijak-vyhraje-souboj-roku-2026/">Srovnat Daiwu Emblem se Shimano Ultegra a ověřit konkrétní nabídku</a>.</li></ul><p>Čísla se vztahují k přesným modelům a nominálním kapacitám výrobce, ne k univerzálnímu standardu velikostí. Na odkazovaných průvodcích najdeš také označené partnerské nabídky; aktuální cenu a dostupnost ověř v obchodě.</p></div>';
     const MARKER = 'data-nry-gear-picks="v1"';
     const NET_VIDEO = 'https://www.youtube.com/watch?v=vbhYh_CXpa8';
     const NET_VIDEO_MARKER = 'data-nry-gear-video="v1"';
@@ -116,13 +122,18 @@ final class NRY_Gear_In_Stock_Picks_V1 {
         return self::pinned_note($html, $source_hash, self::CAPACITY_SOURCE_SHA, self::CAPACITY_MARKER, self::CAPACITY_ANCHOR, self::CAPACITY_INSERT);
     }
 
+    public static function size_note($html, $source_hash) {
+        return self::pinned_note($html, $source_hash, self::SIZE_SOURCE_SHA, self::SIZE_MARKER, self::SIZE_ANCHOR, self::SIZE_INSERT);
+    }
+
     public static function render($html) {
         if (is_admin() || is_feed() || is_preview() || !is_singular('post') || !in_the_loop() || !is_main_query()
             || rtrim(home_url('/'), '/') !== 'https://na-ryby.eu') { return $html; }
         $id = (int)get_queried_object_id();
         $notes = array(self::BUDGET_POST => array(self::BUDGET_SLUG, 'budget_note'),
             self::REEL_POST => array(self::REEL_SLUG, 'reel_note'),
-            self::CAPACITY_POST => array(self::CAPACITY_SLUG, 'capacity_note'));
+            self::CAPACITY_POST => array(self::CAPACITY_SLUG, 'capacity_note'),
+            self::SIZE_POST => array(self::SIZE_SLUG, 'size_note'));
         if (isset($notes[$id])) {
             if ((int)get_the_ID() !== $id || get_post_status($id) !== 'publish'
                 || get_post_field('post_name', $id) !== $notes[$id][0]) { return $html; }
