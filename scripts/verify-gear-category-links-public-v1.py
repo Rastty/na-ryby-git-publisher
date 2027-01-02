@@ -69,6 +69,38 @@ def size_check(preview):
             raise RuntimeError('SIZE_NOTE_CONTENT')
     print('PASS size note', post, flush=True)
 
+ 
+def maint_check(preview):
+    post = 118336
+    row = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=id,slug,link,content,modified_gmt' % (SITE, post)))
+    if row['id'] != post or row['slug'] != 'pece-o-navijak-po-sezone-jak-ho-neznicit-spatnym-mazanim':
+        raise RuntimeError('MAINT_IDENTITY')
+    if row.get('modified_gmt') != '2026-10-22T06:33:31':
+        if preview:
+            raise RuntimeError('MAINT_SOURCE_DRIFT')
+        print('SKIP maintenance note: stored source changed', post, flush=True)
+        return
+    if preview:
+        text = row['content']['rendered']
+        result = php('echo $c::maint_note(stream_get_contents(STDIN),$c::MAINT_SOURCE_SHA);', text=text)
+        if re.sub(r'<div data-nry-reel-maintenance="v1"[^>]*>.*?</div>', '', result, count=1, flags=re.S) != text:
+            raise RuntimeError('MAINT_SOURCE_CONTENT_CHANGED')
+        result = php('echo $c::insert(stream_get_contents(STDIN),$c::pick(118336));', text=result)
+        check(row['slug'], result, 1)
+    else:
+        result = get(row['link'])
+        check(row['slug'], result, 1, post)
+    fragment = re.search(r'<div data-nry-reel-maintenance="v1"[^>]*>.*?</div>', result, re.S)
+    if result.count('data-nry-reel-maintenance="v1"') != 1 or not fragment:
+        raise RuntimeError('MAINT_NOTE_MISSING')
+    note = fragment.group(0)
+    if note.count('<a ') != 3 or result.find('Partnerské odkazy:', fragment.start()) >= result.find('<section data-nry-gear-categories="v1"', fragment.start()):
+        raise RuntimeError('MAINT_DISCLOSURE_OR_LINK_COUNT')
+    for expect in ('https://fish.shimano.com/en-GB/service/c/Reel-Maintenance.html', 'https://www.daiwa.com/scandinavia/service/faq/', 'https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/', 'Magsealed'):
+        if expect not in note:
+            raise RuntimeError('MAINT_NOTE_CONTENT')
+    print('PASS maintenance note', post, flush=True)
+
 
 def main(preview):
     want = {post: len(row[2]) for row in json.loads(php('echo json_encode($c::sets());')) for post in row[3]}
@@ -93,6 +125,7 @@ def main(preview):
             before = result[:result.index('<section data-nry-gear-c')]
             print('PREVIEW %d %s | %d %% | %s' % (row['id'], row['slug'], 100 * len(before) // len(text), ' '.join(before[-90:].split())))
         size_check(True)
+        maint_check(True)
         return
 
     def live(row):
@@ -109,6 +142,7 @@ def main(preview):
         for line in pool.map(live, rows):
             print(line, flush=True)
     size_check(False)
+    maint_check(False)
 
 
 if __name__ == '__main__':
