@@ -13,7 +13,8 @@ function is_main_query() { return true; }
 function home_url($p = '') { return 'https://na-ryby.eu' . $p; }
 function get_queried_object_id() { global $id; return $id; }
 function get_the_ID() { global $loop; return $loop; }
-function get_post_field() { global $slug; return $slug; }
+function get_post_field($name = '', $id = 0, $context = '') { global $slug; return $name === 'post_content' ? 'wrong source' : $slug; }
+function get_post_status() { return 'publish'; }
 require __DIR__ . '/../gear-category-links-v1.php';
 function must($ok, $name) { if (!$ok) { echo "FAIL $name\n"; exit(1); } echo "PASS $name\n"; }
 $c = 'NRY_Gear_Category_Links_V1'; $html = '<p>A</p><h2>B</h2><p>C</p><h2>D</h2>';
@@ -47,3 +48,16 @@ must(substr_count($both, $c::MARKER) === 1 && substr_count($both, $w::MARKER) ==
     && strpos($both, $c::MARKER) < strpos($both, '<h2>B</h2>') && strpos($both, '20 kg</td>') === false, 'box and corrected weight table together');
 must(substr_count(file_get_contents(__DIR__ . '/../na-ryby-git-publisher.php'), "/gear-category-links-v1.php'") === 1, 'loaded once');
 $hooks['wp'](); must($hooks['the_content'] === PHP_INT_MAX - 1, 'registered before the SID module');
+
+$size = '<p>Intro</p>' . $c::SIZE_ANCHOR . '<h2>A</h2><p>Content</p><h2>B</h2>';
+$note = $c::size_note($size, $c::SIZE_SOURCE_SHA);
+must(substr_count($note, $c::SIZE_MARKER) === 1 && str_replace($c::SIZE_INSERT, '', $note) === $size, 'size exact insert reversible');
+must($c::size_note($note, $c::SIZE_SOURCE_SHA) === $note, 'size idempotent');
+must($c::size_note($size, str_repeat('0',64)) === $size, 'size source drift fails closed');
+must($c::size_note($size . $c::SIZE_ANCHOR, $c::SIZE_SOURCE_SHA) === $size . $c::SIZE_ANCHOR, 'size ambiguous anchor fails closed');
+must(substr_count($c::SIZE_INSERT, '<a href="https://na-ryby.eu/') === 2 && substr_count($c::SIZE_INSERT, '<a ') === 2, 'size only two own links');
+$full = $c::insert($note, $c::pick($c::SIZE_POST));
+must(substr_count($full, $c::SIZE_MARKER) === 1 && substr_count($full, $c::MARKER) === 1, 'same-module category and model note together');
+must(str_replace($c::SIZE_INSERT, '', $full) === $c::insert($size, $c::pick($c::SIZE_POST)), 'existing category and body unchanged');
+$id = $loop = $c::SIZE_POST; $slug = $c::SIZE_SLUG;
+must($c::render($size) === $c::insert($size, $c::pick($id)), 'render drift leaves original category behavior');
