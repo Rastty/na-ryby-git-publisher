@@ -26,6 +26,43 @@ final class NRY_Gear_Category_Links_V1 {
     const MAINT_ANCHOR = '<div class="signal-hero-grid">';
     const MAINT_INSERT = '<div data-nry-reel-maintenance="v1" class="signal-note"><h3>Než koupíš mazivo: rozliš tři situace</h3><ul><li><strong>Běžná péče:</strong> Shimano doporučuje odstranit nečistoty měkkým hadříkem, neponořovat naviják a olej používat střídmě. Doporučení jedné kapky do servisního otvoru se vztahuje jen na modely, které jej skutečně mají, nikoli na každý naviják.</li><li><strong>Utěsněný naviják:</strong> Daiwa upozorňuje, že Magsealed není vodotěsnost. Roličku, ložisko ani těsnění proto nemaž bez návodu pro přesný model. Po úplném ponoření do vody se obrať na servis; po mořské vodě co nejdřív.</li><li><strong>Drhne i po očištění:</strong> před nákupem nového navijáku si nech nacenit servis a ověř dostupnost dílů podle modelu. Jestli oprava nedává smysl, pomůže <a href="https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/">průvodce výběrem náhrady a konkrétních modelů</a>.</li></ul><p>Při volbě oleje, vazelíny nebo sady se vždy řiď návodem konkrétního navijáku; univerzální kompatibilitu nelze předpokládat. Zdroje: <a href="https://fish.shimano.com/en-GB/service/c/Reel-Maintenance.html">Shimano – údržba</a>, <a href="https://www.daiwa.com/scandinavia/service/faq/">Daiwa – servisní FAQ</a>.</p><p><strong>Partnerské odkazy:</strong> pokud nakoupíš přes odkaz na obchod níže, můžeme získat provizi. Výběr doporučujeme podle potřeb servisu, nikoli podle výše provize.</p></div>';
 
+    const DRAG_POST = 52057;
+    const DRAG_SLUG = 'navod-na-spravne-nastaveni-brzdy-na-navijaku-na-ryby';
+    const DRAG_SHA = '02719809baac6aff2659aecb52e2f7e982547cdae1fc2ec6aa3ec9018b964a85';
+    const DRAG_MARKER = 'data-nry-drag-setting="v1"';
+
+    public static function drag_pairs() {
+        return array(
+            array('<p><span style="font-weight:bold">Krok 1:</span> Zapněte naviják a nechte vlasec protéct skrz prsty. Měli byste pocítit jemné klepání při zpomalení proudu vlascem. </p>', '<section data-nry-drag-setting="v1" class="signal-note"><h3>Nejdřív nastavte brzdu podle sestavy, ne podle hmotnosti ryby</h3><p><strong>Krok 1:</strong> Zajistěte prut a odstraňte háček i zátěž z volného konce. Zkontrolujte uzly, návazec a návod navijáku. Nikdy nenavíjejte šňůru kolem prstů a netestujte ji prudkým škubáním.</p>'),
+            array('<p><span style="font-weight:bold">Krok 2:</span> Nastavte brzdnou sílu podle velikosti ryby a typu nástrahy, kterou používáte. Pokud lovis menší ryby, snižte brzdnou sílu. Pro větší ryby nastavte brzdnou sílu silnější. </p>', '<p><strong>Krok 2:</strong> Dobře nastavená brzda dovolí kontrolované odvíjení. Shimano uvádí jako orientační výchozí hodnotu čtvrtinu až třetinu deklarované pevnosti vlasce. Pokud znáte jen údaj 6 kg, je to orientačně 1,5 až 2 kg síly, nikoli pevnost celé sestavy. Uzly, opotřebení, návazec, prut a podmínky mohou vyžadovat výrazně nižší nastavení. Nejde o univerzální hodnotu.</p>'),
+            array('<p><span style="font-weight:bold">Krok 3:</span> Otočte kolečko nastavení brzdy podle potřeby, dokud necítíte žádný průchod vlascem, ani při menších klepáních. Tento krok zabrání prudkým rytmům ryby a zároveň zachová dostatečnou flexibilitu vlasci. </p>', '<p><strong>Krok 3:</strong> Plynule ověřte, kdy se cívka začne odvíjet, pomocí bezpečně připojeného siloměru a nízkého tahu podle pokynů výrobce. Držte osobu i předměty mimo směr napnuté šňůry. Je-li chod nepravidelný, brzdu nedotahujte nadoraz.</p>'),
+            array('<p><span style="font-weight:bold">Krok 4:</span> Vyzkoušejte správné nastavení brzdy na suchu, než ji použijete na lovu ryb. Nalijte více vlasců na naviják a opět vyzkoušejte průchod vlascem. </p>', '<p><strong>Krok 4:</strong> Před lovem ověřte plynulý prokluz, ne maximální sílu. Když brzda cuká i po očištění, řešte <a href="https://na-ryby.eu/pece-o-navijak-po-sezone-jak-ho-neznicit-spatnym-mazanim/">údržbu podle výrobce nebo servis</a>. Nový naviják má smysl až po posouzení závady. Zdroje: <a href="https://fish.shimano.com/en-AU/content/c/Articles/how-to/playing-fish.html">Shimano – zdolávání ryb a nastavení brzdy</a>.</p><p><strong>Partnerské odkazy:</strong> pokud nakoupíte přes nabídku Parys níže, můžeme získat provizi.</p></section>'),
+            array('Brzda na navijáku je významnou součástí každého rybářského navijáku. Slouží k regulování rychlosti navíjení vlasců.', 'Zdolávací brzda určuje odpor při odvíjení vlasce z cívky; není regulátorem rychlosti navíjení.'),
+            array('<p><strong>Krok 1:</strong>    Nejprve se ujistěte, že prstenec lanka je dobře natáhnut a bez záhybů, jelikož záhyby by mohly znamenat, že brzda se snížila. </p>', '<p><strong>Krok 1:</strong> Zkontrolujte vodicí očko, rolničku, šňůru a uzly. Smyčky ve vlasci nemusí být závadou brzdy.</p>'),
+            array('<p><strong>Krok 2:</strong>   Poté nad navijákem zatáhněte vlasec a otočte kličkou, jakoby jste s ní navíjeli rybu.</p>', '<p><strong>Krok 2:</strong> Při zkoušce prokluzu neotáčejte kličkou a netahejte za vlasec holou rukou. Dodržte návod výrobce pro konkrétní model.</p>'),
+            array('<p><strong>Krok 3:</strong>   Nastavte brzdu tak, abychom nebyli schopni rychle stáhnout vlasec bez odporu až do konce, ale zároveň ne tak silnou, aby vlasec mohl přeskočit prstenec. </p>', '<p><strong>Krok 3:</strong> Upravujte odpor po malých krocích, aby cívka plynule vydávala vlasec dříve, než se přetíží nejslabší součást sestavy.</p>'),
+            array('<p><strong>Krok 4:</strong>   Poté zvedněte prut a zkontrolujte, zda brzda je nastavena tak, aby se ryba během záběru nemohla naplno protáhnout, tedy zda brzda není nastavena příliš volně.</p>', '<p><strong>Krok 4:</strong> Při zdolávání neupravujte brzdu skokově. Únik ryby má brzda kontrolovat, nikoliv zcela blokovat.</p>'),
+            array('Je důležité nastavit brzdu tak, aby vlasec netrhl, ani aby ryba mohla během záběru protáhnout.', 'Důležité je, aby při výpadu ryby brzda plynule vydávala vlasec a chránila sestavu před přetížením.'),
+            array('Dále je důležité pravidelné mazání ložisek a dalších důležitých částí navijáku, aby se předešlo opotřebení a závadám.', 'Mazání provádějte jen v místech a mazivem povoleným návodem konkrétního navijáku.'),
+            array('<p>H2: Jak správně nastavit brzdu na rybářském navijáku?<br />
+1. Smažte staré mazivo a vyčistěte brzdu navijáku.<br />
+2. Zahákněte naviják na pálku a nasypte na něj váhu, která odpovídá vahy vymáčknuté ryby.<br />
+3. Uvolněte brzdné šrouby a ověřte, zda je brzda cítit. Pokud ne, přitáhněte šrouby.<br />
+4. Pomalu navijte vlasec s těžkým lovkem na konci. Je důležité pozorovat, zda včas začne brzda brzdit rybu.<br />
+5. Při prvním záběru ryby dejte potlačení brzdy, aby rybu mohli chytit. Poté rychlé klepání brzdného systému redukuje rychlost pohybu ryby a umožňuje ji postupně lovit.<br />
+6. Pokud ryba stále prchá, postupně uvolňujte brzdu, ale pokud pocítíte, že ryba se přestává pohybovat, okamžitě přitáhněte brzdné šrouby.</p>', '<h3>Kdy brzdu nechat v servisu a kdy vybírat jiný naviják</h3><p>Pokud brzda neprokluzuje plynule, nečistěte ani nerozebírejte brzdové podložky naslepo a nezavěšujte těžká břemena na prut. Nechte naviják posoudit a teprve podle ceny opravy zvažte náhradu. Pro výběr podle techniky, velikosti a brzdy použijte <a href="https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/">praktické srovnání navijáků a dostupných modelů</a>.</p>'),
+            array('Nepříliš uvolněné nastavení brzdy vede k přetržení vlasce, zatímco příliš uvolněná brzda navijáku neumožňuje snadno chytit ryby.', 'Příliš utažená brzda může přetížit vlasec nebo návazec; příliš volná snižuje kontrolu nad rybou.'),
+        );
+    }
+
+    public static function drag_fix($html, $hash) {
+        if (!is_string($html) || !is_string($hash) || !hash_equals(self::DRAG_SHA,$hash) || strpos($html,self::DRAG_MARKER)!==false) { return $html; }
+        $pairs = self::drag_pairs();
+        foreach ($pairs as $pair) { if (substr_count($html,$pair[0])!==1) { return $html; } }
+        foreach ($pairs as $pair) { $html = str_replace($pair[0],$pair[1],$html); }
+        return $html;
+    }
+
     public static function boot() {
         if (function_exists('add_action')) { add_action('wp', array(__CLASS__, 'register')); }
     }
@@ -71,7 +108,7 @@ final class NRY_Gear_Category_Links_V1 {
             array('Navijáky podle způsobu lovu',
                 'Velikost a převod hledejte v popisu konkrétního modelu, u každého způsobu lovu se nabídka liší.',
                 array('kaprove-navijaky-c459' => 'Kaprové navijáky', 'privlacove-navijaky-c421' => 'Přívlačové navijáky', 'feederove-navijaky-c443' => 'Feederové navijáky'),
-                array(38954, 43319, 49523, 118329)),
+                array(38954, 43319, 49523, 118329, 52057)),
             array('Péče o naviják',
                 'Olej a vazelínu volte podle návodu výrobce, náhradní cívku podle přesného modelu.',
                 array('prislusenstvi-k-navijakum' => 'Příslušenství k navijákům', 'nahradni-civky' => 'Náhradní cívky'),
@@ -169,6 +206,13 @@ final class NRY_Gear_Category_Links_V1 {
             if (!is_string($raw) || !hash_equals(self::MAINT_SOURCE_SHA, hash('sha256', $raw))) { return $html; }
             $html = self::maint_note($html, self::MAINT_SOURCE_SHA);
             if (strpos($html, self::MAINT_MARKER) === false) { return $html; }
+        }
+        if ($id === self::DRAG_POST) {
+            if (get_post_status($id)!=='publish' || get_post_field('post_name',$id)!==self::DRAG_SLUG) { return $html; }
+            $raw = get_post_field('post_content',$id,'raw');
+            if (!is_string($raw) || !hash_equals(self::DRAG_SHA,hash('sha256',$raw))) { return $html; }
+            $html = self::drag_fix($html,self::DRAG_SHA);
+            if (strpos($html,self::DRAG_MARKER)===false) { return $html; }
         }
         return self::insert($html, self::pick($id));
     }
