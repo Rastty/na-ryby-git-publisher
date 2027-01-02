@@ -73,3 +73,17 @@ must(substr_count($mall, $c::MAINT_MARKER) === 1 && substr_count($mall, $c::MARK
 must(str_replace($c::MAINT_INSERT, '', $mall) === $c::insert($maint, $c::pick($c::MAINT_POST)), 'maintenance exact original body preserved');
 $id = $loop = $c::MAINT_POST; $slug = $c::MAINT_SLUG;
 must($c::render($maint) === $maint, 'maintenance entire new placement guarded on actual source drift');
+
+$dp = $c::drag_pairs(); $drag = '<h2>A</h2>' . implode("\n",array_column($dp,0)) . '<h2>B</h2>';
+$fix = $c::drag_fix($drag,$c::DRAG_SHA);
+must(substr_count($fix,$c::DRAG_MARKER)===1,'drag source-bound correction');
+$restore = $fix;
+foreach (array_reverse($dp) as $pair) { must(strpos($fix,$pair[0])===false,'old fragment gone'); $restore=str_replace($pair[1],$pair[0],$restore); }
+must($restore===$drag,'drag exact reversible correction');
+must($c::drag_fix($fix,$c::DRAG_SHA)===$fix,'drag idempotent');
+must($c::drag_fix($drag,str_repeat('0',64))===$drag,'drag hash drift fails closed');
+must($c::drag_fix($drag.$dp[0][0],$c::DRAG_SHA)===$drag.$dp[0][0],'drag ambiguous anchor fails closed');
+$dfull=$c::insert($fix,$c::pick($c::DRAG_POST));
+must(substr_count($dfull,$c::MARKER)===1 && strpos($dfull,'Partnerské odkazy:')<strpos($dfull,$c::LINK),'drag original category pattern and earlier disclosure');
+$id=$loop=$c::DRAG_POST; $slug=$c::DRAG_SLUG;
+must($c::render($drag)===$drag,'drag entire new placement stops on source drift');
