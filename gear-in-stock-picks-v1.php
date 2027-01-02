@@ -9,6 +9,13 @@ if (!defined('ABSPATH')) { exit; }
 
 final class NRY_Gear_In_Stock_Picks_V1 {
     const CHECKED = '27. 12. 2026';
+    // Separate existing-buyer-guide note: exact stored source and slug only.
+    const BUDGET_POST = 118507;
+    const BUDGET_SLUG = 'nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber';
+    const BUDGET_SOURCE_SHA = 'e4fcc02daed8fbfa082a891aac03c193c371b9725cd26ab8a9e26d2329a5b3ca';
+    const BUDGET_MARKER = 'data-nry-rod-budget="v1"';
+    const BUDGET_ANCHOR = '<p style="margin: 0 0 18px 0; color: #374151;">Nechceš pročítat celý článek? Tady je rychlý rozcestník. Ceny a dostupnost se mohou měnit, proto si vždy ověř aktuální detail v obchodě.</p>';
+    const BUDGET_INSERT = '<p data-nry-rod-budget="v1"><strong>Rozpočet na dva pruty (příklad z 2. 1. 2027):</strong> V obchodě Parys byl set DAM Iconic2 1+1 za 1 999 Kč na externím skladě. Třídílný Delphin Etna Legend4ry stál 1 604 Kč za kus (4 ks na skladě), takže dva kusy vycházejí na 3 208 Kč před dopravou. Pokud je vašich 3 000 Kč rozpočet na celou dvojici, nikoli na jeden prut, vychází tento konkrétní set levněji; Delphin šetří hlavně místo při transportu (126 cm proti 185 cm u DAM). Pro termín dodání nebo aktuální cenu otevřete přímo příslušné tlačítko níže. U externího skladu počítejte s odlišnou dostupností; obchod avizoval inventuru 4.–6. 1. a odesílání objednávek od 7. 1. Nejde o garantovanou cenu ani termín.</p>';
     const MARKER = 'data-nry-gear-picks="v1"';
     const NET_VIDEO = 'https://www.youtube.com/watch?v=vbhYh_CXpa8';
     const NET_VIDEO_MARKER = 'data-nry-gear-video="v1"';
@@ -81,10 +88,23 @@ final class NRY_Gear_In_Stock_Picks_V1 {
         return $at === false ? $html : substr($html, 0, $at + 4) . self::panel($sets[$id]) . substr($html, $at + 4);
     }
 
+    public static function budget_note($html, $source_hash) {
+        if (!is_string($html) || !is_string($source_hash) || !hash_equals(self::BUDGET_SOURCE_SHA, $source_hash)
+            || strpos($html, self::BUDGET_MARKER) !== false || substr_count($html, self::BUDGET_ANCHOR) !== 1) { return $html; }
+        return str_replace(self::BUDGET_ANCHOR, self::BUDGET_ANCHOR . self::BUDGET_INSERT, $html);
+    }
+
     public static function render($html) {
         if (is_admin() || is_feed() || is_preview() || !is_singular('post') || !in_the_loop() || !is_main_query()
             || rtrim(home_url('/'), '/') !== 'https://na-ryby.eu') { return $html; }
-        $id = (int)get_queried_object_id(); $sets = self::sets();
+        $id = (int)get_queried_object_id();
+        if ($id === self::BUDGET_POST) {
+            if ((int)get_the_ID() !== $id || get_post_status($id) !== 'publish'
+                || get_post_field('post_name', $id) !== self::BUDGET_SLUG) { return $html; }
+            $raw = get_post_field('post_content', $id, 'raw');
+            return is_string($raw) ? self::budget_note($html, hash('sha256', $raw)) : $html;
+        }
+        $sets = self::sets();
         if (!isset($sets[$id]) || (int)get_the_ID() !== $id
             || get_post_field('post_name', $id) !== $sets[$id]['slug']) { return $html; }
         return self::insert($html, $id);
