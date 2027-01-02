@@ -77,6 +77,9 @@ def reel_checks(preview):
         (118554, 'jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku',
          '2026-12-29T08:58:43', 'capacity_note', 'CAPACITY_SOURCE_SHA', 'data-nry-reel-capacity="v1"', 'p',
          ('160 m při 0,28 mm', '944 Kč', 'mikado-navijak-bixlite-feeder-5006-fd-p231602')),
+        (118329, 'velikost-navijaku-4000-6000-10000-co-to-znamena',
+         '2026-10-14T15:09:49', 'size_note', 'SIZE_SOURCE_SHA', 'data-nry-reel-size-path="v1"', 'div',
+         ('390 g', '620 g', 'https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/', 'https://na-ryby.eu/shimano-ultegra-vs-daiwa-emblem-ktery-kaprovy-navijak-vyhraje-souboj-roku-2026/')),
     ]
     for post, slug, modified, fn, hashname, marker, tag, expect in items:
         row = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=id,slug,link,content,modified_gmt' % (SITE, post)))
@@ -102,6 +105,10 @@ def reel_checks(preview):
         if post == 118340:
             if result.count('sid=nr-118340&amp;url=https%3A%2F%2Fwww.parys.cz%2Fdaiwa-navijak-23-emblem-45-scw-qd-p190028%2F') != 1:
                 raise RuntimeError('REEL_EXACT_CTA')
+        if post == 118329:
+            fragment = re.search(r'<div data-nry-reel-size-path="v1"[^>]*>.*?</div>', result, re.S)
+            if not fragment or fragment.group(0).count('<a href="https://na-ryby.eu/') != 2 or fragment.group(0).count('<a ') != 2:
+                raise RuntimeError('SIZE_INTERNAL_PATHS')
         print('PASS reel note', post, flush=True)
 
 
