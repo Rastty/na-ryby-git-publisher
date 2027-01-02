@@ -63,6 +63,32 @@ final class NRY_Gear_Category_Links_V1 {
         return $html;
     }
 
+    // Exact source-bound correction of previously verified WP89500. No new merchant links.
+    const SONAR_POST = 89500;
+    const SONAR_SLUG = 'jak-funguje-echolot-a-sonar-zakladni-rozdily-a-prakticke-vyuziti';
+    const SONAR_SHA = 'af5f39989f050feec34b3e61cedbcb070086726971a8153751f02062d649cd36';
+    const SONAR_MARKER = 'data-nry-sonar-basics="v1"';
+
+    public static function sonar_pairs() {
+        return array(
+            array(' je většinou využíván v námořnictví k detekci ponorek nebo jiných podmořských objektů. Obě zařízení jsou však důležité pro bezpečnou navigaci a průzkum podmořského prostředí.', ' je širší označení zvukové technologie; v rybářství se názvy sonar a echolot často používají pro stejné zařízení. Sportovní echolot nenahrazuje bezpečnostní navigaci.'),
+            array('<p>Echolot a sonar jsou technologie používané k odhalení překážek a nástrah ve vodě. Echolot využívá zvukové vlny k měření hloubky vody, zatímco sonar je systém, který vytváří obraz mořského dna a odhaluje pohybující se objekty.</p>', '<section data-nry-sonar-basics="v1" class="nry-editorial-decision"><h3>Co sonar opravdu změří a jak vybrat první přístroj</h3><p>Aktivní rybářský sonar vysílá zvukový impulz a z času návratu ozvěny odhaduje vzdálenost. Při modelové rychlosti zvuku 1 500 m/s odpovídá ozvěna po 10 ms dráze tam a zpět 15 m, tedy vzdálenosti 7,5 m. Skutečná rychlost zvuku závisí na podmínkách vody a přístroji; vzdálenost mimo osu sondy není automaticky svislá hloubka.</p><p>V idealizovaném svislém kuželu s vrcholovým úhlem 20° je v hloubce 5 m průměr přibližně 1,76 m (2 × 5 × tan 10°). Široký kužel prohledá větší plochu, ale jediná ozvěna neukáže přesný směr ani druh ryby. Šířka není zaručený dosah detekce.</p><ul><li><strong>Ze břehu:</strong> porovnejte nahazovací sonary podle kompatibility telefonu, spojení, výdrže a funkcí, které skutečně využijete. <a href="https://na-ryby.eu/deeper-pro-vs-pro-2-vs-chirp-2-ktery-se-vyplati/">Srovnat modely Deeper a aktuální nabídky</a>.</li><li><strong>Z člunu:</strong> zvažte celou sestavu, tedy sondu, displej, držák a napájení. <a href="https://na-ryby.eu/nejlepsi-echoloty-pro-lov-z-lodi-lowrance-vs-garmin-vs-humminbird/">Porovnat lodní echoloty Lowrance, Garmin a Humminbird</a>.</li><li><strong>Když už přístroj máte:</strong> začněte nastavením citlivosti, vhodného paprsku a druhým průjezdem; nový přístroj není automaticky nutný.</li></ul><p>Na odkazovaných nákupních průvodcích jsou označené partnerské nabídky; při nákupu můžeme získat provizi. Zdroje: <a href="https://oceanservice.noaa.gov/facts/sonar.html">NOAA – princip sonaru</a>, <a href="https://deepersonar.com/cs-cz/pages/how-sonars-work">Deeper – jak sonary fungují</a> a <a href="https://deepersonar.com/cs-cz/pages/how-to-read-fishfinder">Deeper – čtení obrazovky</a>.</p></section>'),
+            array('Echolot se běžně používá při rybolovu k identifikaci ryb a stanovení jejich hloubky, což pomáhá rybářům zvýšit svou úspěšnost. Sonary jsou často nasazovány na lodích a ponorkách pro navigaci a bezpečnostní účely, například k detekci potenciálních překážek či útoku nepřítele.', 'Echolot pomáhá najít změny hloubky a struktury dna a zobrazit odrazy ve vodním sloupci. Ikona ryby je interpretace signálu, ne jistota přítomnosti, druhu ani budoucího záběru.'),
+            array('Echolot a sonar jsou oba zařízení používané k detekci předmětů pod hladinou vody. Hlavní rozdíl mezi nimi spočívá v tom, jak pracují.', 'Rybářský echolot je jedním z druhů aktivního sonaru. Oba názvy proto v rybářských nabídkách mohou označovat stejnou technologii.'),
+            array('Echolot na druhou stranu využívá ultrazvukové vlny k detekci předmětů. Zařízení vysílá ultrazvukové signály do vody, které se odrazí od předmětů zpět k echolotu. Stejně jako u sonaru, na základě času návratu signálu, lze určit vzdálenost předmětu.', 'Rozdělení podle zvuku a ultrazvuku neplatí: zvukové frekvence se liší podle konkrétní sondy a režimu. Čas návratu je jedním z údajů pro odhad vzdálenosti.'),
+            array('Echolot a sonar jsou oba zařízení používaná k detekci podvodních objektů, avšak existují mezi nimi zásadní rozdíly. Echolot je zařízení, které využívá zvukové vlny k mapování dna vodní plochy, zatímco sonar využívá zvukové vlny k detekci podmořských objektů.', 'Sonar je zastřešující pojem; při výběru echolotu se zaměřte na režim snímání, kompatibilní sondu a způsob použití, nikoli na odlišný název.'),
+            array('Sonar je často využíván ve vojenských i civilních aplikacích pro detekci potopených lodí nebo ryb.', 'Rybářský sonar poskytuje podklady k orientaci v hloubce a profilu dna; nenahrazuje bezpečné pozorování situace na vodě.'),
+        );
+    }
+
+    public static function sonar_fix($html, $hash) {
+        if (!is_string($html) || !is_string($hash) || !hash_equals(self::SONAR_SHA,$hash) || strpos($html,self::SONAR_MARKER)!==false) { return $html; }
+        $pairs = self::sonar_pairs();
+        foreach ($pairs as $pair) { if (substr_count($html,$pair[0])!==1) { return $html; } }
+        foreach ($pairs as $pair) { $html = str_replace($pair[0],$pair[1],$html); }
+        return $html;
+    }
+
     public static function boot() {
         if (function_exists('add_action')) { add_action('wp', array(__CLASS__, 'register')); }
     }
@@ -213,6 +239,12 @@ final class NRY_Gear_Category_Links_V1 {
             if (!is_string($raw) || !hash_equals(self::DRAG_SHA,hash('sha256',$raw))) { return $html; }
             $html = self::drag_fix($html,self::DRAG_SHA);
             if (strpos($html,self::DRAG_MARKER)===false) { return $html; }
+        }
+        if ($id === self::SONAR_POST) {
+            if (get_post_status($id)!=='publish' || get_post_field('post_name',$id)!==self::SONAR_SLUG) { return $html; }
+            $raw = get_post_field('post_content',$id,'raw');
+            if (!is_string($raw) || !hash_equals(self::SONAR_SHA,hash('sha256',$raw))) { return $html; }
+            return self::sonar_fix($html,self::SONAR_SHA);
         }
         return self::insert($html, self::pick($id));
     }
