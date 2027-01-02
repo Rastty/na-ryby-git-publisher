@@ -139,6 +139,43 @@ def drag_check(preview):
     print('PASS drag corrections',post,flush=True)
 
 
+def sonar_check(preview):
+    post = 89500
+    row = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=id,slug,link,content,modified_gmt' % (SITE,post)))
+    if row['id'] != post or row['slug'] != 'jak-funguje-echolot-a-sonar-zakladni-rozdily-a-prakticke-vyuziti':
+        raise RuntimeError('SONAR_IDENTITY')
+    if row.get('modified_gmt') != '2026-10-16T12:22:08':
+        if preview:
+            raise RuntimeError('SONAR_SOURCE_DRIFT')
+        print('SKIP sonar source changed',post,flush=True)
+        return
+    pairs = json.loads(php('echo json_encode($c::sonar_pairs());'))
+    if preview:
+        original = row['content']['rendered']
+        result = php('echo $c::sonar_fix(stream_get_contents(STDIN),$c::SONAR_SHA);', text=original)
+        restored = result
+        for before, after in reversed(pairs):
+            if restored.count(after) != 1:
+                raise RuntimeError('SONAR_REPLACEMENT_MISSING')
+            restored = restored.replace(after,before,1)
+        if restored != original:
+            raise RuntimeError('SONAR_SOURCE_RESTORE')
+    else:
+        result = get(row['link'])
+    if result.count('data-nry-sonar-basics="v1"') != 1 or result.count('data-nry-editorial-edit="sonar-echolot-pojmy-89500-v3"') != 1:
+        raise RuntimeError('SONAR_MARKER')
+    for before, after in pairs:
+        if before in result:
+            raise RuntimeError('SONAR_LEGACY_TEXT')
+    note = re.search(r'<section data-nry-sonar-basics="v1"[^>]*>.*?</section>',result,re.S)
+    if not note:
+        raise RuntimeError('SONAR_NOTE')
+    for expect in ('7,5 m', '1,76 m', 'https://oceanservice.noaa.gov/facts/sonar.html', 'https://deepersonar.com/cs-cz/pages/how-sonars-work', 'https://na-ryby.eu/deeper-pro-vs-pro-2-vs-chirp-2-ktery-se-vyplati/', 'https://na-ryby.eu/nejlepsi-echoloty-pro-lov-z-lodi-lowrance-vs-garmin-vs-humminbird/', 'partnerské nabídky'):
+        if expect not in note.group(0):
+            raise RuntimeError('SONAR_CONTENT')
+    print('PASS sonar basics',post,flush=True)
+
+
 def main(preview):
     want = {post: len(row[2]) for row in json.loads(php('echo json_encode($c::sets());')) for post in row[3]}
     ids, rows = list(want), []
@@ -164,6 +201,7 @@ def main(preview):
         size_check(True)
         maint_check(True)
         drag_check(True)
+        sonar_check(True)
         return
 
     def live(row):
@@ -182,6 +220,7 @@ def main(preview):
     size_check(False)
     maint_check(False)
     drag_check(False)
+    sonar_check(False)
 
 
 if __name__ == '__main__':
