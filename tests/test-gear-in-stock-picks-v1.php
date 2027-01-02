@@ -13,7 +13,8 @@ function is_main_query() { return true; }
 function home_url($p = '') { return 'https://na-ryby.eu' . $p; }
 function get_queried_object_id() { global $id; return $id; }
 function get_the_ID() { global $loop; return $loop; }
-function get_post_field() { global $slug; return $slug; }
+function get_post_field($name = '', $id = 0, $context = '') { global $slug; return $name === 'post_content' ? 'wrong source' : $slug; }
+function get_post_status() { return 'publish'; }
 require __DIR__ . '/../gear-in-stock-picks-v1.php';
 function must($ok, $name) { if (!$ok) { echo "FAIL $name\n"; exit(1); } echo "PASS $name\n"; }
 $c = 'NRY_Gear_In_Stock_Picks_V1'; $html = '<p>První.</p><p>Druhý.</p>';
@@ -46,3 +47,14 @@ $slug = $c::sets()[47222]['slug'];
 foreach (array(38064, 42671, 44102) as $frozen) { must($c::insert($html, $frozen) === $html, "$frozen untouched"); }
 must(substr_count(file_get_contents(__DIR__ . '/../na-ryby-git-publisher.php'), "/gear-in-stock-picks-v1.php'") === 1, 'loaded once');
 $hooks['wp'](); must(isset($hooks['the_content']), 'registered on an article');
+
+$budget = '<p>Intro</p>' . $c::BUDGET_ANCHOR . '<a href="https://example.test/existing">Existing</a>';
+$note = $c::budget_note($budget, $c::BUDGET_SOURCE_SHA);
+must(substr_count($note, $c::BUDGET_MARKER) === 1, 'budget exact unique insert');
+must(str_replace($c::BUDGET_INSERT, '', $note) === $budget, 'budget original body and all links preserved');
+must($c::budget_note($note, $c::BUDGET_SOURCE_SHA) === $note, 'budget idempotence');
+must($c::budget_note($budget, str_repeat('0',64)) === $budget, 'budget source drift fails closed');
+must($c::budget_note($budget . $c::BUDGET_ANCHOR, $c::BUDGET_SOURCE_SHA) === $budget . $c::BUDGET_ANCHOR, 'budget ambiguous anchor fails closed');
+must($c::budget_note('no anchor', $c::BUDGET_SOURCE_SHA) === 'no anchor', 'budget missing anchor fails closed');
+$id = $loop = $c::BUDGET_POST; $slug = $c::BUDGET_SLUG;
+must($c::render($budget) === $budget, 'budget render source drift fails closed');
