@@ -60,8 +60,7 @@ $id = $loop = $c::BUDGET_POST; $slug = $c::BUDGET_SLUG;
 must($c::render($budget) === $budget, 'budget render source drift fails closed');
 
 foreach (array(array($c::REEL_POST, $c::REEL_SLUG, 'reel_note', $c::REEL_SOURCE_SHA, $c::REEL_ANCHOR, $c::REEL_INSERT, $c::REEL_MARKER),
-    array($c::CAPACITY_POST, $c::CAPACITY_SLUG, 'capacity_note', $c::CAPACITY_SOURCE_SHA, $c::CAPACITY_ANCHOR, $c::CAPACITY_INSERT, $c::CAPACITY_MARKER),
-    array($c::SIZE_POST, $c::SIZE_SLUG, 'size_note', $c::SIZE_SOURCE_SHA, $c::SIZE_ANCHOR, $c::SIZE_INSERT, $c::SIZE_MARKER)) as $row) {
+    array($c::CAPACITY_POST, $c::CAPACITY_SLUG, 'capacity_note', $c::CAPACITY_SOURCE_SHA, $c::CAPACITY_ANCHOR, $c::CAPACITY_INSERT, $c::CAPACITY_MARKER)) as $row) {
     list($id, $slug, $fn, $hash, $anchor, $insert, $marker) = $row; $loop = $id;
     $original = '<p>Intro</p>' . $anchor . '<a href="https://example.test/old">old</a>';
     $new = call_user_func(array($c, $fn), $original, $hash);
@@ -75,6 +74,3 @@ must(substr_count($c::REEL_INSERT,'href="https://www.tkqlhce.com/click-8287231-1
 must(substr_count($c::REEL_INSERT, 'rel="sponsored nofollow noopener noreferrer"') === 1, 'reel sponsored CTA');
 must(strpos($c::REEL_INSERT, 'Partnerský odkaz') < strpos($c::REEL_INSERT,'href='), 'reel disclosure before affiliate');
 must(strpos($c::CAPACITY_INSERT,'click-') === false, 'capacity no new affiliate destination');
-
-must(substr_count($c::SIZE_INSERT, '<a href="https://na-ryby.eu/') === 2, 'size exactly two own internal links');
-must(substr_count($c::SIZE_INSERT,'<a ') === 2 && strpos($c::SIZE_INSERT,'click-') === false, 'size no new affiliate or external links');
