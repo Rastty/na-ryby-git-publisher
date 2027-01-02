@@ -61,3 +61,15 @@ must(substr_count($full, $c::SIZE_MARKER) === 1 && substr_count($full, $c::MARKE
 must(str_replace($c::SIZE_INSERT, '', $full) === $c::insert($size, $c::pick($c::SIZE_POST)), 'existing category and body unchanged');
 $id = $loop = $c::SIZE_POST; $slug = $c::SIZE_SLUG;
 must($c::render($size) === $c::insert($size, $c::pick($id)), 'render drift leaves original category behavior');
+
+$maint = '<h2>A</h2><p>Intro</p>' . $c::MAINT_ANCHOR . '</div><h2>B</h2>';
+$mnote = $c::maint_note($maint, $c::MAINT_SOURCE_SHA);
+must(substr_count($mnote, $c::MAINT_MARKER) === 1 && str_replace($c::MAINT_INSERT, '', $mnote) === $maint, 'maintenance exact reversible insert');
+must($c::maint_note($mnote, $c::MAINT_SOURCE_SHA) === $mnote, 'maintenance idempotent');
+must($c::maint_note($maint, str_repeat('0',64)) === $maint, 'maintenance source drift fails closed');
+must($c::maint_note($maint . $c::MAINT_ANCHOR, $c::MAINT_SOURCE_SHA) === $maint . $c::MAINT_ANCHOR, 'maintenance ambiguous anchor fails closed');
+$mall = $c::insert($mnote, $c::pick($c::MAINT_POST));
+must(substr_count($mall, $c::MAINT_MARKER) === 1 && substr_count($mall, $c::MARKER) === 1 && strpos($mall, 'Partnerské odkazy:') < strpos($mall, $c::LINK), 'maintenance disclosure before same approved category CTA');
+must(str_replace($c::MAINT_INSERT, '', $mall) === $c::insert($maint, $c::pick($c::MAINT_POST)), 'maintenance exact original body preserved');
+$id = $loop = $c::MAINT_POST; $slug = $c::MAINT_SLUG;
+must($c::render($maint) === $maint, 'maintenance entire new placement guarded on actual source drift');
