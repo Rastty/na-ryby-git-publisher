@@ -58,3 +58,19 @@ must($c::budget_note($budget . $c::BUDGET_ANCHOR, $c::BUDGET_SOURCE_SHA) === $bu
 must($c::budget_note('no anchor', $c::BUDGET_SOURCE_SHA) === 'no anchor', 'budget missing anchor fails closed');
 $id = $loop = $c::BUDGET_POST; $slug = $c::BUDGET_SLUG;
 must($c::render($budget) === $budget, 'budget render source drift fails closed');
+
+foreach (array(array($c::REEL_POST, $c::REEL_SLUG, 'reel_note', $c::REEL_SOURCE_SHA, $c::REEL_ANCHOR, $c::REEL_INSERT, $c::REEL_MARKER),
+    array($c::CAPACITY_POST, $c::CAPACITY_SLUG, 'capacity_note', $c::CAPACITY_SOURCE_SHA, $c::CAPACITY_ANCHOR, $c::CAPACITY_INSERT, $c::CAPACITY_MARKER)) as $row) {
+    list($id, $slug, $fn, $hash, $anchor, $insert, $marker) = $row; $loop = $id;
+    $original = '<p>Intro</p>' . $anchor . '<a href="https://example.test/old">old</a>';
+    $new = call_user_func(array($c, $fn), $original, $hash);
+    must(substr_count($new, $marker) === 1 && str_replace($insert, '', $new) === $original, "$id exact note and reversible body");
+    must(call_user_func(array($c, $fn), $new, $hash) === $new, "$id idempotent");
+    must(call_user_func(array($c, $fn), $original, str_repeat('0',64)) === $original, "$id wrong source");
+    must(call_user_func(array($c, $fn), $original . $anchor, $hash) === $original . $anchor, "$id ambiguous anchor");
+    must($c::render($original) === $original, "$id source drift fails closed in WP render");
+}
+must(substr_count($c::REEL_INSERT,'href="https://www.tkqlhce.com/click-8287231-12923227?sid=nr-118340&amp;url=https%3A%2F%2Fwww.parys.cz%2Fdaiwa-navijak-23-emblem-45-scw-qd-p190028%2F"') === 1, 'reel exact approved own Parys CTA');
+must(substr_count($c::REEL_INSERT, 'rel="sponsored nofollow noopener noreferrer"') === 1, 'reel sponsored CTA');
+must(strpos($c::REEL_INSERT, 'Partnerský odkaz') < strpos($c::REEL_INSERT,'href='), 'reel disclosure before affiliate');
+must(strpos($c::CAPACITY_INSERT,'click-') === false, 'capacity no new affiliate destination');

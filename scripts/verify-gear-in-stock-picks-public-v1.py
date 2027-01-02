@@ -69,6 +69,42 @@ def budget_check(preview):
     print('PASS budget note', post, flush=True)
 
 
+def reel_checks(preview):
+    items = [
+        (118340, 'shimano-ultegra-vs-daiwa-emblem-ktery-kaprovy-navijak-vyhraje-souboj-roku-2026',
+         '2026-10-25T12:11:48', 'reel_note', 'REEL_SOURCE_SHA', 'data-nry-reel-offer="v1"', 'div',
+         ('4 184 Kč', 'daiwa-navijak-23-emblem-45-scw-qd-p190028', 'sid=nr-118340')),
+        (118554, 'jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku',
+         '2026-12-29T08:58:43', 'capacity_note', 'CAPACITY_SOURCE_SHA', 'data-nry-reel-capacity="v1"', 'p',
+         ('160 m při 0,28 mm', '944 Kč', 'mikado-navijak-bixlite-feeder-5006-fd-p231602')),
+    ]
+    for post, slug, modified, fn, hashname, marker, tag, expect in items:
+        row = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=id,slug,link,content,modified_gmt' % (SITE, post)))
+        if row['id'] != post or row['slug'] != slug:
+            raise RuntimeError('REEL_IDENTITY_%d' % post)
+        if row.get('modified_gmt') != modified:
+            if preview:
+                raise RuntimeError('REEL_SOURCE_DRIFT_%d' % post)
+            print('SKIP reel note: stored source changed', post, flush=True)
+            continue
+        if preview:
+            text = row['content']['rendered']
+            stub = ("define('ABSPATH','x');function add_action(){}require 'gear-in-stock-picks-v1.php';"
+                    "$c='NRY_Gear_In_Stock_Picks_V1';echo $c::%s(stream_get_contents(STDIN),$c::%s);" % (fn, hashname))
+            result = subprocess.run(['php', '-r', stub], input=text, text=True, capture_output=True,
+                                    check=True, cwd=Path(__file__).resolve().parents[1]).stdout
+            if re.sub(r'<%s %s[^>]*>.*?</%s>' % (tag, re.escape(marker), tag), '', result, count=1, flags=re.S) != text:
+                raise RuntimeError('REEL_SOURCE_CONTENT_CHANGED_%d' % post)
+        else:
+            result = get(row['link'])
+        if result.count(marker) != 1 or any(x not in result for x in expect):
+            raise RuntimeError('REEL_NOTE_NOT_VISIBLE_%d' % post)
+        if post == 118340:
+            if result.count('sid=nr-118340&amp;url=https%3A%2F%2Fwww.parys.cz%2Fdaiwa-navijak-23-emblem-45-scw-qd-p190028%2F') != 1:
+                raise RuntimeError('REEL_EXACT_CTA')
+        print('PASS reel note', post, flush=True)
+
+
 def main(preview):
     for post_id in POSTS:
         row = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=link,content' % (SITE, post_id)))
@@ -94,6 +130,7 @@ def main(preview):
                 time.sleep(5)
         print('PASS', post_id, flush=True)
     budget_check(preview)
+    reel_checks(preview)
 
 
 if __name__ == '__main__':
