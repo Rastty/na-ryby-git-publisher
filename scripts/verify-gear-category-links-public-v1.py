@@ -102,6 +102,43 @@ def maint_check(preview):
     print('PASS maintenance note', post, flush=True)
 
 
+def drag_check(preview):
+    post=52057
+    row=json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=id,slug,link,content,modified_gmt' % (SITE,post)))
+    if row['id']!=post or row['slug']!='navod-na-spravne-nastaveni-brzdy-na-navijaku-na-ryby':
+        raise RuntimeError('DRAG_IDENTITY')
+    if row.get('modified_gmt')!='2026-10-16T11:38:11':
+        if preview:
+            raise RuntimeError('DRAG_SOURCE_DRIFT')
+        print('SKIP drag source changed',post,flush=True)
+        return
+    pairs=json.loads(php('echo json_encode($c::drag_pairs());'))
+    if preview:
+        original=row['content']['rendered']
+        result=php('echo $c::drag_fix(stream_get_contents(STDIN),$c::DRAG_SHA);',text=original)
+        restored=result
+        for before,after in reversed(pairs):
+            if restored.count(after)!=1:
+                raise RuntimeError('DRAG_REPLACEMENT_MISSING')
+            restored=restored.replace(after,before,1)
+        if restored!=original:
+            raise RuntimeError('DRAG_SOURCE_RESTORE')
+        result=php('echo $c::insert(stream_get_contents(STDIN),$c::pick(52057));',text=result)
+        check(row['slug'],result,3)
+    else:
+        result=get(row['link'])
+        check(row['slug'],result,3,post)
+    if result.count('data-nry-drag-setting="v1"')!=1:
+        raise RuntimeError('DRAG_MARKER')
+    for before,after in pairs:
+        if before in result:
+            raise RuntimeError('DRAG_LEGACY_TEXT')
+    for expect in ('1,5 až 2 kg', 'https://fish.shimano.com/en-AU/content/c/Articles/how-to/playing-fish.html', 'https://na-ryby.eu/pece-o-navijak-po-sezone-jak-ho-neznicit-spatnym-mazanim/', 'https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/'):
+        if expect not in result:
+            raise RuntimeError('DRAG_CONTENT')
+    print('PASS drag corrections',post,flush=True)
+
+
 def main(preview):
     want = {post: len(row[2]) for row in json.loads(php('echo json_encode($c::sets());')) for post in row[3]}
     ids, rows = list(want), []
@@ -126,6 +163,7 @@ def main(preview):
             print('PREVIEW %d %s | %d %% | %s' % (row['id'], row['slug'], 100 * len(before) // len(text), ' '.join(before[-90:].split())))
         size_check(True)
         maint_check(True)
+        drag_check(True)
         return
 
     def live(row):
@@ -143,6 +181,7 @@ def main(preview):
             print(line, flush=True)
     size_check(False)
     maint_check(False)
+    drag_check(False)
 
 
 if __name__ == '__main__':
