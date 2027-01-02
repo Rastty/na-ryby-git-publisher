@@ -40,6 +40,35 @@ def check(post_id, page, sid):
 
 
 
+def budget_check(preview):
+    post = 118507
+    row = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=id,slug,link,content,modified_gmt' % (SITE, post)))
+    if row['id'] != post or row['slug'] != 'nejlepsi-kaprove-pruty-do-3-000-kc-srovnani-a-vyber':
+        raise RuntimeError('BUDGET_IDENTITY')
+    if row.get('modified_gmt') != '2026-12-29T08:58:47':
+        if preview:
+            raise RuntimeError('BUDGET_SOURCE_DRIFT')
+        print('SKIP budget note: stored source modified; exact hash guard preserves editor', post, flush=True)
+        return
+    marker = 'data-nry-rod-budget="v1"'
+    if preview:
+        text = row['content']['rendered']
+        stub = ("define('ABSPATH','x');function add_action(){}require 'gear-in-stock-picks-v1.php';"
+                "$c='NRY_Gear_In_Stock_Picks_V1';echo $c::budget_note(stream_get_contents(STDIN),$c::BUDGET_SOURCE_SHA);")
+        result = subprocess.run(['php', '-r', stub], input=text, text=True, capture_output=True,
+                                check=True, cwd=Path(__file__).resolve().parents[1]).stdout
+        if re.sub(r'<p data-nry-rod-budget="v1">.*?</p>', '', result, count=1, flags=re.S) != text:
+            raise RuntimeError('BUDGET_SOURCE_CONTENT_CHANGED')
+    else:
+        result = get(row['link'])
+    if result.count(marker) != 1 or '1 999 Kč' not in result or '3 208 Kč' not in result:
+        raise RuntimeError('BUDGET_NOTE_NOT_VISIBLE')
+    for product in ('dam-prut-iconic2-carp-rod-3-6-m-3-lb-2-dil-1-1-p265838', 'delphin-prut-etna-legend4ry-3-6-m-3-lb-3-dily-p211673'):
+        if product not in result:
+            raise RuntimeError('BUDGET_EXISTING_PRODUCT_LINK_MISSING')
+    print('PASS budget note', post, flush=True)
+
+
 def main(preview):
     for post_id in POSTS:
         row = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=link,content' % (SITE, post_id)))
@@ -64,6 +93,7 @@ def main(preview):
                     raise
                 time.sleep(5)
         print('PASS', post_id, flush=True)
+    budget_check(preview)
 
 
 if __name__ == '__main__':
