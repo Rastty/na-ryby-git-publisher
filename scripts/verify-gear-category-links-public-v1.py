@@ -38,6 +38,38 @@ def check(slug, page, links, post_id=None):
         raise RuntimeError('SID_MISSING_%s' % slug)
 
 
+def size_check(preview):
+    post = 118329
+    row = json.loads(get('%s/wp-json/wp/v2/posts/%d?_fields=id,slug,link,content,modified_gmt' % (SITE, post)))
+    if row['id'] != post or row['slug'] != 'velikost-navijaku-4000-6000-10000-co-to-znamena':
+        raise RuntimeError('SIZE_IDENTITY')
+    if row.get('modified_gmt') != '2026-10-14T15:09:49':
+        if preview:
+            raise RuntimeError('SIZE_SOURCE_DRIFT')
+        print('SKIP size note: stored source changed', post, flush=True)
+        return
+    if preview:
+        text = row['content']['rendered']
+        result = php('echo $c::size_note(stream_get_contents(STDIN),$c::SIZE_SOURCE_SHA);', text=text)
+        if re.sub(r'<div data-nry-reel-size-path="v1"[^>]*>.*?</div>', '', result, count=1, flags=re.S) != text:
+            raise RuntimeError('SIZE_SOURCE_CONTENT_CHANGED')
+        result = php('echo $c::insert(stream_get_contents(STDIN),$c::pick(118329));', text=result)
+        check(row['slug'], result, 3)
+    else:
+        result = get(row['link'])
+        check(row['slug'], result, 3, post)
+    fragment = re.search(r'<div data-nry-reel-size-path="v1"[^>]*>.*?</div>', result, re.S)
+    if result.count('data-nry-reel-size-path="v1"') != 1 or not fragment:
+        raise RuntimeError('SIZE_NOTE_MISSING')
+    note = fragment.group(0)
+    if note.count('<a href="https://na-ryby.eu/') != 2 or note.count('<a ') != 2:
+        raise RuntimeError('SIZE_INTERNAL_PATHS')
+    for expect in ('390 g', '620 g', 'https://na-ryby.eu/jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku/', 'https://na-ryby.eu/shimano-ultegra-vs-daiwa-emblem-ktery-kaprovy-navijak-vyhraje-souboj-roku-2026/'):
+        if expect not in note:
+            raise RuntimeError('SIZE_NOTE_CONTENT')
+    print('PASS size note', post, flush=True)
+
+
 def main(preview):
     want = {post: len(row[2]) for row in json.loads(php('echo json_encode($c::sets());')) for post in row[3]}
     ids, rows = list(want), []
@@ -60,6 +92,7 @@ def main(preview):
                 print('PREVIEW_OUT %d %s' % (row['id'], ' '.join(sorted(hosts))[:380]))
             before = result[:result.index('<section data-nry-gear-c')]
             print('PREVIEW %d %s | %d %% | %s' % (row['id'], row['slug'], 100 * len(before) // len(text), ' '.join(before[-90:].split())))
+        size_check(True)
         return
 
     def live(row):
@@ -75,6 +108,7 @@ def main(preview):
     with ThreadPoolExecutor(3) as pool:
         for line in pool.map(live, rows):
             print(line, flush=True)
+    size_check(False)
 
 
 if __name__ == '__main__':
