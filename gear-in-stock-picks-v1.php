@@ -16,6 +16,19 @@ final class NRY_Gear_In_Stock_Picks_V1 {
     const BUDGET_MARKER = 'data-nry-rod-budget="v1"';
     const BUDGET_ANCHOR = '<p style="margin: 0 0 18px 0; color: #374151;">Nechceš pročítat celý článek? Tady je rychlý rozcestník. Ceny a dostupnost se mohou měnit, proto si vždy ověř aktuální detail v obchodě.</p>';
     const BUDGET_INSERT = '<p data-nry-rod-budget="v1"><strong>Rozpočet na dva pruty (příklad z 2. 1. 2027):</strong> V obchodě Parys byl set DAM Iconic2 1+1 za 1 999 Kč na externím skladě. Třídílný Delphin Etna Legend4ry stál 1 604 Kč za kus (4 ks na skladě), takže dva kusy vycházejí na 3 208 Kč před dopravou. Pokud je vašich 3 000 Kč rozpočet na celou dvojici, nikoli na jeden prut, vychází tento konkrétní set levněji; Delphin šetří hlavně místo při transportu (126 cm proti 185 cm u DAM). Pro termín dodání nebo aktuální cenu otevřete přímo příslušné tlačítko níže. U externího skladu počítejte s odlišnou dostupností; obchod avizoval inventuru 4.–6. 1. a odesílání objednávek od 7. 1. Nejde o garantovanou cenu ani termín.</p>';
+    const REEL_POST = 118340;
+    const REEL_SLUG = 'shimano-ultegra-vs-daiwa-emblem-ktery-kaprovy-navijak-vyhraje-souboj-roku-2026';
+    const REEL_SOURCE_SHA = 'f9903805b4a7d7c4e706c37b253e131df3ce9acc1aef6876dad0a500489f5374';
+    const REEL_MARKER = 'data-nry-reel-offer="v1"';
+    const REEL_ANCHOR = '<li>Nejde jen o značku, ale o to, jak naviják sedne na konkrétní prut a styl nahazování.</li>
+</ul>';
+    const REEL_INSERT = '<div data-nry-reel-offer="v1" style="border:1px solid #cdd8d0;border-radius:8px;padding:14px;margin:12px 0;background:#fff"><p><strong>Přesná nabídka k nákupu (ověřeno 2. 1. 2027):</strong> Daiwa 23 Emblem 45 SCW QD (10158-800) byl v Parysu za 4 184 Kč s DPH, 2 ks skladem. Pokud potřebuješ hlubší náhradní cívku, zkontroluj balení: výrobce uvádí 530 m vlasce 0,35 mm, hlavní cívku 300 m. Shimano Ultegra XTE 14000 nebyl v tomto obchodě při kontrole skladem; to neznamená, že je vyprodaný všude. Cenu, dostupnost a termín ověř znovu před objednáním.</p><p><small>Partnerský odkaz: pokud přes něj nakoupíš, můžeme získat provizi; cenu ti to nezvyšuje.</small></p><p><a href="https://www.tkqlhce.com/click-8287231-12923227?sid=nr-118340&amp;url=https%3A%2F%2Fwww.parys.cz%2Fdaiwa-navijak-23-emblem-45-scw-qd-p190028%2F" rel="sponsored nofollow noopener noreferrer" target="_blank" referrerpolicy="no-referrer" style="display:inline-block;background:#0f766e;color:#fff;text-decoration:none;padding:12px 16px;border-radius:8px;font-weight:700;">Zobrazit Daiwa Emblem 45 SCW QD v Parysu</a></p></div>';
+    const CAPACITY_POST = 118554;
+    const CAPACITY_SLUG = 'jak-vybrat-rybarsky-navijak-velikost-prevod-brzda-a-typy-navijaku';
+    const CAPACITY_SOURCE_SHA = '65c08aaa86f8ad815dd53041fffc1c78387a15a77b6c7352240ef8246dae5ec2';
+    const CAPACITY_MARKER = 'data-nry-reel-capacity="v1"';
+    const CAPACITY_ANCHOR = '<p style="margin: 0 0 14px 0;"><strong>Pro koho:</strong> feeder, method feeder, běžné vody.</p>';
+    const CAPACITY_INSERT = '<p data-nry-reel-capacity="v1"><strong>Před nákupem porovnejte kapacitu pro váš skutečný průměr vlasce:</strong> Mikado Bixlite Feeder 5006 FD (KDA176-5006) má podle <a href="https://www.mikado.pl/wp-content/uploads/2026/09/Mikado_2027_EN.pdf#page=103" rel="noopener noreferrer">katalogu výrobce 2027</a> kapacitu 200 m při 0,25 mm, ale jen 160 m při 0,28 mm. To je o 40 m méně; pokud potřebujete celých 170 m včetně rezervy, větší průměr už katalogově nestačí. Nepovažujte to za doporučenou vzdálenost nahazování, skutečný návin závisí na vlasci a naplnění cívky. Stejná řada s označením NG má jiné parametry. Nabídka přes tlačítko níže byla 2. 1. 2027 za 944 Kč s DPH na externím skladě Parysu; aktuální cenu a termín ověřte před objednáním.</p>';
     const MARKER = 'data-nry-gear-picks="v1"';
     const NET_VIDEO = 'https://www.youtube.com/watch?v=vbhYh_CXpa8';
     const NET_VIDEO_MARKER = 'data-nry-gear-video="v1"';
@@ -88,21 +101,33 @@ final class NRY_Gear_In_Stock_Picks_V1 {
         return $at === false ? $html : substr($html, 0, $at + 4) . self::panel($sets[$id]) . substr($html, $at + 4);
     }
 
+    private static function pinned_note($html, $source_hash, $expected_hash, $marker, $anchor, $insert) {
+        if (!is_string($html) || !is_string($source_hash) || !hash_equals($expected_hash, $source_hash)
+            || strpos($html, $marker) !== false || substr_count($html, $anchor) !== 1) { return $html; }
+        return str_replace($anchor, $anchor . $insert, $html);
+    }
     public static function budget_note($html, $source_hash) {
-        if (!is_string($html) || !is_string($source_hash) || !hash_equals(self::BUDGET_SOURCE_SHA, $source_hash)
-            || strpos($html, self::BUDGET_MARKER) !== false || substr_count($html, self::BUDGET_ANCHOR) !== 1) { return $html; }
-        return str_replace(self::BUDGET_ANCHOR, self::BUDGET_ANCHOR . self::BUDGET_INSERT, $html);
+        return self::pinned_note($html, $source_hash, self::BUDGET_SOURCE_SHA, self::BUDGET_MARKER, self::BUDGET_ANCHOR, self::BUDGET_INSERT);
+    }
+    public static function reel_note($html, $source_hash) {
+        return self::pinned_note($html, $source_hash, self::REEL_SOURCE_SHA, self::REEL_MARKER, self::REEL_ANCHOR, self::REEL_INSERT);
+    }
+    public static function capacity_note($html, $source_hash) {
+        return self::pinned_note($html, $source_hash, self::CAPACITY_SOURCE_SHA, self::CAPACITY_MARKER, self::CAPACITY_ANCHOR, self::CAPACITY_INSERT);
     }
 
     public static function render($html) {
         if (is_admin() || is_feed() || is_preview() || !is_singular('post') || !in_the_loop() || !is_main_query()
             || rtrim(home_url('/'), '/') !== 'https://na-ryby.eu') { return $html; }
         $id = (int)get_queried_object_id();
-        if ($id === self::BUDGET_POST) {
+        $notes = array(self::BUDGET_POST => array(self::BUDGET_SLUG, 'budget_note'),
+            self::REEL_POST => array(self::REEL_SLUG, 'reel_note'),
+            self::CAPACITY_POST => array(self::CAPACITY_SLUG, 'capacity_note'));
+        if (isset($notes[$id])) {
             if ((int)get_the_ID() !== $id || get_post_status($id) !== 'publish'
-                || get_post_field('post_name', $id) !== self::BUDGET_SLUG) { return $html; }
+                || get_post_field('post_name', $id) !== $notes[$id][0]) { return $html; }
             $raw = get_post_field('post_content', $id, 'raw');
-            return is_string($raw) ? self::budget_note($html, hash('sha256', $raw)) : $html;
+            return is_string($raw) ? call_user_func(array(__CLASS__, $notes[$id][1]), $html, hash('sha256', $raw)) : $html;
         }
         $sets = self::sets();
         if (!isset($sets[$id]) || (int)get_the_ID() !== $id
