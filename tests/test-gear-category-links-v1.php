@@ -87,3 +87,17 @@ $dfull=$c::insert($fix,$c::pick($c::DRAG_POST));
 must(substr_count($dfull,$c::MARKER)===1 && strpos($dfull,'Partnerské odkazy:')<strpos($dfull,$c::LINK),'drag original category pattern and earlier disclosure');
 $id=$loop=$c::DRAG_POST; $slug=$c::DRAG_SLUG;
 must($c::render($drag)===$drag,'drag entire new placement stops on source drift');
+
+$sp=$c::sonar_pairs(); $sonar='<h2>A</h2>'.implode("\n",array_column($sp,0)).'<h2>B</h2>';
+$sfix=$c::sonar_fix($sonar,$c::SONAR_SHA);
+must(substr_count($sfix,$c::SONAR_MARKER)===1,'sonar unique source-bound correction');
+$srestore=$sfix;
+foreach (array_reverse($sp) as $pair) { must(substr_count($srestore,$pair[1])===1 && strpos($sfix,$pair[0])===false,'sonar exact old fragment replaced'); $srestore=str_replace($pair[1],$pair[0],$srestore); }
+must($srestore===$sonar,'sonar exact reversible correction');
+must($c::sonar_fix($sfix,$c::SONAR_SHA)===$sfix,'sonar idempotent');
+must($c::sonar_fix($sonar,str_repeat('0',64))===$sonar,'sonar wrong hash unchanged');
+must($c::sonar_fix($sonar.$sp[0][0],$c::SONAR_SHA)===$sonar.$sp[0][0],'sonar ambiguous source unchanged');
+must(substr_count($sfix,'<a href="https://na-ryby.eu/')===2 && substr_count($sfix,'<a ')===5 && strpos($sfix,'/click-')===false,'sonar two internal paths and three primary sources only');
+must($c::pick($c::SONAR_POST)===null,'sonar no new category or affiliate placement');
+$id=$loop=$c::SONAR_POST; $slug=$c::SONAR_SLUG;
+must($c::render($sonar)===$sonar,'sonar wrong source fails closed');
